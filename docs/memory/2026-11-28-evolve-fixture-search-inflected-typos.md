@@ -3,7 +3,7 @@
 **Date:** 2026-11-28  
 **Type:** Convention  
 **Scope:** Product search (`lib/product-search.ts`), catalogue (`lib/site-data.ts`), self-improvement loop fixtures  
-**Resolution:** open: HEAD (`e554505` plus the agets/assts fix) scores 47 (37 of 78 typos recovered)
+**Resolution:** raised to 87 on 2026-11-29: `suggestSpelling` also knows the plural and -ing forms of catalogue words (HEAD `9e0d41d` scored 47, 37 of 78 typos recovered)
 
 ## Summary
 
@@ -44,6 +44,12 @@ combine them. "develping" shows "No products match" with no "Showing results for
   fixtures at full scale.
   - Cover it in `tests/product-search.test.mjs`.
   - Do not edit catalogue copy or tags to raise the count.
+- **Landed (RSI sitting 40, 2026-11-29):** experiment job-20261128T121827Z-dac83e built this as `7a3e020` on
+  `evolve/20261128T115745Z-lamplitlabs-lead-rsi-2` (`inflectedForms`: plural, -ing, and the -ing verb of an -er or
+  -ment noun). The lane never measured it, because it was busy with other projects' landings, so sitting 40
+  carried it over with the test "did-you-mean: a typo in a plural or -ing word is corrected to that form".
+  The fixture moved from 47 to 87, and the other thirteen behaviour fixtures kept their scores.
+  - Still missed: doubled consonants ("planning", "shopping") and forms that the vocabulary does not derive.
 
 ## Related Patterns
 

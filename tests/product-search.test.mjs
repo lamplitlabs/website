@@ -487,6 +487,28 @@ test("did-you-mean: a typo and a junk word together are corrected and dropped in
   assert.equal(suggestProductQuery(products, "zzqx no such product 7"), null);
 });
 
+test("did-you-mean: a typo in a plural or -ing word is corrected to that form", () => {
+  const { suggestProductQuery } = search;
+  // The copy may hold only "developer", "integration" or "device", so the hint
+  // vocabulary also knows their plural and -ing forms.
+  for (const [typo, fixed] of [
+    ["develping", "developing"],
+    ["leanring", "learning"],
+    ["integrtions", "integrations"],
+    ["certifiations", "certifications"],
+    ["devces", "devices"],
+    ["souces", "sources"],
+  ]) {
+    assert.deepEqual(filterProductsByQuery(products, typo), [], `"${typo}" alone finds nothing`);
+    const hint = suggestProductQuery(products, typo);
+    assert.equal(hint?.query, fixed, `"${typo}" suggests "${fixed}"`);
+    assert.ok(hint.products.length > 0 && hint.products.length < products.length);
+    assert.deepEqual(hint.products, filterProductsByQuery(products, fixed));
+  }
+  // An inflected ending on nonsense still gets no hint.
+  assert.equal(suggestProductQuery(products, "zzqxings"), null);
+});
+
 test("product grid lists the did-you-mean products under an explicit hint", () => {
   const grid = readFileSync(resolve(root, "components/product-grid.tsx"), "utf8");
   assert.match(grid, /suggestProductQuery\(categoryProducts, query\)/);

@@ -445,8 +445,38 @@ function isOneEditApart(a: string, b: string): boolean {
   return shorter.slice(i) === longer.slice(i + 1);
 }
 
-// The catalogue word one edit away from `term` that, searched together with
-// the `context` words, lists the most products (null when none does).
+// Shortest catalogue word whose plural and -ing forms suggestSpelling adds.
+const MIN_INFLECTED_LENGTH = 4;
+
+// The plural and -ing spellings of a catalogue word of 4+ letters, so a typo
+// of an inflected word ("devces", "develping", "integrtions") is one edit
+// from a vocabulary word and gets a hint. Plurals: consonant + "y" becomes
+// "ies", a word ending in s/x/z/ch/sh adds "es", any other adds "s". The
+// -ing form drops a final single "e" ("source" -> "sourcing"), and a noun
+// in -er or -ment also gives its verb's -ing form ("developer" and
+// "development" -> "developing", "manager" -> "managing"). Doubled
+// consonants ("planning") are not generated. Every form still has to list a
+// product through filterProductsByQuery before it is suggested.
+function inflectedForms(word: string): string[] {
+  if (word.length < MIN_INFLECTED_LENGTH || !/^\p{L}+$/u.test(word)) return [];
+  const plural = /[^aeiou]y$/.test(word)
+    ? `${word.slice(0, -1)}ies`
+    : /(?:s|x|z|ch|sh)$/.test(word)
+      ? `${word}es`
+      : `${word}s`;
+  const ing = /[^e]e$/.test(word) ? `${word.slice(0, -1)}ing` : `${word}ing`;
+  const forms = [plural, ing];
+  // The catalogue often has only the noun ("developer", "development",
+  // "deployment") of the verb a visitor types, so its -ing form is added too.
+  const noun = /^(\p{L}{4,})(?:er|ment)$/u.exec(word);
+  if (noun) forms.push(`${noun[1]}ing`);
+  return forms;
+}
+
+// The catalogue word (or its plural or -ing form) one edit away from `term`
+// that, searched together with the `context` words, lists the most products
+// (null when none does). Words as written come first, so a tie keeps the
+// catalogue's own spelling.
 function suggestSpelling<T extends SearchableProduct>(
   products: T[],
   term: string,
@@ -464,6 +494,9 @@ function suggestSpelling<T extends SearchableProduct>(
       ]
     )
   );
+  for (const base of [...vocabulary]) {
+    for (const form of inflectedForms(base)) vocabulary.add(form);
+  }
   let best: ProductQuerySuggestion<T> | null = null;
   for (const candidate of vocabulary) {
     if (!isOneEditApart(word, candidate)) continue;

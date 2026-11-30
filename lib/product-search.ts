@@ -473,6 +473,30 @@ function inflectedForms(word: string): string[] {
   return forms;
 }
 
+// The plural and -ing spellings of the words a catalogue word is built on,
+// so a typo of "documents", "citizens", "exporting" or "explaining" gets a
+// hint when the copy has only "documentation", "citizenship", "exported" or
+// "explains": a plural gives its singular ("explains" -> "explain"), an -ed or
+// -ing word its base verb, used for the -ing form only ("exported" ->
+// "exporting"), and a noun in -ship or in -ation after nt/rm/lt/pt/st its
+// base ("citizenship" -> "citizen", "documentation" -> "document"). Other
+// -ation nouns ("integration", "translation") leave no word and are skipped.
+function baseInflectedForms(word: string): string[] {
+  const forms: string[] = [];
+  const singular = singularForm(word);
+  if (singular !== word) forms.push(...inflectedForms(singular));
+  if (/(?:ed|ing)$/.test(word)) {
+    for (const stem of verbForms(word).slice(1)) {
+      if (stem.length >= MIN_INFLECTED_LENGTH) {
+        forms.push(/[^e]e$/.test(stem) ? `${stem.slice(0, -1)}ing` : `${stem}ing`);
+      }
+    }
+  }
+  const noun = /^(\p{L}{4,}?)(?:ship|(?<=nt|rm|lt|pt|st)ation)$/u.exec(word);
+  if (noun) forms.push(...inflectedForms(noun[1]));
+  return forms;
+}
+
 // The catalogue word (or its plural or -ing form) one edit away from `term`
 // that, searched together with the `context` words, lists the most products
 // (null when none does). Words as written come first, so a tie keeps the
@@ -496,6 +520,7 @@ function suggestSpelling<T extends SearchableProduct>(
   );
   for (const base of [...vocabulary]) {
     for (const form of inflectedForms(base)) vocabulary.add(form);
+    for (const form of baseInflectedForms(base)) vocabulary.add(form);
   }
   let best: ProductQuerySuggestion<T> | null = null;
   for (const candidate of vocabulary) {

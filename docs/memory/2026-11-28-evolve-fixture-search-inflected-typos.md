@@ -3,7 +3,7 @@
 **Date:** 2026-11-28  
 **Type:** Convention  
 **Scope:** Product search (`lib/product-search.ts`), catalogue (`lib/site-data.ts`), self-improvement loop fixtures  
-**Resolution:** raised to 87 on 2026-11-29: `suggestSpelling` also knows the plural and -ing forms of catalogue words (HEAD `9e0d41d` scored 47, 37 of 78 typos recovered)
+**Resolution:** at full scale (100) since RSI sitting 41 (2026-11-30). It was 47 at `9e0d41d` and 87 after `cafeb50`.
 
 ## Summary
 
@@ -50,6 +50,18 @@ combine them. "develping" shows "No products match" with no "Showing results for
   carried it over with the test "did-you-mean: a typo in a plural or -ing word is corrected to that form".
   The fixture moved from 47 to 87, and the other thirteen behaviour fixtures kept their scores.
   - Still missed: doubled consonants ("planning", "shopping") and forms that the vocabulary does not derive.
+- **Full scale (RSI sitting 41, 2026-11-30):** ten typos still failed at `6b844fc`: "docuents", "docmuents",
+  "documnting", "docuemnting", "citiens", "citziens", "expoting", "exproting", "explaning" and "explianing". The
+  search finds "documents", "citizens", "exporting" and "explaining", but the copy has those words only as
+  "documentation", "citizenship", "exported" and "explains", so they never reached the hint vocabulary. The new
+  `baseInflectedForms` adds the plural and -ing forms of a catalogue word's base:
+  - its singular
+  - its base verb, for the -ing form only
+  - the root noun of a -ship noun, or of an -ation noun after nt/rm/lt/pt/st
+  The fixture moved from 87 to 100, and the other thirteen behaviour fixtures kept their scores. Test: "did-you-mean:
+  a typo of an inflected word the copy has only in another form is corrected".
+- **Next fixture:** `behaviour-search-short-word-swaps` (see
+  [`2026-11-30-evolve-fixture-search-short-word-swaps.md`](2026-11-30-evolve-fixture-search-short-word-swaps.md)).
 
 ## Related Patterns
 

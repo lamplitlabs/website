@@ -509,6 +509,29 @@ test("did-you-mean: a typo in a plural or -ing word is corrected to that form", 
   assert.equal(suggestProductQuery(products, "zzqxings"), null);
 });
 
+test("did-you-mean: a typo of an inflected word the copy has only in another form is corrected", () => {
+  const { suggestProductQuery } = search;
+  // The copy has "documentation", "citizenship", "exported" and "explains",
+  // never "documents", "citizens", "exporting" or "explaining"; those still
+  // find products through the search's own plural and verb matching, so a
+  // typo of them gets the hint too.
+  for (const [typo, fixed] of [
+    ["docuents", "documents"],
+    ["docmuents", "documents"],
+    ["documnting", "documenting"],
+    ["citiens", "citizens"],
+    ["expoting", "exporting"],
+    ["explaning", "explaining"],
+  ]) {
+    assert.deepEqual(filterProductsByQuery(products, typo), [], `"${typo}" alone finds nothing`);
+    const hint = suggestProductQuery(products, typo);
+    assert.equal(hint?.query, fixed, `"${typo}" suggests "${fixed}"`);
+    assert.ok(hint.products.length > 0 && hint.products.length < products.length);
+    assert.deepEqual(hint.products, filterProductsByQuery(products, fixed));
+  }
+  assert.equal(suggestProductQuery(products, "zzqxations"), null);
+});
+
 test("product grid lists the did-you-mean products under an explicit hint", () => {
   const grid = readFileSync(resolve(root, "components/product-grid.tsx"), "utf8");
   assert.match(grid, /suggestProductQuery\(categoryProducts, query\)/);

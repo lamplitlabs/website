@@ -532,6 +532,24 @@ test("did-you-mean: a typo of an inflected word the copy has only in another for
   assert.equal(suggestProductQuery(products, "zzqxations"), null);
 });
 
+test("did-you-mean: a 4-letter word with two neighbouring letters swapped is corrected", () => {
+  const { suggestProductQuery } = search;
+  for (const [typo, fixed, name] of [
+    ["hvie", "hive", "Hive"],
+    ["emdx", "edmx", "EDMX Tools"],
+    ["darw", "draw", "Azure Draw.io Assets"],
+  ]) {
+    assert.deepEqual(filterProductsByQuery(products, typo), [], `"${typo}" alone finds nothing`);
+    const hint = suggestProductQuery(products, typo);
+    assert.equal(hint?.query, fixed, `"${typo}" suggests "${fixed}"`);
+    assert.ok(hint.products.some((product) => product.name === name), `"${typo}" lists ${name}`);
+    assert.deepEqual(hint.products, filterProductsByQuery(products, fixed));
+  }
+  // Only a swap: one changed or dropped letter in a word this short gets no hint.
+  assert.equal(suggestProductQuery(products, "hime"), null);
+  assert.equal(suggestProductQuery(products, "zzqx"), null);
+});
+
 test("product grid lists the did-you-mean products under an explicit hint", () => {
   const grid = readFileSync(resolve(root, "components/product-grid.tsx"), "utf8");
   assert.match(grid, /suggestProductQuery\(categoryProducts, query\)/);

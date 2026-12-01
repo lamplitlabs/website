@@ -3,7 +3,7 @@
 **Date:** 2026-11-30  
 **Type:** Convention  
 **Scope:** Product search (`lib/product-search.ts`), self-improvement loop fixtures  
-**Resolution:** open. HEAD `8482e47` scores 0: none of the 12 swaps is recovered.
+**Resolution:** at full scale (100) since RSI sitting 42 (2026-12-01). It scored 0 at `8482e47`.
 
 ## Summary
 
@@ -41,6 +41,13 @@ four-letter name.
   unrelated words.
   - Cover it in `tests/product-search.test.mjs`.
   - Do not edit catalogue copy or tags to raise the count.
+
+- **Full scale (RSI sitting 42, 2026-12-01):** experiment job-20261201T081600Z-519a30 made the change above
+  (`isNeighbourSwap`, `MIN_SWAP_LENGTH = 4`) as f0c6ae0. Its landing never started, so sitting 42 carried it
+  over and added the test "did-you-mean: a 4-letter word with two neighbouring letters swapped is corrected".
+  The fixture moved from 0 to 100, and the other fourteen behaviour fixtures kept their scores.
+- **Next fixture:** `behaviour-search-base-form-typos` (see
+  [`2026-12-01-evolve-fixture-search-base-form-typos.md`](2026-12-01-evolve-fixture-search-base-form-typos.md)).
 
 ## Related Patterns
 

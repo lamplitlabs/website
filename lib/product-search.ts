@@ -342,7 +342,9 @@ export type ProductQuerySuggestion<T> = {
  * missing, extra or changed, or two neighbouring letters swapped) is
  * suggested, with `dropped` holding the misspelled word. Among several such
  * words the one that lists the most products wins (ties keep the first word
- * found in catalogue order). Shorter words are not corrected, and nothing is
+ * found in catalogue order). A 4-letter word is corrected only to a
+ * catalogue word of the same letters with two neighbours swapped ("hvie" ->
+ * "hive", "emdx" -> "edmx"); shorter words are not corrected, and nothing is
  * suggested when no catalogue word is one edit away.
  *
  * In a multi-word query the same correction is tried first on every word of
@@ -428,8 +430,20 @@ function narrowestDrop<T extends SearchableProduct>(
   return best;
 }
 
-// Shortest misspelled word suggestProductQuery tries to correct.
+// Shortest misspelled word suggestProductQuery tries to correct with any one
+// edit. A word of MIN_SWAP_LENGTH letters ("hvie", "emdx") is corrected only
+// when two neighbouring letters are swapped, since one changed, missing or
+// extra letter in a word that short usually spells another word.
 const MIN_TYPO_LENGTH = 5;
+const MIN_SWAP_LENGTH = 4;
+
+// True when b is a with exactly two neighbouring letters swapped.
+function isNeighbourSwap(a: string, b: string): boolean {
+  if (a === b || a.length !== b.length) return false;
+  let i = 0;
+  while (a[i] === b[i]) i++;
+  return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+}
 
 // True when a and b differ by exactly one insertion, deletion, substitution
 // or swap of two neighbouring letters (Damerau-Levenshtein distance 1).
@@ -498,7 +512,7 @@ function baseInflectedForms(word: string): string[] {
 }
 
 // The catalogue word (or its plural or -ing form) one edit away from `term`
-// that, searched together with the `context` words, lists the most products
+// (for a 4-letter term: the same letters with two neighbours swapped) that, searched together with the `context` words, lists the most products
 // (null when none does). Words as written come first, so a tie keeps the
 // catalogue's own spelling.
 function suggestSpelling<T extends SearchableProduct>(
@@ -507,7 +521,9 @@ function suggestSpelling<T extends SearchableProduct>(
   context: string[]
 ): ProductQuerySuggestion<T> | null {
   const word = fold(term);
-  if (word.length < MIN_TYPO_LENGTH) return null;
+  if (word.length < MIN_SWAP_LENGTH) return null;
+  const isTypoOf =
+    word.length < MIN_TYPO_LENGTH ? isNeighbourSwap : isOneEditApart;
   const vocabulary = new Set(
     products.flatMap((product) =>
       [
@@ -524,7 +540,7 @@ function suggestSpelling<T extends SearchableProduct>(
   }
   let best: ProductQuerySuggestion<T> | null = null;
   for (const candidate of vocabulary) {
-    if (!isOneEditApart(word, candidate)) continue;
+    if (!isTypoOf(word, candidate)) continue;
     const matches = filterProductsByQuery(
       products,
       [...context, candidate].join(" ")

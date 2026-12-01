@@ -511,6 +511,41 @@ function baseInflectedForms(word: string): string[] {
   return forms;
 }
 
+// The words a catalogue word is built on, as words a visitor types, so a
+// typo of the base word gets a hint when the copy has only an inflected or
+// derived spelling: "diagrams" -> "diagram", "exported" -> "export",
+// "planned" -> "plan", "citizenship" -> "citizen", "documentation" ->
+// "document" ("diaram", "exprt", "citzen", "docuent"). The base verb of an
+// -ing/-ed word is added only when it is a whole word as it stands: a
+// doubled final consonant made single, an "-ied" word's "y", or a stem
+// that ends in two vowels and a consonant ("train", "explain") or in two
+// consonants other than a final c/g/s/v/z ("export", "check"). Stems that
+// may have dropped an "e" ("cod", "practic", "sourc", "guid", "requir") and
+// "-thing" words ("nothing") are left out, so the hint never shows a half
+// word. -ation nouns follow baseInflectedForms
+// (only after nt/rm/lt/pt/st), so "integration" leaves no "integr".
+function baseWords(word: string): string[] {
+  if (!/^\p{L}+$/u.test(word)) return [];
+  const forms: string[] = [];
+  const singular = singularForm(word);
+  if (singular !== word) forms.push(singular);
+  if (/(?:ed|ing)$/.test(word) && !word.endsWith("thing")) {
+    const [, stem, single] = verbForms(word);
+    if (single) forms.push(single);
+    else if (
+      stem &&
+      stem.length >= MIN_INFLECTED_LENGTH &&
+      (word.endsWith("ied") ||
+        /(?:(?!ui)[aeiou]{2}[^aeiouwy]|[^aeiou][^aeiouycgsvz])$/.test(stem))
+    ) {
+      forms.push(stem);
+    }
+  }
+  const noun = /^(\p{L}{4,}?)(?:ship|(?<=nt|rm|lt|pt|st)ation)$/u.exec(word);
+  if (noun) forms.push(noun[1]);
+  return forms;
+}
+
 // The catalogue word (or its plural or -ing form) one edit away from `term`
 // (for a 4-letter term: the same letters with two neighbours swapped) that, searched together with the `context` words, lists the most products
 // (null when none does). Words as written come first, so a tie keeps the
@@ -537,6 +572,7 @@ function suggestSpelling<T extends SearchableProduct>(
   for (const base of [...vocabulary]) {
     for (const form of inflectedForms(base)) vocabulary.add(form);
     for (const form of baseInflectedForms(base)) vocabulary.add(form);
+    for (const form of baseWords(base)) vocabulary.add(form);
   }
   let best: ProductQuerySuggestion<T> | null = null;
   for (const candidate of vocabulary) {

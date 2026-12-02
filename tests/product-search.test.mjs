@@ -550,6 +550,26 @@ test("did-you-mean: a 4-letter word with two neighbouring letters swapped is cor
   assert.equal(suggestProductQuery(products, "zzqx"), null);
 });
 
+test("did-you-mean: a typo of the base word behind an -er or -ment catalogue word is corrected", () => {
+  const { suggestProductQuery } = search;
+  // The copy writes "developer"/"development" and "examiner"-style words, never
+  // the bare verbs "develop" or "examine", yet those verbs find products by
+  // substring, so a visitor who misspells the verb gets the hint instead of an
+  // empty grid (the behaviour-search-base-form-typos fixture measures this).
+  for (const [typo, fixed] of [
+    ["devlop", "develop"],
+    ["deevlop", "develop"],
+    ["exaine", "examine"],
+    ["exmaine", "examine"],
+  ]) {
+    assert.deepEqual(filterProductsByQuery(products, typo), [], `"${typo}" alone finds nothing`);
+    const hint = suggestProductQuery(products, typo);
+    assert.equal(hint?.query, fixed, `"${typo}" suggests "${fixed}"`);
+    assert.ok(hint.products.length > 0 && hint.products.length < products.length);
+    assert.deepEqual(hint.products, filterProductsByQuery(products, fixed));
+  }
+});
+
 test("product grid lists the did-you-mean products under an explicit hint", () => {
   const grid = readFileSync(resolve(root, "components/product-grid.tsx"), "utf8");
   assert.match(grid, /suggestProductQuery\(categoryProducts, query\)/);

@@ -511,6 +511,30 @@ function baseInflectedForms(word: string): string[] {
   return forms;
 }
 
+// The plain words a catalogue word is built on, so a typo of the base form
+// gets a hint when the copy writes only another form: "diagrams" gives
+// "diagram", "exporting" gives "export" (verbForms), "citizenship" and
+// "documentation" give "citizen" and "document" (as in baseInflectedForms),
+// "development" gives "develop", and an -er noun gives its verb with and
+// without the final "e" ("developer" -> "develop", "examiner" ->
+// "examine"). Forms under 4 letters are left out. Every form still has to
+// list a product through filterProductsByQuery before it is suggested, and
+// a tie keeps the catalogue's own word, which comes first.
+function baseForms(word: string): string[] {
+  if (!/^\p{L}+$/u.test(word)) return [];
+  const forms = [singularForm(word), ...verbForms(word).slice(1)];
+  const noun = /^(\p{L}{4,}?)(?:ship|(?<=nt|rm|lt|pt|st)ation)$/u.exec(word);
+  if (noun) forms.push(noun[1]);
+  const agent = /^(\p{L}{4,})(?:er|ment)$/u.exec(word);
+  if (agent) {
+    forms.push(agent[1]);
+    if (word.endsWith("er")) forms.push(word.slice(0, -1));
+  }
+  return forms.filter(
+    (form) => form !== word && form.length >= MIN_INFLECTED_LENGTH
+  );
+}
+
 // The catalogue word (or its plural or -ing form) one edit away from `term`
 // (for a 4-letter term: the same letters with two neighbours swapped) that, searched together with the `context` words, lists the most products
 // (null when none does). Words as written come first, so a tie keeps the
@@ -537,6 +561,7 @@ function suggestSpelling<T extends SearchableProduct>(
   for (const base of [...vocabulary]) {
     for (const form of inflectedForms(base)) vocabulary.add(form);
     for (const form of baseInflectedForms(base)) vocabulary.add(form);
+    for (const form of baseForms(base)) vocabulary.add(form);
   }
   let best: ProductQuerySuggestion<T> | null = null;
   for (const candidate of vocabulary) {

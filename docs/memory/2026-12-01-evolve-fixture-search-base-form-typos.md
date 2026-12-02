@@ -3,7 +3,7 @@
 **Date:** 2026-12-01  
 **Type:** Convention  
 **Scope:** Product search (`lib/product-search.ts`), self-improvement loop fixtures  
-**Resolution:** open. The tree after the short-word-swaps carry-over (`477944d`) scores 0: none of the 18 typos is recovered.
+**Resolution:** at full scale (100) since `6ce5a31` (2026-12-02). It scored 0 at `477944d`.
 
 ## Summary
 
@@ -51,6 +51,12 @@ not in the vocabulary.
   "developer(s)" and "development") and "exaine"/"exmaine" ("examination") stayed unrecovered.
   - Cover it in `tests/product-search.test.mjs`.
   - Do not edit catalogue copy or tags to raise the count.
+- **Full scale (RSI sitting 43, 2026-12-02):** job-20261202T000856Z-0ef273 landed `6ce5a31` and `514d6a9`.
+  `suggestSpelling` now also learns the base word behind each catalogue word. This includes the -er/-ment verb,
+  which recovers "devlop" and "exaine". The fixture went 0 → 100 (18 of 18).
+  - The experiment branch of PR #55 (78, without the -er/-ment verb) is superseded by those commits.
+- **Next fixture:** `behaviour-search-two-slip-typos` (see
+  [`2026-12-02-evolve-fixture-search-two-slip-typos.md`](2026-12-02-evolve-fixture-search-two-slip-typos.md)).
 
 ## Related Patterns
 

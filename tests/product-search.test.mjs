@@ -570,6 +570,35 @@ test("did-you-mean: a typo of the base word behind an -er or -ment catalogue wor
   }
 });
 
+test("did-you-mean: two slips in a long catalogue word are corrected", () => {
+  const { suggestProductQuery } = search;
+  // A typed word of 7+ letters that is two edits (a neighbour swap counts as
+  // one) from a written catalogue word of 8+ letters with the same first
+  // letter gets the hint when no word is one edit away (the
+  // behaviour-search-two-slip-typos fixture measures this).
+  for (const [typo, fixed] of [
+    ["archtecure", "architecture"],
+    ["comlince", "compliance"],
+    ["autmaion", "automation"],
+    ["sovregin", "sovereign"],
+    ["intgraiton", "integration"],
+    ["eduatoin", "education"],
+    ["devloepr", "developer"],
+    ["deuschand", "deutschland"],
+  ]) {
+    assert.deepEqual(filterProductsByQuery(products, typo), [], `"${typo}" alone finds nothing`);
+    const hint = suggestProductQuery(products, typo);
+    assert.equal(hint?.query, fixed, `"${typo}" suggests "${fixed}"`);
+    assert.ok(hint.products.length > 0 && hint.products.length < products.length);
+    assert.deepEqual(hint.products, filterProductsByQuery(products, fixed));
+  }
+  // Ordinary words that are not in the catalogue stay without a hint.
+  for (const word of ["painting", "printing", "chocolate", "restaurant", "everything", "pineapple"]) {
+    assert.equal(suggestProductQuery(products, word), null, `"${word}" gets no hint`);
+  }
+  assert.equal(suggestProductQuery(products, "azure archtecure")?.query, "azure architecture");
+});
+
 test("product grid lists the did-you-mean products under an explicit hint", () => {
   const grid = readFileSync(resolve(root, "components/product-grid.tsx"), "utf8");
   assert.match(grid, /suggestProductQuery\(categoryProducts, query\)/);

@@ -459,6 +459,41 @@ function isOneEditApart(a: string, b: string): boolean {
   return shorter.slice(i) === longer.slice(i + 1);
 }
 
+// Two slips in one word ("archtecure", "devloepr") are corrected only when
+// no catalogue word is one edit away, the typed word has MIN_TWO_SLIP_LENGTH
+// letters or more, and the catalogue word is written in the copy (not a
+// generated plural, -ing or base form), has MIN_TWO_SLIP_TARGET_LENGTH
+// letters or more and starts with the same letter. Shorter words two edits
+// apart are usually different words ("painting", "printing").
+const MIN_TWO_SLIP_LENGTH = 7;
+const MIN_TWO_SLIP_TARGET_LENGTH = 8;
+
+// True when a and b are exactly two edits apart, counting an insertion,
+// deletion, substitution or swap of two neighbouring letters as one edit
+// (optimal string alignment distance 2).
+function isTwoEditsApart(a: string, b: string): boolean {
+  if (a === b || Math.abs(a.length - b.length) > 2) return false;
+  let previous: number[] = [];
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let d = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        d = Math.min(d, previous[j - 2] + 1);
+      }
+      next.push(d);
+      rowMin = Math.min(rowMin, d);
+    }
+    if (rowMin > 2) return false;
+    previous = row;
+    row = next;
+  }
+  return row[b.length] === 2;
+}
+
 // Shortest catalogue word whose plural and -ing forms suggestSpelling adds.
 const MIN_INFLECTED_LENGTH = 4;
 
@@ -538,7 +573,9 @@ function baseForms(word: string): string[] {
 // The catalogue word (or its plural or -ing form) one edit away from `term`
 // (for a 4-letter term: the same letters with two neighbours swapped) that, searched together with the `context` words, lists the most products
 // (null when none does). Words as written come first, so a tie keeps the
-// catalogue's own spelling.
+// catalogue's own spelling. When no word one edit away lists a product, a
+// term of 7+ letters may match a copy word two edits away (see
+// MIN_TWO_SLIP_LENGTH).
 function suggestSpelling<T extends SearchableProduct>(
   products: T[],
   term: string,
@@ -558,24 +595,40 @@ function suggestSpelling<T extends SearchableProduct>(
       ]
     )
   );
-  for (const base of [...vocabulary]) {
+  const written = [...vocabulary];
+  for (const base of written) {
     for (const form of inflectedForms(base)) vocabulary.add(form);
     for (const form of baseInflectedForms(base)) vocabulary.add(form);
     for (const form of baseForms(base)) vocabulary.add(form);
   }
-  let best: ProductQuerySuggestion<T> | null = null;
-  for (const candidate of vocabulary) {
-    if (!isTypoOf(word, candidate)) continue;
-    const matches = filterProductsByQuery(
-      products,
-      [...context, candidate].join(" ")
-    );
-    if (matches.length === 0) continue;
-    if (!best || matches.length > best.products.length) {
-      best = { query: candidate, dropped: term, products: matches };
+  const closest = (
+    candidates: Iterable<string>,
+    isNear: (a: string, b: string) => boolean
+  ) => {
+    let best: ProductQuerySuggestion<T> | null = null;
+    for (const candidate of candidates) {
+      if (!isNear(word, candidate)) continue;
+      const matches = filterProductsByQuery(
+        products,
+        [...context, candidate].join(" ")
+      );
+      if (matches.length === 0) continue;
+      if (!best || matches.length > best.products.length) {
+        best = { query: candidate, dropped: term, products: matches };
+      }
     }
-  }
-  return best;
+    return best;
+  };
+  const oneEdit = closest(vocabulary, isTypoOf);
+  if (oneEdit || word.length < MIN_TWO_SLIP_LENGTH) return oneEdit;
+  return closest(
+    written.filter(
+      (candidate) =>
+        candidate.length >= MIN_TWO_SLIP_TARGET_LENGTH &&
+        candidate[0] === word[0]
+    ),
+    isTwoEditsApart
+  );
 }
 
 /** URL query parameter that mirrors the search box (`/?q=ai`). */

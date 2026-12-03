@@ -3,7 +3,7 @@
 **Date:** 2026-12-02  
 **Type:** Convention  
 **Scope:** Product search (`lib/product-search.ts`), self-improvement loop fixtures  
-**Resolution:** open. `cc68183` scores 0: none of the 32 typos is recovered.
+**Resolution:** 91 (29 of 32) with `6177092` (RSI sitting 44); `cc68183` scored 0.
 
 ## Summary
 
@@ -54,6 +54,14 @@ letters swapped). `suggestSpelling` corrects a word only when it is one edit awa
   - **Still missed:** "trinng", "laguge" and "seurty", whose words have 8 letters but whose typos have only 6.
   - Cover it in `tests/product-search.test.mjs`.
   - Do not edit catalogue copy or tags to raise the count.
+- **Landed (RSI sitting 44, 2026-12-03):** experiment job-20261202T112935Z-a8cdc6 built exactly that change
+  (`f799602` on `evolve/20261202T105804Z-lamplitlabs-lead-rsi-2`), was verified, and then sat "in flight" for
+  about 23 hours with no land event. Sitting 44 carried it over as `6177092` and added the test `41fac6c`.
+  - The fixture went 0 → 91. The other 16 behaviour scorers are unchanged on `24989d3` and `6177092`.
+  - The 29 of 32 stays: the three misses are 6-letter typos of 8-letter words, below the 7-letter floor.
+    Lowering the floor is a separate change; it must keep "painting" and the other guard words quiet.
+- **Next fixture:** `behaviour-search-word-family` (see
+  [`2026-12-03-evolve-fixture-search-word-family.md`](2026-12-03-evolve-fixture-search-word-family.md)).
 
 ## Related Patterns
 

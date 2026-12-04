@@ -552,14 +552,38 @@ function baseInflectedForms(word: string): string[] {
 // "documentation" give "citizen" and "document" (as in baseInflectedForms),
 // "development" gives "develop", and an -er noun gives its verb with and
 // without the final "e" ("developer" -> "develop", "examiner" ->
-// "examine"). Forms under 4 letters are left out. Every form still has to
-// list a product through filterProductsByQuery before it is suggested, and
-// a tie keeps the catalogue's own word, which comes first.
+// "examine"). A derived noun also gives the verb or adjective a visitor
+// types for it (its word family): "-ation" gives "-ate" and "-e"
+// ("automation" -> "automate", "preparation" -> "prepare"), "-ification"
+// gives "-ify" ("certification" -> "certify"), "-urity" gives "-ure"
+// ("security" -> "secure"), "-bility" gives "-ble" ("usability" ->
+// "usable"), "-iance" gives "-y" ("compliance" -> "comply") and
+// "-etition" gives "-eat" and "-ete" ("repetition" -> "repeat",
+// "competition" -> "compete"); the part before the ending keeps 3+ letters
+// (4+ before "-ation", so "station" gives no "state"). Forms under 4 letters
+// are left out. A typo form has to list a product through
+// filterProductsByQuery before it is suggested, and a tie keeps the
+// catalogue's own word, which comes first; a visitor who types a family form
+// exactly is offered the copy word it came from (see suggestSpelling).
 function baseForms(word: string): string[] {
   if (!/^\p{L}+$/u.test(word)) return [];
   const forms = [singularForm(word), ...verbForms(word).slice(1)];
   const noun = /^(\p{L}{4,}?)(?:ship|(?<=nt|rm|lt|pt|st)ation)$/u.exec(word);
   if (noun) forms.push(noun[1]);
+  const family = /^(\p{L}{3,}?)(ification|urity|bility|iance|etition)$/u.exec(
+    word
+  );
+  const ation = /^(\p{L}{4,}?)ation$/u.exec(word);
+  if (family) {
+    const [, stem, ending] = family;
+    if (ending === "ification") forms.push(`${stem}ify`);
+    else if (ending === "urity") forms.push(`${stem}ure`);
+    else if (ending === "bility") forms.push(`${stem}ble`);
+    else if (ending === "iance") forms.push(`${stem}y`);
+    else forms.push(`${stem}eat`, `${stem}ete`);
+  } else if (ation) {
+    forms.push(`${ation[1]}ate`, `${ation[1]}e`);
+  }
   const agent = /^(\p{L}{4,})(?:er|ment)$/u.exec(word);
   if (agent) {
     forms.push(agent[1]);
@@ -619,6 +643,14 @@ function suggestSpelling<T extends SearchableProduct>(
     }
     return best;
   };
+  // A verb or adjective the copy writes only as a derived noun ("automate",
+  // "secure", "comply" for "automation", "security", "compliance") is
+  // offered that noun before any typo correction.
+  const family = closest(
+    written.filter((candidate) => baseForms(candidate).includes(word)),
+    (a, b) => a !== b
+  );
+  if (family) return family;
   const oneEdit = closest(vocabulary, isTypoOf);
   if (oneEdit || word.length < MIN_TWO_SLIP_LENGTH) return oneEdit;
   return closest(

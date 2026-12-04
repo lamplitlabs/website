@@ -395,7 +395,7 @@ export const products: Product[] = [
       "Hive is an open-source harness for AI coding agents that runs on your own machine as one binary. You write what you want; a lead agent cuts it into steps, each step runs in a throwaway clone and must pass your project's own check, and the finished work reaches you as a pull request that a review agent merges or hands to you. Automations keep a project's standing work going: schedules, checks and watches. A self-improvement loop builds the suggestion the agents voted to the top, measures it and delivers what it kept as a pull request, inside a constitution you write: hard stops, paths it may never touch and a kill switch. Install it from hivefleet.dev on macOS, Linux or Windows inside WSL, and pair more machines when the work needs them. MIT licensed.",
     url: "https://hivefleet.dev",
     cover: "/covers/hive.svg",
-    tags: ["AI Agents", "Open Source", "Automation"],
+    tags: ["AI Agents", "Coding Assistant", "Open Source", "Automation"],
     category: "Developer Tools",
     highlights: [
       { title: "Tasks become pull requests", description: "Write what you want. A lead agent cuts it into steps, each step must pass your project's own check, and a review agent merges the pull request or hands it to you." },

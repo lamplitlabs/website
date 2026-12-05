@@ -505,3 +505,22 @@ export function navLinkHref(link: NavLink): string {
 export function getProductBySlug(slug: string): Product | undefined {
   return products.find((product) => product.slug === slug);
 }
+
+/**
+ * The products a product page offers under "Explore our other products":
+ * every product except the one with `slug`, each exactly once, with the ones
+ * in the same category first so a visitor sees the closest alternatives
+ * before the rest of the catalogue. Catalogue order is kept within each group.
+ * An unknown slug has no category, so it gets the whole catalogue in order.
+ */
+export function relatedProducts<T extends Pick<Product, "slug" | "category">>(
+  catalogue: readonly T[],
+  slug: string,
+): T[] {
+  const category = catalogue.find((product) => product.slug === slug)?.category;
+  const others = catalogue.filter((product) => product.slug !== slug);
+  return [
+    ...others.filter((product) => product.category === category),
+    ...others.filter((product) => product.category !== category),
+  ];
+}

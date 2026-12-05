@@ -651,3 +651,24 @@ test("Hive is listed under its own name, links to hivefleet.dev and is never cal
   assert.match(hive.longDescription, /hivefleet\.dev/, "long description must name the website hivefleet.dev");
   assert.match(copy["app/layout.tsx"], /agent harness Hive/, "site-wide description must name Hive with the other products");
 });
+
+// "Explore our other products" (product/related-same-category): a product
+// page lists every other product exactly once, with its own category's
+// products first, so a visitor on Eszett meets the other Education apps
+// before Lamplit Light. Catalogue order is kept within each group.
+test("relatedProducts lists the same-category products first, every other product once", () => {
+  const { relatedProducts } = siteData;
+  assert.equal(typeof relatedProducts, "function");
+  for (const product of products) {
+    const related = relatedProducts(products, product.slug).map((p) => p.slug);
+    const others = products.filter((p) => p.slug !== product.slug);
+    const siblings = others.filter((p) => p.category === product.category).map((p) => p.slug);
+    const rest = others.filter((p) => p.category !== product.category).map((p) => p.slug);
+    assert.deepEqual(related, [...siblings, ...rest], `${product.slug}: same-category products first, catalogue order kept`);
+  }
+  assert.deepEqual(
+    relatedProducts(products, "no-such-product").map((p) => p.slug),
+    products.map((p) => p.slug),
+    "an unknown slug gets the whole catalogue in order",
+  );
+});

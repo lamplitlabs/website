@@ -691,3 +691,23 @@ test("Hive is found by its name, its domain and what it is: 'hive', 'hivefleet',
   // Hive's copy must not make these words find something (see the umlaut test above).
   for (const q of ["true", "queue"]) assert.deepEqual(slugsFor(q), [], `"${q}" still finds nothing`);
 });
+
+// docs/memory/2026-12-03-evolve-fixture-search-word-family.md: a visitor types the
+// verb or adjective of a word the catalogue writes only as a noun.
+test("word family: 'automate', 'secure', 'educate' suggest the copy noun and its product", () => {
+  const { suggestProductQuery } = search;
+  for (const [q, noun, name] of [
+    ["automate", "automation", "Hive"],
+    ["secure", "security", "Azure Compliance Matrix"],
+    ["educate", "education", "Leben in Deutschland"],
+  ]) {
+    assert.deepEqual(filterProductsByQuery(products, q), [], `"${q}" has no direct match`);
+    const suggestion = suggestProductQuery(products, q);
+    assert.equal(suggestion?.query, noun, `"${q}" suggests "${noun}"`);
+    assert.ok(suggestion.products.some((p) => p.name === name), `"${q}" suggests ${name}`);
+    assert.ok(suggestion.products.length < products.length, `"${q}" does not suggest the whole catalogue`);
+  }
+  // Synthetic: "station" is too short a stem to give "state", so nothing is offered.
+  const catalogue = [{ name: "Radio", description: "A weather station" }];
+  assert.equal(suggestProductQuery(catalogue, "state"), null, `"state" is not offered "station"`);
+});

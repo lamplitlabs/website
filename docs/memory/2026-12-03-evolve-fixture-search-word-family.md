@@ -3,7 +3,8 @@
 **Date:** 2026-12-03  
 **Type:** Convention  
 **Scope:** Product search (`lib/product-search.ts`), self-improvement loop fixtures  
-**Resolution:** open. `6177092` scores 17 (2 of 12); `24989d3` scores 0.
+**Resolution:** fixed in sitting 46 (2026-12-05). `6177092` scores 17 (2 of 12); `24989d3` scores 0;
+experiment `acf15a8` (job-20261204T221333Z-8f343c), carried onto `ae7e112` in sitting 46, scores 100.
 
 ## Summary
 

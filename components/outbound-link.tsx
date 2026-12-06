@@ -19,6 +19,8 @@ export function OutboundLink({
   ...props
 }: OutboundLinkProps) {
   return (
+    // Real anchor: href comes through props, so click and Enter both reach onClick.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <a
       {...props}
       onClick={(event) => {

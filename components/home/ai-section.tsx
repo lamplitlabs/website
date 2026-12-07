@@ -9,12 +9,12 @@ import {
   MonitorSmartphone,
   Router,
   Server,
-  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { HuggingFaceIcon } from "@/components/icons";
 import { OutboundLink } from "@/components/outbound-link";
 import { RevealSection } from "@/components/home/reveal-section";
+import { SectionLabel, sectionTitleClass } from "@/components/home/section-heading";
 import { getProductBySlug, isProductLive, socialLinks } from "@/lib/site-data";
 import styles from "./ai-section.module.css";
 
@@ -209,13 +209,10 @@ function ModelOnDeviceIllustration() {
 export function AiSection() {
   return (
     <section id="ai" className={`lab-grid border-t ${styles.section}`}>
-      <div className="mx-auto max-w-6xl px-4 py-24">
+      <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
         <RevealSection className="mx-auto max-w-3xl text-center">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-sm text-primary">
-            <Sparkles className="h-4 w-4" />
-            Lamplit Light &middot; our AI lab
-          </div>
-          <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+          <SectionLabel>Lamplit Light &middot; our AI lab</SectionLabel>
+          <h2 className={`${sectionTitleClass} mt-4`}>
             AI that runs{" "}
             <span className="lamplit-text">where you are.</span>
           </h2>

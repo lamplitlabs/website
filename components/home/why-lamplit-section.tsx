@@ -1,64 +1,49 @@
-import { LamplitIllustration } from "@/components/lamplit-illustration";
 import { RevealSection } from "@/components/home/reveal-section";
+import { SectionHeading } from "@/components/home/section-heading";
 
 export function WhyLamplitSection() {
   return (
     <section id="our-story" className="border-t">
-      <div className="mx-auto max-w-5xl px-4 py-24">
-        <RevealSection>
-          <div className="mb-10 text-center">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-sm text-primary">
-              Our Story
-            </div>
-            <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-              Why &ldquo;Lamplit Labs&rdquo;?
-            </h2>
-          </div>
+      <div className="mx-auto grid max-w-7xl gap-x-16 gap-y-12 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <RevealSection className="lg:col-span-4">
+          <SectionHeading
+            label="Our story"
+            title={<>Why &ldquo;Lamplit Labs&rdquo;?</>}
+          />
         </RevealSection>
 
-        <div className="grid items-center gap-12 md:grid-cols-2">
-          <RevealSection>
-            <div className="flex justify-center">
-              <LamplitIllustration className="w-full max-w-md" />
-            </div>
-          </RevealSection>
+        <RevealSection className="lg:col-span-8">
+          {/* The dictionary entry the name comes from. */}
+          <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <dfn className="font-display text-2xl font-semibold not-italic text-foreground">
+              lamplit
+            </dfn>
+            <span className="font-mono">/&#712;lamp&#183;l&#618;t/</span>
+            <em>adjective</em>
+          </p>
+          <p className="mt-4 max-w-3xl text-balance font-display text-3xl leading-[1.15] tracking-tight sm:text-[2.5rem]">
+            Illuminated by the light of a lamp.
+          </p>
 
-          <RevealSection>
-            <div className="space-y-6">
-              <div className="rounded-xl border bg-muted/30 p-5">
-                <p className="font-mono text-sm text-primary">
-                  lamplit /&#712;lamp&#183;l&#618;t/
-                </p>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  <em>adjective</em> &mdash; illuminated by the light of a lamp.
-                  A warm, focused glow that cuts through darkness and brings
-                  clarity to what matters.
-                </p>
-              </div>
-
-              <div className="rounded-xl border bg-muted/30 p-5">
-                <p className="text-sm text-muted-foreground">
-                  We chose <strong className="text-foreground">&ldquo;Lamplit Labs&rdquo;</strong>{" "}
-                  because it captures exactly how we work: shining a focused light
-                  on real problems, then building practical tools to solve them.
-                </p>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  No hype, no complexity for its own sake &mdash; just clear,
-                  purposeful software that illuminates the path forward for our
-                  users.
-                </p>
-              </div>
-
-              <div className="rounded-xl border bg-muted/30 p-5">
-                <p className="text-sm text-muted-foreground">
-                  Formerly known as <span className="font-mono text-muted-foreground">bitesinbyte</span>,
-                  we&apos;ve grown from a side project into a lab that ships
-                  products used by thousands.
-                </p>
-              </div>
-            </div>
-          </RevealSection>
-        </div>
+          <div className="mt-12 grid gap-x-12 gap-y-6 text-pretty border-t border-border pt-8 text-base leading-7 text-muted-foreground sm:grid-cols-2">
+            <p>
+              We chose{" "}
+              <strong className="font-medium text-foreground">
+                &ldquo;Lamplit Labs&rdquo;
+              </strong>{" "}
+              because it describes how we work: put a focused light on one real
+              problem, then build the practical tool that solves it.
+            </p>
+            <p>
+              We started in 2020 as{" "}
+              <span className="font-mono text-[0.9375rem] text-foreground">
+                bitesinbyte
+              </span>
+              , a side project. It has grown into a lab that ships products
+              used by thousands.
+            </p>
+          </div>
+        </RevealSection>
       </div>
     </section>
   );

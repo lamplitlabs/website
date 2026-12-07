@@ -12,7 +12,7 @@ import { Logo } from "@/components/logo";
 import { FooterNavLinks } from "@/components/home/footer-nav-links";
 import { CookieSettingsButton } from "@/components/cookie-consent";
 
-export function Footer() {
+export function Footer({ wide = false }: { /** Line up with the homepage's wider column. */ wide?: boolean }) {
   // The AI domain is only advertised in the footer once Lamplit Light is Live;
   // while In development the AI section alone carries the "coming to" copy.
   // The hostname is derived from the product's url in lib/site-data so the
@@ -26,7 +26,7 @@ export function Footer() {
         aria-hidden="true"
         className="h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
       />
-      <div className="mx-auto max-w-5xl px-4 py-14">
+      <div className={`mx-auto py-14 ${wide ? "max-w-7xl px-4 sm:px-6 lg:px-8" : "max-w-5xl px-4"}`}>
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2 lg:col-span-1">
             <Link href="/" className="inline-flex items-center gap-2">
@@ -36,8 +36,8 @@ export function Footer() {
               </span>
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Practical tools and AI you can run where you are - small software
-              that illuminates the path forward.
+              Practical tools for real problems, and AI you can run where you
+              are.
             </p>
           </div>
 

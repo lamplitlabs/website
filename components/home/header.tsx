@@ -37,11 +37,11 @@ export function Header({
     <>
       <SkipLink />
       <header
-        className={`site-header fixed inset-x-3 top-3 z-50 mx-auto max-w-6xl overflow-visible rounded-2xl border backdrop-blur-xl sm:inset-x-5 ${
-          scrolled ? "site-header-scrolled" : ""
+        className={`site-header fixed inset-x-0 top-0 z-50 overflow-visible border-b backdrop-blur-xl ${
+          scrolled || mobileMenuOpen ? "site-header-scrolled" : ""
         }`}
       >
-        <div className="flex h-14 items-center justify-between overflow-visible px-4 sm:px-5">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between overflow-visible px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
             className="flex items-center gap-2 rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -65,10 +65,10 @@ export function Header({
                   {...(link.external
                     ? { target: "_blank", rel: "noopener noreferrer" }
                     : {})}
-                  className={`relative rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background after:absolute after:bottom-0 after:left-1/2 after:h-[2px] after:bg-primary after:transition-all after:duration-300 ${
+                  className={`relative rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background after:absolute after:inset-x-1 after:bottom-0 after:h-[2px] after:origin-center after:bg-primary after:transition-transform after:duration-300 ${
                     isActive
-                      ? "text-foreground after:left-1 after:w-[calc(100%-8px)]"
-                      : "text-muted-foreground hover:text-foreground after:w-0 hover:after:left-1 hover:after:w-[calc(100%-8px)]"
+                      ? "text-foreground after:scale-x-100"
+                      : "text-muted-foreground hover:text-foreground after:scale-x-0 hover:after:scale-x-100"
                   }`}
                 >
                   {link.label}
@@ -104,7 +104,7 @@ export function Header({
         </div>
 
         {mobileMenuOpen && (
-          <nav className="mobile-menu-enter rounded-b-2xl border-t border-border/60 bg-background/95 px-4 pb-5 pt-3 md:hidden">
+          <nav className="mobile-menu-enter border-t border-border/60 bg-background/95 px-4 pb-5 pt-3 md:hidden">
             {navLinks.map((link) => (
               <a
                 key={link.label}

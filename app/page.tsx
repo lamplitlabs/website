@@ -104,7 +104,7 @@ export default function Home() {
         <AboutSection />
         <ContactSection />
       </main>
-      <Footer />
+      <Footer wide />
       <EasterEggs />
     </div>
   );

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { OutboundLink } from "@/components/outbound-link";
 import { RevealSection } from "@/components/home/reveal-section";
+import { SectionHeading } from "@/components/home/section-heading";
 import { socialLinks } from "@/lib/site-data";
 
 interface Milestone {
@@ -83,17 +84,13 @@ export function JourneySection() {
   return (
     <section id="journey" className="border-t">
       <div className="mx-auto max-w-5xl px-4 py-24">
-        <RevealSection className="mb-14 text-center">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-sm text-primary">
-            Our Journey
-          </div>
-          <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-            From a side project to a lab
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-            Six years of building useful things - and a clear view of where the
-            light points next.
-          </p>
+        <RevealSection className="mb-14">
+          <SectionHeading
+            align="center"
+            label="Our journey"
+            title="From a side project to a lab"
+            lead="Six years of building useful things - and a clear view of where the light points next."
+          />
         </RevealSection>
 
         {/* Milestones on a line that grows warmer toward the future */}

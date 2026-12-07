@@ -177,23 +177,17 @@
     0 14px 28px -20px hsl(0 0% 0% / 0.25);
 }
 
+/* The homepage header: clear over the hero, solid with a hairline once the
+   page has moved or the phone menu is open. */
 .site-header {
-  border-color: hsl(var(--border) / 0.75);
-  background: hsl(var(--background) / 0.82);
-  box-shadow:
-    inset 0 1px 0 hsl(var(--foreground) / 0.045),
-    0 2px 0 hsl(var(--border) / 0.25),
-    0 12px 35px -22px hsl(0 0% 0% / 0.35);
-  transition: background-color 300ms ease, border-color 300ms ease, box-shadow 300ms ease;
+  border-color: transparent;
+  background: transparent;
+  transition: background-color 300ms ease, border-color 300ms ease;
 }
 
 .site-header-scrolled {
-  border-color: hsl(var(--primary) / 0.2);
-  background: hsl(var(--background) / 0.94);
-  box-shadow:
-    inset 0 1px 0 hsl(var(--foreground) / 0.06),
-    0 2px 0 hsl(var(--border) / 0.4),
-    0 15px 40px -20px hsl(0 0% 0% / 0.45);
+  border-color: hsl(var(--border));
+  background: hsl(var(--background) / 0.9);
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -239,6 +233,27 @@
     hsl(240 12% 4%);
 }
 
+/* The homepage's hero: one quiet wash of warm light from the side the lit
+   windows stand on. */
+
+.hero-windows-light {
+  background: radial-gradient(
+    ellipse 58% 62% at 82% 44%,
+    hsl(var(--glow) / 0.08),
+    transparent 72%
+  );
+}
+
+.dark .hero-windows-light {
+  background:
+    radial-gradient(
+      ellipse 58% 62% at 82% 44%,
+      hsl(var(--glow) / 0.1),
+      transparent 72%
+    ),
+    hsl(var(--background));
+}
+
 /* ── Mobile menu animation ─────────────────────────────── */
 
 @keyframes slide-down {
@@ -269,22 +284,6 @@
   }
 }
 
-@keyframes hero-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes hero-scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 .hero-entrance {
   opacity: 0;
   animation: hero-fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -296,13 +295,10 @@
 .hero-entrance-4 { animation-delay: 0.7s; }
 .hero-entrance-5 { animation-delay: 0.9s; }
 
-/* ── Lamplit text — words caught in the lamp's glow ────── */
+/* ── Lamplit text: the words the lamp is on ────────────── */
 
 .lamplit-text {
   color: hsl(var(--primary));
-  text-shadow:
-    0 0 24px hsl(var(--glow) / 0.35),
-    0 0 64px hsl(var(--glow) / 0.2);
 }
 
 /* ── Easter eggs ───────────────────────────────────────── */
@@ -449,45 +445,6 @@ section[id] {
   animation: cord-sway 4s ease-in-out infinite;
 }
 
-/* ── Hero/header polish ───────────────────────────────── */
-
-.hero-grain {
-  pointer-events: none;
-  mix-blend-mode: overlay;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.65'/%3E%3C/svg%3E");
-}
-
-@keyframes eyebrow-shimmer {
-  0% {
-    background-position: 180% 50%;
-  }
-  100% {
-    background-position: -80% 50%;
-  }
-}
-
-/* Shimmer lives on a pseudo-element so it never overrides the element's own
-   entrance animation (the pill also carries .hero-entrance). */
-.eyebrow-shimmer::before {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(
-      110deg,
-      transparent 0%,
-      transparent 35%,
-      hsl(var(--primary) / 0.14) 48%,
-      transparent 62%,
-      transparent 100%
-    );
-  background-size: 220% 100%;
-  animation: eyebrow-shimmer 6s ease-in-out infinite;
-}
-
 /* ── Build pipeline rail (Lamplit Light section) ───────── */
 /* One 8s cycle: the light crosses the rail during the first 78%,
    then fades and rests. Stage pings/flashes use the same cycle
@@ -578,10 +535,6 @@ section[id] {
   .beam-comet,
   .beam-ping,
   .beam-flash {
-    animation: none;
-  }
-
-  .eyebrow-shimmer::before {
     animation: none;
   }
 }

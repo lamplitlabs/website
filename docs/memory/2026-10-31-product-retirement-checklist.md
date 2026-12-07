@@ -19,7 +19,8 @@ Grep the product name and its positioning phrase (e.g. `amistio|visual AI agent`
 
 - `lib/site-data.ts`: the product object, and whether its `category` is now empty (remove the category too, as `249bfd0` did for `Career`).
 - `public/covers/<slug>.svg`: delete with the catalog entry; `tests/smoke.test.mjs` and `tests/routes.test.mjs` only check that referenced covers exist, not for orphans.
-- `components/home/hero-section.tsx`, `components/home/about-section.tsx`, `components/lamplit-illustration.tsx`: hand-written copy and the illustration's illuminated labels.
+- `components/home/hero-section.tsx`, `components/home/about-section.tsx`, `components/home/why-lamplit-section.tsx`: hand-written copy.
+- `lib/hero-stories.ts` and `components/home/hero-windows.tsx`: the hero's story for the product and its window drawing (since 2026-12-07 these replace `components/lamplit-illustration.tsx`). `tests/hero-stories.test.mjs` fails while a story names a slug the catalogue no longer holds; the wall has six windows, so give the freed window to another product.
 - `app/layout.tsx`: `metadata.description`, `keywords`, Open Graph and Twitter descriptions, Organization and WebSite JSON-LD descriptions.
 - `public/manifest.json`: its `description` is a copy of the Open Graph description and is not derived from the catalog.
 - `README.md` intro and products table; `docs/context/product.md` table.

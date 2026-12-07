@@ -9,6 +9,8 @@
 **Job:** `job-20260909T061008Z-12f9c2`
 
 > **Addendum (2026-10-31):** Amistio was retired and removed from the catalog ([ADR](../decisions/2026-10-31-retire-amistio-from-website.md)). The hero paragraph, the About section, and the illustration label no longer mention Amistio or visual AI agents; the phrases prescribed below are historical.
+>
+> **Addendum (2026-12-07):** `components/lamplit-illustration.tsx` was deleted with the people-first homepage ([ADR](../decisions/2026-12-07-people-first-homepage.md)). The hero's picture is now `components/home/hero-windows.tsx`, with its words in `lib/hero-stories.ts`.
 
 ## Catalog Source and Scope
 

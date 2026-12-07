@@ -105,12 +105,18 @@ it read as a template.
 | Who we are | four identical icon boxes | four short statements on hairlines, no boxes |
 | Contact | one large centred glass card with seven pills | heading and purpose on the left, address and reply note on the right, quiet links |
 | Lamplit Light, Products, Journey | | content unchanged; the heading follows the shared style, and Lamplit Light and Products share the page's 1280 px column |
-| Footer | narrower than the page on the homepage; tagline "Practical tools and AI you can run where you are - small software that illuminates the path forward." | as wide as the page on the homepage; tagline "Practical tools for real problems, and AI you can run where you are." |
+| Footer | narrower than the page on the homepage; tagline "Practical tools and AI you can run where you are - small software that illuminates the path forward." | as wide as the page on the homepage; tagline "Practical tools for real problems, and AI you can run where you are." The `/ai` and `/privacy` pages use the same footer and show the new tagline at their old width |
 | Hero social icons | a row of icons under the hero (`components/social-bar.tsx`) | removed from the hero; the same links stay in Contact and the footer |
-| Headline accent | amber with a neon glow | amber, no glow. The `/ai` page uses the same accent style, so its headline loses the glow too; a pixel comparison shows nothing else on that page differs |
+| Headline accent | amber with a neon glow | amber, no glow. The `/ai` page uses the same accent style, so its headline loses the glow too |
 | Hero background | a cone of light from above (`hero-lamplight`, shared with `/ai`), film grain on top | one quiet wash from the side the windows stand on (`hero-windows-light`, homepage only), no grain. `/ai` keeps `hero-lamplight` as it was |
 | Hero actions | "Explore products", "Our story", a third text link "Meet Lamplit Light", an icon-only scroll arrow | "Explore products" and "Our story"; Lamplit Light is reached by the "New: Lamplit Light" line above the headline and by its window |
 | Hero trust line | "built in Germany · used worldwide · free where possible" | four facts: products and live products (counted from the catalogue), "2020, building since", "Germany, where we build" |
+
+Other pages, compared with the build of `b8eb55e` as whole-page pictures, pixel
+by pixel, at 1440 and 390 px in both themes (2026-12-07): `/products/hive`,
+`/products/light` and the not-found page are identical; `/privacy` differs only
+in the footer's tagline; `/ai` differs only in the headline's glow and the
+footer's tagline.
 
 ## Related Decisions
 

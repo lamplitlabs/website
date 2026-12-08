@@ -279,7 +279,7 @@ test("static export (out/) every route has a skip link targeting main#main-conte
 // no status (badge missing) or the badge is rendered twice (duplicate).
 test("static export (out/) home page renders exactly one status badge per product card", skipWithoutOut, () => {
   const html = readFileSync(resolve(root, "out", "index.html"), "utf8");
-  // Cards are the TiltSurface wrappers carrying the product-grid `card` class.
+  // Cards are the wrappers carrying the product-grid `card` class.
   const cards = html.split(/(?=<[a-z]+ class="[^"]*\bproduct-grid_card__)/).slice(1);
   assert.equal(cards.length, slugs.length, `expected ${slugs.length} product cards, found ${cards.length}`);
   for (const card of cards) {

@@ -1,334 +1,452 @@
-/* The homepage hero's picture: a building at night with six lit windows.
-   Behind each window a person is at work under a lamp
-   (docs/features/homepage-lamplit-windows-hero.md).
+/* The homepage hero: a photograph that fills the screen and changes with the
+   story in front (docs/features/homepage-photo-hero.md).
 
-   The scene keeps its own night palette in the light and the dark theme: it
-   is a picture, not a surface of the page. */
+   The hero keeps its own dark palette in the light and the dark theme: it is
+   a picture, not a surface of the page. The words on it take their colours
+   from `.on-photo` in app/globals.css. */
 
-.stories {
-  display: grid;
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #120e0a;
+}
+
+/* ── The photograph ────────────────────────────────────── */
+
+/* On a phone the photograph stands above the words. It is a layer of its
+   own, so the words that reach up into its dark foot lie over the shade and
+   not under it. */
+.backdrop {
+  position: relative;
+  z-index: 0;
+  height: clamp(15rem, 42svh, 23rem);
+  flex-shrink: 0;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.photo > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The story in front fades in over the one before it, which stays where it
+   was until it is covered: the picture never dips to black. */
+.photo[data-state="front"] {
+  z-index: 2;
+  animation: photo-in 900ms ease both;
+}
+
+.photo[data-state="behind"] {
+  z-index: 1;
+}
+
+.photo[data-state="off"] {
+  visibility: hidden;
+}
+
+@keyframes photo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Dark where the words stand: under the header, and where the photograph
+   meets the page below it. The header's band is measured in rem, as the
+   header is, so it is as dark behind the navigation on a short hero as on a
+   tall one (tests/hero-stories.test.mjs). */
+.shade {
+  --header-shade: linear-gradient(
+    180deg,
+    rgb(18 14 10 / 0.82) 0,
+    rgb(18 14 10 / 0.7) 4rem,
+    rgb(18 14 10 / 0) 12rem
+  );
+
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    var(--header-shade),
+    linear-gradient(0deg, #120e0a 0%, rgb(18 14 10 / 0.72) 16%, rgb(18 14 10 / 0) 52%);
+}
+
+/* ── The words and the story ───────────────────────────── */
+
+.layout {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+  margin-top: -1.75rem;
+  padding-bottom: 1.75rem;
+}
+
+.copy {
+  min-width: 0;
+}
+
+.foot {
+  display: flex;
+  flex-direction: column;
   gap: 1.25rem;
   min-width: 0;
 }
 
-/* On a short desktop window the wall gives way, so the story under it stays
-   above the fold. 23.5rem is what stands around the wall (header, caption,
-   controls, padding); 1.22 is the wall's width for each unit of its height. */
-.frame {
-  width: 100%;
-  /* On a tablet the picture stops growing, so its story stays near it. */
-  max-width: 34rem;
-}
+/* ── The caption: who is in the photograph ─────────────── */
 
-@media (min-width: 1024px) {
-  .frame {
-    max-width: max(24rem, calc((100svh - 23.5rem) * 1.22));
-    margin-inline-start: auto;
-  }
-}
-
-/* ── The wall ──────────────────────────────────────────── */
-
-.facade {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1.25rem, 3.6vw, 2.1rem) clamp(0.8rem, 2.6vw, 1.6rem);
-  padding: clamp(1.7rem, 5vw, 3rem) clamp(1rem, 3.4vw, 2.2rem)
-    clamp(1.6rem, 4.8vw, 2.9rem);
-  overflow: hidden;
-  border-radius: 0.375rem;
-  background: linear-gradient(180deg, #1c2139 0%, #151a2e 52%, #101426 100%);
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.06),
-    0 30px 60px -34px rgb(4 6 16 / 0.7);
-}
-
-/* Courses of the wall, and a cornice along the top. */
-.facade::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, rgb(8 10 22 / 0.55) 0, rgb(8 10 22 / 0.55) 0.6rem, rgb(255 255 255 / 0.07) 0.6rem, rgb(255 255 255 / 0.07) calc(0.6rem + 1px), transparent calc(0.6rem + 1px)),
-    repeating-linear-gradient(180deg, transparent 0, transparent 19px, rgb(255 255 255 / 0.028) 19px, rgb(255 255 255 / 0.028) 20px);
-}
-
-/* ── A window ──────────────────────────────────────────── */
-
-.window {
-  position: relative;
-  display: block;
-  aspect-ratio: 10 / 11;
-  padding: 0;
-  border: 0;
-  border-radius: 2px;
-  background: #0a0c17;
-  cursor: pointer;
-  box-shadow:
-    0 0 0 3px #0a0c18,
-    0 0 0 4px rgb(255 255 255 / 0.06);
-  transition: box-shadow 700ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.window > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  filter: brightness(0.62) saturate(0.86);
-  transition: filter 700ms ease;
-  /* Evening: the lights come on one window after another. */
-  animation: lights-on 1100ms ease backwards;
-  animation-delay: calc(var(--i, 0) * 130ms + 250ms);
-}
-
-@keyframes lights-on {
-  from {
-    filter: brightness(0.06) saturate(0.5);
-  }
-}
-
-.window:hover > svg {
-  filter: brightness(0.82) saturate(0.94);
-}
-
-.window[aria-selected="true"] {
-  box-shadow:
-    0 0 0 3px #0a0c18,
-    0 0 0 4px rgb(255 214 140 / 0.5),
-    0 0 46px 2px rgb(240 168 70 / 0.36);
-}
-
-.window[aria-selected="true"] > svg {
-  filter: none;
-}
-
-.window:focus-visible {
-  outline: 2px solid #ffd27a;
-  outline-offset: 6px;
-}
-
-/* The sill. */
-.window::after {
-  content: "";
-  position: absolute;
-  right: -7px;
-  bottom: -10px;
-  left: -7px;
-  height: 5px;
-  border-radius: 1px;
-  background: #262c49;
-  box-shadow: 0 2px 0 rgb(6 8 18 / 0.6);
-}
-
-/* ── Movement inside a window ──────────────────────────── */
-/* Only the window in front moves; the others hold still. */
-
-.window :global(.hw-move) {
-  animation-play-state: paused;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.window[aria-selected="true"] :global(.hw-move) {
-  animation-play-state: running;
-}
-
-.glow {
-  animation: glow 5.5s ease-in-out infinite;
-}
-
-@keyframes glow {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.86; }
-}
-
-.breathe {
-  animation: breathe 4.6s ease-in-out infinite;
-}
-
-@keyframes breathe {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-1.1px); }
-}
-
-.type {
-  animation: type 0.62s ease-in-out infinite alternate;
-}
-
-@keyframes type {
-  from { transform: translateY(0); }
-  to { transform: translateY(-1.6px); }
-}
-
-/* Two speech bubbles take turns. */
-.sayA {
-  animation: say-a 6.4s ease-in-out infinite;
-}
-
-.sayB {
-  animation: say-b 6.4s ease-in-out infinite;
-}
-
-@keyframes say-a {
-  0%, 4% { opacity: 0.2; transform: translateY(3px); }
-  12%, 44% { opacity: 1; transform: translateY(0); }
-  54%, 100% { opacity: 0.2; transform: translateY(3px); }
-}
-
-@keyframes say-b {
-  0%, 46% { opacity: 0.2; transform: translateY(3px); }
-  56%, 90% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0.2; transform: translateY(3px); }
-}
-
-/* A voice: bars that rise and fall. */
-.bar {
-  transform-origin: center bottom !important;
-  animation: bar 0.9s ease-in-out infinite alternate;
-  animation-delay: calc(var(--n, 0) * -0.21s);
-}
-
-@keyframes bar {
-  from { transform: scaleY(0.35); }
-  to { transform: scaleY(1); }
-}
-
-/* Marks that are drawn one after another, then start again. */
-.mark {
-  stroke-dasharray: 16;
-  stroke-dashoffset: 16;
-  animation: mark 6.6s ease-out infinite;
-  animation-delay: calc(var(--n, 0) * 0.55s);
-}
-
-@keyframes mark {
-  0% { stroke-dashoffset: 16; }
-  7%, 86% { stroke-dashoffset: 0; }
-  94%, 100% { stroke-dashoffset: 16; }
-}
-
-/* Lines of code that are written from the left. */
-.code {
-  transform-origin: left center !important;
-  animation: code 6.6s ease-out infinite;
-  animation-delay: calc(var(--n, 0) * 0.5s);
-}
-
-@keyframes code {
-  0% { transform: scaleX(0); }
-  8%, 88% { transform: scaleX(1); }
-  95%, 100% { transform: scaleX(0); }
-}
-
-.steam {
-  animation: steam 3.4s ease-in-out infinite;
-  animation-delay: calc(var(--n, 0) * -1.3s);
-}
-
-@keyframes steam {
-  0% { opacity: 0; transform: translateY(3px); }
-  35% { opacity: 0.55; }
-  100% { opacity: 0; transform: translateY(-7px); }
-}
-
-.ring {
-  animation: ring 3s ease-out infinite;
-  animation-delay: calc(var(--n, 0) * -1.5s);
-}
-
-@keyframes ring {
-  0% { opacity: 0.75; transform: scale(0.5); }
-  100% { opacity: 0; transform: scale(2.3); }
-}
-
-/* ── The caption under the wall ────────────────────────── */
-
-.caption {
-  display: grid;
-  gap: 0.85rem;
-}
-
-/* Every story lies in the same cell, so the caption is as tall as the longest
-   one at any width and nothing around it moves when the story changes. Hidden
-   stories are out of reach of the keyboard and of screen readers. */
 .panel {
   display: grid;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 0.875rem;
+  background: rgb(22 17 12 / 0.66);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 .panelBody {
   grid-area: 1 / 1;
   visibility: hidden;
+  opacity: 0;
 }
 
 .shown {
   visibility: visible;
-  animation: caption-in 420ms ease both;
+  opacity: 1;
+  animation: story-in 600ms ease both;
 }
 
-@keyframes caption-in {
-  from { opacity: 0; transform: translateY(4px); }
+@keyframes story-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
-.controls {
+.sentence {
+  font-family: var(--font-display), ui-serif, Georgia, serif;
+  font-size: 1.1875rem;
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+  color: rgb(255 255 255 / 0.76);
+  text-wrap: pretty;
+}
+
+.who {
+  color: #fff;
+  font-weight: 500;
+}
+
+.with {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: rgb(255 255 255 / 0.76);
+}
+
+.product {
+  border-radius: 0.125rem;
+  color: #fff;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: #f0a83c;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: color 200ms ease;
+}
+
+.product:hover {
+  color: #f6bd62;
+}
+
+.product:focus-visible,
+.tab:focus-visible,
+.pause:focus-visible {
+  outline: 2px solid #f6bd62;
+  outline-offset: 3px;
+}
+
+/* ── The stories: one bar each ─────────────────────────── */
+
+.rail {
   display: flex;
   align-items: center;
   gap: 0.75rem;
 }
 
-.track {
-  position: relative;
-  flex: 1 1 auto;
-  height: 2px;
-  overflow: hidden;
-  border-radius: 1px;
-  background: hsl(var(--foreground) / 0.12);
+.tabs {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(var(--story-count, 6), minmax(0, 1fr));
+  gap: 0.375rem;
+  min-width: 0;
 }
 
+/* On a phone a bar is 44px tall to the finger and 3px to the eye. */
+.tab {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.125rem;
+  background: none;
+  color: rgb(255 255 255 / 0.86);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 200ms ease;
+}
+
+.tab:hover,
+.tab[aria-selected="true"] {
+  color: #fff;
+}
+
+.bar {
+  position: relative;
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.26);
+  transition: background-color 200ms ease;
+}
+
+.tab:hover .bar {
+  background: rgb(255 255 255 / 0.5);
+}
+
+/* The bar of the story in front fills as its time runs; when it is full the
+   next story comes. */
 .progress {
   position: absolute;
   inset: 0;
+  background: #f0a83c;
   transform-origin: left center;
-  background: hsl(var(--primary));
   animation: progress var(--story-ms, 7000ms) linear forwards;
 }
 
-.stories[data-held="true"] .progress {
+.hero[data-held="true"] .progress {
   animation-play-state: paused;
 }
 
+/* A story the visitor picked stays, so its bar stands full. */
+.hero[data-paused="true"] .progress {
+  animation: none;
+}
+
 @keyframes progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The names stay for screen readers where there is no room to print them. */
+.label,
+.labelProduct {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pause {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  color: rgb(255 255 255 / 0.82);
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease;
+}
+
+.pause:hover {
+  border-color: rgb(255 255 255 / 0.5);
+  color: #fff;
+}
+
+/* ── Tablet: a taller photograph, still above the words ── */
+/* A tablet held upright shows too little of the photograph's width to keep
+   the person clear of the words, so the words stay under it. */
+
+@media (min-width: 768px) {
+  .backdrop {
+    height: clamp(22rem, 46svh, 30rem);
+  }
+
+  .layout {
+    gap: 2rem;
+    padding-bottom: 2rem;
+  }
+
+  .panel {
+    max-width: 27rem;
+    padding: 1.25rem 1.375rem;
+  }
+
+  .sentence {
+    font-size: 1.3125rem;
+  }
+
+  .tabs {
+    gap: 1.25rem;
+  }
+
+  .tab {
+    justify-content: flex-start;
+    height: auto;
+    padding-bottom: 0.125rem;
+  }
+
+  .bar {
+    height: 2px;
+    margin-bottom: 0.75rem;
+  }
+
+  .label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: hidden;
+    clip-path: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+  }
+
+  .pause {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+/* ── Desktop: the words stand on the photograph ────────── */
+
+@media (min-width: 1024px) {
+  /* As tall as the screen, but never so tall for its width that the
+     photograph loses the side the person stands on. */
+  .hero {
+    min-height: clamp(38rem, min(100svh, 70vw), 60rem);
+  }
+
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    height: auto;
+  }
+
+  /* Dark on the left where the words stand, clear on the right where the
+     person stands; darker again along the foot for the story bars. */
+  .shade {
+    background:
+      linear-gradient(
+        90deg,
+        rgb(18 14 10 / 0.95) 0%,
+        rgb(18 14 10 / 0.9) 34%,
+        rgb(18 14 10 / 0.66) 50%,
+        rgb(18 14 10 / 0.22) 68%,
+        rgb(18 14 10 / 0) 84%
+      ),
+      linear-gradient(
+        0deg,
+        rgb(18 14 10 / 0.92) 0,
+        rgb(18 14 10 / 0.8) 6rem,
+        rgb(18 14 10 / 0) 22rem
+      ),
+      var(--header-shade);
+  }
+
+  /* The caption stands beside the words, the bars under both. */
+  .layout {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 3rem;
+    row-gap: 2.25rem;
+    margin-top: 0;
+    padding-top: 6.5rem;
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    grid-area: 1 / 1;
+    justify-content: center;
+    max-width: 40rem;
+  }
+
+  /* The caption and the bars stay one group for the pointer and the
+     keyboard, and take their places in the grid themselves. */
+  .foot {
+    display: contents;
+  }
+
+  .panel {
+    grid-area: 1 / 2;
+    align-self: end;
+  }
+
+  .rail {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+
+  .labelProduct {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    margin-top: 0.125rem;
+    overflow: hidden;
+    clip-path: none;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: rgb(255 255 255 / 0.8);
+    text-overflow: ellipsis;
+  }
 }
 
 /* ── For visitors who ask for less motion ──────────────── */
-/* Nothing loops and nothing advances on its own: the progress animation is
-   what moves the story on, so switching it off stops the rotation too. */
-
+/* Nothing fades and nothing advances on its own: the bar's animation is what
+   moves the story on, so switching it off stops the rotation too. The bar of
+   the story in front then stands full, and the pause button has nothing left
+   to pause. */
 @media (prefers-reduced-motion: reduce) {
-  .window,
-  .window > svg {
-    animation: none;
-    transition: none;
+  .photo,
+  .shown {
+    animation: none !important;
   }
 
-  .window :global(.hw-move),
-  .shown,
   .progress {
     animation: none !important;
   }
 
-  .mark {
-    stroke-dashoffset: 0;
-  }
-
-  .controls {
+  .pause {
     display: none;
   }
 }

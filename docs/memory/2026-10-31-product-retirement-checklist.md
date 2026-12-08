@@ -20,7 +20,8 @@ Grep the product name and its positioning phrase (e.g. `amistio|visual AI agent`
 - `lib/site-data.ts`: the product object, and whether its `category` is now empty (remove the category too, as `249bfd0` did for `Career`).
 - `public/covers/<slug>.svg`: delete with the catalog entry; `tests/smoke.test.mjs` and `tests/routes.test.mjs` only check that referenced covers exist, not for orphans.
 - `components/home/hero-section.tsx`, `components/home/about-section.tsx`, `components/home/why-lamplit-section.tsx`: hand-written copy.
-- `lib/hero-stories.ts` and `components/home/hero-windows.tsx`: the hero's story for the product and its window drawing (since 2026-12-07 these replace `components/lamplit-illustration.tsx`). `tests/hero-stories.test.mjs` fails while a story names a slug the catalogue no longer holds; the wall has six windows, so give the freed window to another product.
+- `lib/hero-stories.ts` and `public/people/hero-<scene>.webp` (plus `-phone.webp`): the hero's story for the product and its photograph (since 2026-12-08 photographs replace the drawn windows of 2026-12-07, which had replaced `components/lamplit-illustration.tsx`). `tests/hero-stories.test.mjs` fails while a story names a slug the catalogue no longer holds; the hero tells six stories, so give the freed one to another product, with a photograph that meets `docs/features/homepage-photo-hero.md` ("Replacing a photograph").
+- `lib/audiences.ts`: the product's slug in its "Who we build for" card. `tests/audiences.test.mjs` fails while a card names a slug the catalogue no longer holds, and while a catalogue product belongs to no card.
 - `app/layout.tsx`: `metadata.description`, `keywords`, Open Graph and Twitter descriptions, Organization and WebSite JSON-LD descriptions.
 - `public/manifest.json`: its `description` is a copy of the Open Graph description and is not derived from the catalog.
 - `README.md` intro and products table; `docs/context/product.md` table.

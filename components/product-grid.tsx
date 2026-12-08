@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import { useReveal } from "@/hooks/use-reveal";
 import { OutboundLink } from "@/components/outbound-link";
-import { TiltSurface } from "@/components/tilt-surface";
 import { cn } from "@/lib/utils";
 import {
   productCategories,
@@ -104,16 +103,15 @@ function ProductCard({
   );
 
   return (
-    <TiltSurface
+    <div
       className={cn(
         styles.card,
         isFeatured && styles.featured,
         isComingSoon && styles.comingSoon
       )}
-      surfaceClassName={styles.surface}
-      disabled={isComingSoon}
       style={{ animationDelay: `${Math.min(index, 5) * 80}ms` }}
     >
+      <div className={styles.surface}>
       {isComingSoon ? (
         <div className={styles.primary}>
           {inner}
@@ -161,7 +159,8 @@ function ProductCard({
           </div>
         </>
       )}
-    </TiltSurface>
+      </div>
+    </div>
   );
 }
 

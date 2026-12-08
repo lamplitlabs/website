@@ -113,7 +113,12 @@ Add Lamplit Light to the Lamplit Labs website as the company's AI lab and produc
 navigation, catalog, or data behavior. The accepted decision's visual refresh
 remains the controlling scope.
 
-**Status:** Done (local implementation; not a deployment)
+**Status:** Done (local implementation; not a deployment). Superseded in
+steps: the globe went on 2026-12-07
+([`homepage-lamplit-windows-hero.md`](homepage-lamplit-windows-hero.md)), and
+the tilting product cards with `components/tilt-surface.tsx` went on 2026-12-08
+([`homepage-photo-hero.md`](homepage-photo-hero.md)); the catalogue's cards are
+flat theme surfaces now. What follows records what was delivered then.
 
 **Delivered:** 2026-09-11
 

@@ -18,7 +18,8 @@ export function SectionLabel({
 
 /**
  * Label, title and an optional lead, the same on every homepage section
- * (docs/features/homepage-lamplit-windows-hero.md). Sections whose content is
+ * (docs/features/homepage-lamplit-windows-hero.md, kept by
+ * docs/features/homepage-photo-hero.md). Sections whose content is
  * centred (the product grid, the timeline) centre the heading too.
  */
 export function SectionHeading({

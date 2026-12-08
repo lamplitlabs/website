@@ -1,7 +1,7 @@
 # Decision: People-first homepage with a "lamplit windows" hero
 
 **Date:** 2026-12-07  
-**Status:** Accepted (owner request of 2026-12-07; the owner reviews the result through the before/after report on the pull request)  
+**Status:** Accepted (owner request of 2026-12-07; the owner reviews the result through the before/after report on the pull request). Superseded in part on 2026-12-08: the drawn scene (Option 3) gave way to photographs, see [`2026-12-08-photographs-of-people-on-homepage.md`](2026-12-08-photographs-of-people-on-homepage.md). The rest stands.  
 **Authors:** Owner (request), hub session `chat-20261207T050324-fc31e2` (approach)  
 **Affects:** Homepage (`app/page.tsx`, `components/home/*`), shared styles (`app/globals.css`)
 

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { EasterEggs } from "@/components/easter-eggs";
 import { AboutSection } from "@/components/home/about-section";
+import { AudienceSection } from "@/components/home/audience-section";
 import { ContactSection } from "@/components/home/contact-section";
 import { Footer } from "@/components/home/footer";
 import { Header } from "@/components/home/header";
@@ -97,6 +98,7 @@ export default function Home() {
       />
       <main id="main-content">
         <HeroSection />
+        <AudienceSection />
         <WhyLamplitSection />
         <AiSection />
         <ProductsSection />

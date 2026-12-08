@@ -37,7 +37,7 @@ export function Header({
     <>
       <SkipLink />
       <header
-        className={`site-header fixed inset-x-0 top-0 z-50 overflow-visible border-b backdrop-blur-xl ${
+        className={`site-header fixed inset-x-0 top-0 z-50 overflow-visible border-b ${
           scrolled || mobileMenuOpen ? "site-header-scrolled" : ""
         }`}
       >

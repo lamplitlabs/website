@@ -14,31 +14,33 @@ const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 /**
- * The homepage hero: what we build on the left, who we build it for on the
- * right (docs/features/homepage-lamplit-windows-hero.md).
+ * The homepage hero: what we build, said on a photograph of who we build it
+ * for, and the company's four facts on the page under it
+ * (docs/features/homepage-photo-hero.md).
  *
  * tests/hero-copy.test.mjs reads this file: every product area the paragraph
  * names must exist in the catalogue.
  */
 export function HeroSection() {
   return (
-    <section className="hero-windows-light relative isolate overflow-hidden pb-16 pt-24 sm:pt-28 lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:pb-14 lg:pt-24">
-      <div className="mx-auto grid w-full max-w-7xl gap-x-16 gap-y-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:px-8">
-        <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
+    <section className="relative">
+      <HeroStories>
+        <div className="on-photo">
           <a
             href="#ai"
-            className={`hero-entrance hero-entrance-1 group inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground ${focusRing}`}
+            className={`hero-entrance hero-entrance-1 group inline-flex max-w-full items-center gap-x-2 rounded-full border border-border bg-white/5 px-3.5 py-1.5 text-sm text-muted-foreground backdrop-blur-sm transition-colors hover:text-foreground ${focusRing}`}
           >
             <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
             <span className="font-medium text-foreground">New: Lamplit Light</span>
-            <span>AI that runs where you are</span>
+            {/* On a phone the pill keeps to one line: the name and the arrow. */}
+            <span className="hidden sm:inline">AI that runs where you are</span>
             <ArrowRight
               className="h-4 w-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5"
               aria-hidden
             />
           </a>
 
-          <h1 className="hero-entrance hero-entrance-2 mt-6 text-balance font-display text-[2.75rem] font-semibold leading-[1.04] tracking-[-0.03em] sm:text-6xl lg:text-[clamp(3.25rem,4.7vw,4.25rem)]">
+          <h1 className="hero-entrance hero-entrance-2 mt-6 text-balance font-display text-[2.75rem] font-medium leading-[1.03] tracking-[-0.035em] sm:text-6xl lg:text-[clamp(3.75rem,5.5vw,5.25rem)]">
             Practical tools for{" "}
             <span className="lamplit-text">real problems</span>
           </h1>
@@ -53,28 +55,29 @@ export function HeroSection() {
           <div className="hero-entrance hero-entrance-4 mt-8 flex flex-wrap items-center gap-3">
             <a
               href="#products"
-              className={`inline-flex items-center rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 ${focusRing}`}
+              className={`inline-flex h-12 items-center gap-2 rounded-lg bg-primary px-6 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 ${focusRing}`}
             >
               Explore products
+              <ArrowRight className="h-4 w-4" aria-hidden />
             </a>
             <a
               href="#our-story"
-              className={`inline-flex items-center rounded-lg border border-border px-6 py-3 text-sm font-medium text-foreground transition-colors hover:border-foreground/40 ${focusRing}`}
+              className={`inline-flex h-12 items-center rounded-lg border border-border bg-white/5 px-6 text-sm font-semibold text-foreground backdrop-blur-sm transition-colors hover:bg-white/10 ${focusRing}`}
             >
               Our story
             </a>
           </div>
         </div>
+      </HeroStories>
 
-        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
-          <HeroStories />
-        </div>
-
-        <dl className="hero-entrance hero-entrance-5 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-border pt-6 sm:grid-cols-4 lg:col-start-1 lg:row-start-2 lg:self-start">
+      <div className="border-b">
+        <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-x-8 gap-y-8 px-4 py-10 sm:grid-cols-4 sm:px-6 lg:px-8 lg:py-12">
           {facts.map((fact) => (
-            <div key={fact.label} className="flex flex-col-reverse gap-1">
+            <div key={fact.label} className="flex min-w-0 flex-col-reverse gap-1.5">
               <dt className="text-sm text-muted-foreground">{fact.label}</dt>
-              <dd className="font-display text-2xl font-semibold tracking-tight">
+              {/* The size follows a narrow window, so "Germany" stays inside
+                  its column at 320px. */}
+              <dd className="font-display text-[clamp(1.75rem,9vw,2.25rem)] font-medium leading-tight tracking-tight lg:text-[2.75rem] lg:leading-none">
                 {fact.value}
               </dd>
             </div>

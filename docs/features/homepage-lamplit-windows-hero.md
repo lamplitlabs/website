@@ -3,7 +3,8 @@
 **Date:** 2026-12-07  
 **Status:** Built, in review (pull request from `hive/chat-chat-20261207T050324-fc31e2`)  
 **Owner:** Lamplit Labs  
-**Decision:** [`docs/decisions/2026-12-07-people-first-homepage.md`](../decisions/2026-12-07-people-first-homepage.md)
+**Decision:** [`docs/decisions/2026-12-07-people-first-homepage.md`](../decisions/2026-12-07-people-first-homepage.md)  
+**Superseded in part (2026-12-08):** the drawn windows were replaced by photographs, see [`homepage-photo-hero.md`](homepage-photo-hero.md). `components/home/hero-windows.tsx` no longer exists. The stories, their tie to the catalogue, the pause rules and the calmer page chrome described here stand.
 
 ## Overview
 

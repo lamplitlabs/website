@@ -19,6 +19,7 @@ import {
   productCreativeWorkStatus,
   productNotifyMeHref,
   products,
+  relatedProducts,
 } from "@/lib/site-data";
 
 interface ProductPageProps {
@@ -141,8 +142,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
   // A live product's CTAs leave for an external domain this site does not
   // control. If that domain is down or redirects badly, the visitor's only way
   // forward is the browser back button, so every product page also offers the
-  // rest of the catalog as an on-site next step instead of a dead end.
-  const otherProducts = products.filter((other) => other.slug !== product.slug);
+  // rest of the catalog as an on-site next step instead of a dead end. The
+  // same-category products come first: they are the closest alternatives.
+  const otherProducts = relatedProducts(products, product.slug);
 
   return (
     <>

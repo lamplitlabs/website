@@ -467,6 +467,21 @@ function isOneEditApart(a: string, b: string): boolean {
 // apart are usually different words ("painting", "printing").
 const MIN_TWO_SLIP_LENGTH = 7;
 const MIN_TWO_SLIP_TARGET_LENGTH = 8;
+// A typed word of 6 letters ("trinng", "laguge", "seurty") may still be
+// corrected when it is the catalogue word with just two letters left out
+// ("training", "language", "security"), with the same rules for the
+// catalogue word as above. Two dropped letters keep every typed letter in
+// order, so this is far less likely to hit another word than two changes.
+const MIN_TWO_DROP_LENGTH = 6;
+
+// True when b is a with exactly two letters inserted, i.e. a is b with two
+// letters dropped and the rest kept in order.
+function isTwoDropsOf(a: string, b: string): boolean {
+  if (b.length !== a.length + 2) return false;
+  let i = 0;
+  for (const letter of b) if (i < a.length && a[i] === letter) i++;
+  return i === a.length;
+}
 
 // True when a and b are exactly two edits apart, counting an insertion,
 // deletion, substitution or swap of two neighbouring letters as one edit
@@ -599,7 +614,8 @@ function baseForms(word: string): string[] {
 // (null when none does). Words as written come first, so a tie keeps the
 // catalogue's own spelling. When no word one edit away lists a product, a
 // term of 7+ letters may match a copy word two edits away (see
-// MIN_TWO_SLIP_LENGTH).
+// MIN_TWO_SLIP_LENGTH), and a term of 6 letters a copy word it is with two
+// letters dropped (see MIN_TWO_DROP_LENGTH).
 function suggestSpelling<T extends SearchableProduct>(
   products: T[],
   term: string,
@@ -652,14 +668,14 @@ function suggestSpelling<T extends SearchableProduct>(
   );
   if (family) return family;
   const oneEdit = closest(vocabulary, isTypoOf);
-  if (oneEdit || word.length < MIN_TWO_SLIP_LENGTH) return oneEdit;
+  if (oneEdit || word.length < MIN_TWO_DROP_LENGTH) return oneEdit;
   return closest(
     written.filter(
       (candidate) =>
         candidate.length >= MIN_TWO_SLIP_TARGET_LENGTH &&
         candidate[0] === word[0]
     ),
-    isTwoEditsApart
+    word.length < MIN_TWO_SLIP_LENGTH ? isTwoDropsOf : isTwoEditsApart
   );
 }
 

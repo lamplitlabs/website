@@ -75,7 +75,9 @@ export function HeroStories({ children }: { children: ReactNode }) {
     setPaused(true);
   };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+  // Arrow keys move between the tabs (roving tabindex): the handler sits on
+  // each tab, the only element in the tab list that can hold focus.
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     const steps: Record<string, number> = {
       ArrowRight: active + 1,
       ArrowLeft: active - 1,
@@ -201,7 +203,6 @@ export function HeroStories({ children }: { children: ReactNode }) {
               role="tablist"
               aria-label="Who we build for"
               className={styles.tabs}
-              onKeyDown={onKeyDown}
             >
               {stories.map((story, index) => (
                 <button
@@ -217,6 +218,7 @@ export function HeroStories({ children }: { children: ReactNode }) {
                   tabIndex={index === active ? 0 : -1}
                   className={styles.tab}
                   onClick={() => pick(index)}
+                  onKeyDown={onKeyDown}
                   onPointerEnter={() => fetchPhoto(index)}
                 >
                   <span className={styles.bar} aria-hidden="true">

@@ -301,6 +301,79 @@ function wordForms(word: string): string[] {
   return forms;
 }
 
+// Common tech terms spelled out, mapped to the acronym the catalogue copy
+// writes instead: a visitor who types "artificial intelligence" or
+// "javascript object notation" finds the cards that say "AI" or "JSON".
+// The phrase must be typed as whole, consecutive query words (a plural last
+// word counts: "universally unique identifiers"); the acronym is then one
+// more way for those words to match, next to matching them word by word, so
+// the phrase lists what the acronym lists, ranked the same way. Acronyms of
+// two letters other than "ai" (ui, ux, os, ml, vm) and others that occur
+// inside common words (cli in "click", ide in "guide", sso in
+// "associations") are left out, since typing their phrase would list
+// products that never mention it.
+const SPELLED_ACRONYMS: Record<string, string> = {
+  ai: "artificial intelligence",
+  api: "application programming interface",
+  gdpr: "general data protection regulation",
+  hipaa: "health insurance portability and accountability act",
+  json: "javascript object notation",
+  llm: "large language model",
+  ocr: "optical character recognition",
+  onnx: "open neural network exchange",
+  pci: "payment card industry",
+  pwa: "progressive web app",
+  sdk: "software development kit",
+  uuid: "universally unique identifier",
+  wsl: "windows subsystem for linux",
+  xml: "extensible markup language",
+};
+
+// The table as [acronym, phrase words], longest phrase first, so the longest
+// phrase typed wins where two would start at the same word.
+const SPELLED_PHRASES: [string, string[]][] = Object.entries(SPELLED_ACRONYMS)
+  .map(([acronym, phrase]): [string, string[]] => [acronym, phrase.split(" ")])
+  .sort((a, b) => b[1].length - a[1].length);
+
+// One unit of the AND match: a single query word, or the words of a spelled
+// phrase together with its acronym (see SPELLED_ACRONYMS).
+type QueryTerm = { words: string[]; acronym?: string };
+
+function queryTerms(words: string[]): QueryTerm[] {
+  const terms: QueryTerm[] = [];
+  for (let i = 0; i < words.length; ) {
+    const spelled = SPELLED_PHRASES.find(([, phrase]) =>
+      phrase.every((part, k) => {
+        const word = words[i + k];
+        return word !== undefined && (word === part || singularForm(word) === part);
+      })
+    );
+    if (spelled) {
+      const [acronym, phrase] = spelled;
+      terms.push({ words: words.slice(i, i + phrase.length), acronym });
+      i += phrase.length;
+    } else {
+      terms.push({ words: [words[i]] });
+      i += 1;
+    }
+  }
+  return terms;
+}
+
+// Whether a term matches, given whether one word (or acronym) matches.
+function termMatches(term: QueryTerm, hit: (word: string) => boolean): boolean {
+  return (
+    term.words.every(hit) || (term.acronym !== undefined && hit(term.acronym))
+  );
+}
+
+// How many query words a term counts for in ranking: a phrase whose acronym
+// hits counts as all of its words, so it ranks like the acronym typed.
+function termHits(term: QueryTerm, hit: (word: string) => boolean): number {
+  if (term.acronym !== undefined && hit(term.acronym)) return term.words.length;
+  return term.words.filter(hit).length;
+}
+
 export function matchesProductQuery(
   product: SearchableProduct,
   query: string
@@ -309,15 +382,15 @@ export function matchesProductQuery(
   if (words.length === 0) return true;
   const fields = searchableText(product);
   let joined: JoinedField[] | null = null;
-  return words.every((word) =>
+  const hit = (word: string) =>
     wordForms(word).some(
       (form) =>
         fields.some((field) => field.includes(form)) ||
         (joined ??= joinedFields(product)).some((field) =>
           matchesJoined(field, form)
         )
-    )
-  );
+    );
+  return queryTerms(words).every((term) => termMatches(term, hit));
 }
 
 export function filterProductsByQuery<T extends SearchableProduct>(
@@ -327,17 +400,20 @@ export function filterProductsByQuery<T extends SearchableProduct>(
   const words = queryWords(query);
   const matches = products.filter((product) => matchesProductQuery(product, query));
   if (words.length === 0) return matches;
+  const terms = queryTerms(words);
+  const countHits = (hit: (word: string) => boolean) =>
+    terms.reduce((sum, term) => sum + termHits(term, hit), 0);
   // The name is also tested with every non-alphanumeric removed (the same
   // fold the joined-name match uses), so "edmxtools" is a name hit for
   // "EDMX Tools" and puts it above products that only mention the words.
   const nameHits = (product: SearchableProduct) => {
     const name = fold(product.name);
     const joined = joinedField(name);
-    return words.filter((word) =>
+    return countHits((word) =>
       wordForms(word).some(
         (form) => name.includes(form) || matchesJoined(joined, form)
       )
-    ).length;
+    );
   };
   // A tag "matches" a query word when the word is the whole tag or one whole
   // word of it ("ai" hits "AI" and "Sovereign AI", not "Training"), so short
@@ -349,9 +425,9 @@ export function filterProductsByQuery<T extends SearchableProduct>(
         return [folded, ...folded.split(/\s+/)];
       })
     );
-    return words.filter((word) =>
+    return countHits((word) =>
       wordForms(word).some((form) => tagWords.has(form))
-    ).length;
+    );
   };
   return matches
     .map((product, index) => ({

@@ -301,6 +301,51 @@ function wordForms(word: string): string[] {
   return forms;
 }
 
+// Short acronyms a visitor types as a whole word. Matched as substrings they
+// hit unrelated copy: "ai" is inside "straightforward" and "training", "sso"
+// inside "associations", "ml" inside "XML". So these are matched only as a
+// whole word of the copy, or that word with a plural "s" ("APIs"). Words
+// written in camel case are split where a lower-case letter meets a capital,
+// so "api" still finds "OpenAPI" and "os" finds "macOS". A list, not a rule
+// on length: a short word typed on the way to a longer one ("dev", "azu",
+// "doc") keeps matching as a substring.
+const ACRONYMS = new Set([
+  "ai", "ml", "ui", "ux", "vm", "os", "ci", "qa",
+  "api", "sso", "sdk", "llm", "pwa", "ocr", "wsl", "xml", "seo", "sql",
+  "gpu", "cpu", "iot",
+]);
+
+// The whole words of the given copy fields, folded, with camel-case words
+// also split at each lower-to-upper change ("OpenAPI" gives "openapi",
+// "open" and "api").
+function copyWords(fields: string[]): Set<string> {
+  const words = new Set<string>();
+  for (const field of fields) {
+    const split = `${field} ${field.replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2")}`;
+    for (const word of fold(split).split(/[^\p{L}\p{N}]+/u)) {
+      if (word) words.add(word);
+    }
+  }
+  return words;
+}
+
+function holdsAcronym(words: Set<string>, acronym: string): boolean {
+  return words.has(acronym) || words.has(`${acronym}s`);
+}
+
+function productCopyWords(product: SearchableProduct): Set<string> {
+  return copyWords([
+    product.name,
+    product.title ?? "",
+    product.description,
+    ...(product.tags ?? []),
+    product.longDescription ?? "",
+    ...(product.highlights ?? []).flatMap((h) => [h.title, h.description]),
+    product.category ?? "",
+    product.status ?? "",
+  ]);
+}
+
 export function matchesProductQuery(
   product: SearchableProduct,
   query: string
@@ -309,14 +354,17 @@ export function matchesProductQuery(
   if (words.length === 0) return true;
   const fields = searchableText(product);
   let joined: JoinedField[] | null = null;
+  let whole: Set<string> | null = null;
   return words.every((word) =>
-    wordForms(word).some(
-      (form) =>
-        fields.some((field) => field.includes(form)) ||
-        (joined ??= joinedFields(product)).some((field) =>
-          matchesJoined(field, form)
+    ACRONYMS.has(word)
+      ? holdsAcronym((whole ??= productCopyWords(product)), word)
+      : wordForms(word).some(
+          (form) =>
+            fields.some((field) => field.includes(form)) ||
+            (joined ??= joinedFields(product)).some((field) =>
+              matchesJoined(field, form)
+            )
         )
-    )
   );
 }
 

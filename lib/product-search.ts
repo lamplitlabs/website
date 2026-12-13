@@ -234,17 +234,69 @@ function verbForms(word: string): string[] {
   return forms;
 }
 
+// Stems whose British spelling ends in -our and American in -or ("colour",
+// "behaviour", "favourite"). A list, not a rule: "four", "tour" and "hour"
+// must not lose their "u".
+const OUR_STEMS =
+  "col|flav|fav|behavi|hon|lab|neighb|hum|harb|rum|vap|sav|arm|endeav|od|vig|rig|parl|splend|val|clam|tum";
+const OUR_OR = new RegExp(`(${OUR_STEMS})o(u?)r`, "u");
+
+// Stems whose British spelling ends in -re and American in -er ("centre",
+// "theatre", "metre"). Also a list: "enter" and "water" stay as typed.
+const TRE_TER = /(cent|theat|met|lit|fib|calib|somb|spect|meag|lust|sab)(re|er)(s|d)?$/u;
+
+// The query word in the other English spelling, or null when it has none:
+// -ise/-ize and -yse/-yze with their endings ("specialised" <->
+// "specialized", "organisation" <-> "organization", "analyse" <->
+// "analyze"), -ogue/-og ("catalogue" <-> "catalog", "dialogues" <->
+// "dialogs"), the -ce noun and -se verb that British English splits
+// ("practise" <-> "practice", "licence" <-> "license", "defence" <->
+// "defense"), -our/-or (OUR_STEMS) and -re/-er (TRE_TER). An -ise word needs
+// 3+ letters before the ending, so "rise" and "size" keep their spelling.
+function otherSpelling(word: string): string | null {
+  // Tried before -ise/-ize, so "practise" becomes "practice", not "practize".
+  const ceSe = /(practi|licen|defen|offen|preten)([cs])/u.exec(word);
+  if (ceSe) {
+    return word.replace(ceSe[0], `${ceSe[1]}${ceSe[2] === "c" ? "s" : "c"}`);
+  }
+  const ize = /^(\p{L}{3,})i([sz])(e|es|ed|er|ers|ing|ation|ations|able)$/u.exec(word);
+  if (ize) return `${ize[1]}i${ize[2] === "s" ? "z" : "s"}${ize[3]}`;
+  const yze = /^(\p{L}{2,})y([sz])(e|es|ed|er|ers|ing)$/u.exec(word);
+  if (yze) return `${yze[1]}y${yze[2] === "s" ? "z" : "s"}${yze[3]}`;
+  const ogue = /^(\p{L}*(?:al|ol|ag)og)(u?)(e|es|s|ed|ing)?$/u.exec(word);
+  if (ogue) {
+    const [, stem, u, ending = ""] = ogue;
+    const toUs: Record<string, string> = { e: "", es: "s", ed: "ed", ing: "ing" };
+    const toUk: Record<string, string> = { "": "ue", s: "ues", ed: "ued", ing: "uing" };
+    const swapped = u ? toUs[ending] : toUk[ending];
+    return swapped === undefined ? null : `${stem}${swapped}`;
+  }
+  const our = OUR_OR.exec(word);
+  if (our) return word.replace(our[0], `${our[1]}o${our[2] ? "" : "u"}r`);
+  const tre = TRE_TER.exec(word);
+  if (tre) {
+    return `${word.slice(0, tre.index)}${tre[1]}${tre[2] === "re" ? "er" : "re"}${tre[3] ?? ""}`;
+  }
+  return null;
+}
+
 // Every spelling a query word may match: as typed, without its plural ending,
-// and the base verb of either ("trainings" -> "training" -> "train").
+// and the base verb of either ("trainings" -> "training" -> "train"), then
+// the same in the other English spelling ("specialized" also matches
+// "specialised", "catalogue" also "catalog"; see otherSpelling).
 // Matching and ranking both use these, so a plural lists exactly the products
-// its singular lists, in the same order, and "learning" finds what "learn"
-// finds.
+// its singular lists, in the same order, "learning" finds what "learn"
+// finds, and a US or UK spelling finds what the copy's own spelling finds.
 function wordForms(word: string): string[] {
   const singular = singularForm(word);
   const forms = verbForms(word);
-  if (singular === word) return forms;
-  for (const form of verbForms(singular)) {
-    if (!forms.includes(form)) forms.push(form);
+  const add = (more: string[]) => {
+    for (const form of more) if (!forms.includes(form)) forms.push(form);
+  };
+  if (singular !== word) add(verbForms(singular));
+  for (const spelled of new Set([word, singular])) {
+    const other = otherSpelling(spelled);
+    if (other) add(verbForms(other));
   }
   return forms;
 }

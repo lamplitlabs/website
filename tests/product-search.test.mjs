@@ -25,9 +25,9 @@ test("blank or whitespace query keeps every product", () => {
   assert.equal(filterProductsByQuery(products, "   ").length, products.length);
 });
 
-test("query matches a product by name substring, case-insensitively", () => {
+test("query matches a product by the start of a name word, case-insensitively", () => {
   const target = products[0];
-  const fragment = target.name.slice(1, Math.min(target.name.length, 4)).toUpperCase();
+  const fragment = target.name.slice(0, Math.min(target.name.length, 4)).toUpperCase();
   const result = filterProductsByQuery(products, fragment);
   assert.ok(result.includes(target), `expected ${target.name} to match "${fragment}"`);
   for (const p of result) assert.ok(matchesProductQuery(p, fragment));
@@ -710,4 +710,45 @@ test("word family: 'automate', 'secure', 'educate' suggest the copy noun and its
   // Synthetic: "station" is too short a stem to give "state", so nothing is offered.
   const catalogue = [{ name: "Radio", description: "A weather station" }];
   assert.equal(suggestProductQuery(catalogue, "state"), null, `"state" is not offered "station"`);
+});
+
+test("a typed word of 3+ letters matches the start of a copy word, not the inside of one: '.net', 'coding', 'source'", () => {
+  const slugs = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
+  // EDMX Tools' ".NET" chip, not Eszett's "internet".
+  assert.deepEqual(slugs(".net"), ["edmx-tools"]);
+  assert.deepEqual(slugs(".NET"), ["edmx-tools"]);
+  assert.deepEqual(slugs("net"), ["edmx-tools"]);
+  // Hive's "Coding Assistant" chip, not Developer Tools' "encoding".
+  assert.deepEqual(slugs("coding"), ["hive"]);
+  // Hive's "Open Source" chip, not Leben in Deutschland's "resources".
+  assert.ok(slugs("source").includes("hive"));
+  assert.ok(!slugs("source").includes("leben-in-deutschland"), `"source" does not list Leben in Deutschland: ${slugs("source")}`);
+  assert.deepEqual(slugs("open source"), ["hive"]);
+  // Search as you type still finds a word by its first letters.
+  assert.ok(slugs("dev").includes("developer-tools"));
+  assert.ok(slugs("dev").includes("edmx-tools"));
+  assert.deepEqual(slugs("azu"), ["azure-drawio-assets", "azure-compliance-matrix"]);
+  assert.ok(slugs("doc").includes("kenntnistrainer"), "'doc' finds 'doctors'");
+  assert.ok(slugs("secur").includes("azure-compliance-matrix"));
+  // A name typed joined, and German compound parts, still match.
+  assert.deepEqual(slugs("edmxtools"), ["edmx-tools"]);
+  assert.ok(slugs("prufung").includes("kenntnistrainer"), "'prufung' finds 'Kenntnisprüfung'");
+  assert.ok(slugs("buergeramt").includes("eszett"));
+  // A camel-case word is also matched from its inner capital: 'daf' finds 'TestDaF'.
+  assert.ok(slugs("daf").length > 0, "'daf' finds TestDaF");
+
+  // Synthetic: inside a word never matches, a word start does (after punctuation too).
+  const catalogue = [
+    { name: "Web", description: "Works on the internet, with encoding and resources" },
+    { name: "Lib", description: "A .NET library for coding, open source", tags: ["On-device"] },
+  ];
+  const names = (q) => filterProductsByQuery(catalogue, q).map((p) => p.name);
+  assert.deepEqual(names(".net"), ["Lib"]);
+  assert.deepEqual(names("coding"), ["Lib"]);
+  assert.deepEqual(names("source"), ["Lib"]);
+  assert.deepEqual(names("device"), ["Lib"]);
+  assert.deepEqual(names("inter"), ["Web"]);
+  assert.deepEqual(names("ternet"), []);
+  assert.equal(matchesProductQuery(catalogue[0], "coding"), false);
+  assert.equal(matchesProductQuery(catalogue[1], "coding"), true);
 });

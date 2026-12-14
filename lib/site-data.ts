@@ -482,6 +482,75 @@ export const products: Product[] = [
   },
 ];
 
+/**
+ * The company behind every product, as its legal notice publishes it
+ * (https://eszett.lamplitlabs.com/imprint, read 2026-12-14). Shown on /terms.
+ * lamplitlabs.com has no legal notice page of its own.
+ */
+export const company = {
+  name: "Lamplit Labs",
+  owner: "Manish Tiwari",
+  address: ["Am Potekamp 22", "40885 Ratingen", "Germany"],
+  identitySource: "https://eszett.lamplitlabs.com/imprint",
+} as const;
+
+/**
+ * An app's own legal pages. A field is set only when the address answered
+ * 200 on the day it was added. A missing field means the app has no such page
+ * of its own, and the /terms and /privacy pages say so.
+ */
+export interface ProductLegalLinks {
+  terms?: string;
+  privacy?: string;
+  refund?: string;
+  /** Legal notice (Impressum). */
+  legalNotice?: string;
+}
+
+/**
+ * Each product's own legal pages, keyed by product slug: the one place that
+ * /terms and /privacy read them from, so the two pages cannot disagree
+ * (docs/features/company-legal-pages.md). Links checked 2026-12-14.
+ * tests/site-data.test.mjs requires an entry for every product in `products`.
+ * "amistio" is listed ahead of its catalogue entry (TASK-271).
+ */
+export const productLegal: Record<string, ProductLegalLinks> = {
+  amistio: {
+    terms: "https://www.amistio.com/terms",
+    privacy: "https://www.amistio.com/privacy",
+  },
+  light: {},
+  kenntnistrainer: {
+    terms: "https://www.kenntnistrainer.de/terms-conditions/",
+    privacy: "https://www.kenntnistrainer.de/privacy-policy/",
+    refund: "https://www.kenntnistrainer.de/refund-policy/",
+  },
+  fachsprachprufung: {
+    terms: "https://www.fachsprachtrainer.de/terms-conditions/",
+    privacy: "https://www.fachsprachtrainer.de/privacy-policy/",
+    refund: "https://www.fachsprachtrainer.de/refund-policy/",
+  },
+  "leben-in-deutschland": {
+    privacy: "https://www.lebenindeutschland.org/privacy-policy",
+    legalNotice: "https://www.lebenindeutschland.org/impressum",
+  },
+  eszett: {
+    terms: "https://eszett.lamplitlabs.com/terms",
+    privacy: "https://eszett.lamplitlabs.com/privacy",
+    legalNotice: "https://eszett.lamplitlabs.com/imprint",
+  },
+  "developer-tools": {},
+  hive: {},
+  "edmx-tools": {},
+  "azure-drawio-assets": {},
+  "azure-compliance-matrix": {},
+};
+
+/** The legal links of a product; an unknown slug has none. */
+export function productLegalLinks(slug: string): ProductLegalLinks {
+  return productLegal[slug] ?? {};
+}
+
 // Non-external entries are either a bare "#anchor" on the homepage or an
 // absolute path to a real route (e.g. "/ai", docs/features/ai-route.md).
 // Off-home consumers resolve them through navLinkHref().

@@ -13,6 +13,7 @@ export const staticRoutes: { path: string; changeFrequency: "monthly" | "yearly"
   { path: "/", changeFrequency: "monthly", priority: 1.0 },
   { path: "/ai", changeFrequency: "monthly", priority: 0.8 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

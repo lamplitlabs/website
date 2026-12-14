@@ -130,6 +130,13 @@ export function Footer({ wide = false }: { /** Line up with the homepage's wider
               Privacy &amp; cookies
             </Link>
             {" "}&middot;{" "}
+            <Link
+              href="/terms"
+              className="underline underline-offset-4 transition-colors hover:text-foreground"
+            >
+              Terms
+            </Link>
+            {" "}&middot;{" "}
             <CookieSettingsButton className="underline underline-offset-4 transition-colors hover:text-foreground" />
           </p>
           <p className="mono-label mt-3 text-muted-foreground">

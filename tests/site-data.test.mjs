@@ -652,6 +652,34 @@ test("Hive is listed under its own name, links to hivefleet.dev and is never cal
   assert.match(copy["app/layout.tsx"], /agent harness Hive/, "site-wide description must name Hive with the other products");
 });
 
+// docs/features/amistio-product-entry.md: Amistio is animated cards and
+// invitations at www.amistio.com. The agent builder it once was stays retired,
+// and its copy names no price (cards are free today, packs are switched off)
+// and no app (the iPhone app is not in the App Store).
+test("Amistio is listed as cards and invitations, links to www.amistio.com and names no price, app or agent builder", () => {
+  const amistio = products.find((p) => p.slug === "amistio");
+  assert.ok(amistio, 'catalog must list a product with slug "amistio"');
+  assert.equal(amistio.name, "Amistio");
+  assert.equal(amistio.url, "https://www.amistio.com");
+  assert.equal(amistio.status, "Live");
+  assert.equal(amistio.statusSince, "2026-11");
+  assert.equal(amistio.category, "Celebrations");
+  assert.ok(siteData.productCategories.includes("Celebrations"), "Celebrations must be a tab of the product grid");
+  assert.equal(amistio.cover, "/covers/amistio.svg");
+  assert.ok(existsSync(resolve(root, "public/covers/amistio.svg")), "public/covers/amistio.svg is missing");
+  assert.equal(amistio.operatingSystem, undefined, "amistio.com is a web product; no app platform is claimed");
+  const copy = [
+    amistio.name, amistio.title, amistio.description, amistio.longDescription, amistio.metaDescription,
+    amistio.tags.join(" "), amistio.highlights.flatMap((h) => [h.title, h.description]).join(" "),
+    readFileSync(resolve(root, "public/covers/amistio.svg"), "utf8"),
+  ].join(" ");
+  assert.doesNotMatch(copy, /agent|builder|\bAI\b/i, "Amistio is cards and invitations, not an AI agent builder");
+  assert.doesNotMatch(copy, /[€$£]|\bprice|\bpaid\b|\bfree\b|\bpacks?\b|subscription/i, "Amistio's copy must not state a price");
+  assert.doesNotMatch(copy, /\bapps?\b|App Store|iPhone|Android|Google Play|download/i, "Amistio's copy must not mention an app");
+  const readmeRow = readme.split("\n").find((line) => line.startsWith("| **Amistio** |"));
+  assert.ok(readmeRow?.includes("https://www.amistio.com"), "README row must link https://www.amistio.com");
+});
+
 // "Explore our other products" (product/related-same-category): a product
 // page lists every other product exactly once, with its own category's
 // products first, so a visitor on Eszett meets the other Education apps

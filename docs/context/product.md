@@ -25,9 +25,9 @@ Lamplit Labs now presents two connected pillars: practical products and the Lamp
 | **Azure Draw.io Assets** | Searchable Azure service icons for Draw.io architecture diagrams | Not recorded | Live |
 | **Azure Compliance Matrix** | Interactive compliance coverage matrix for Azure services | Not recorded | Live |
 
-Product descriptions and availability follow the website catalog in [`lib/site-data.ts`](../../lib/site-data.ts). Each product lives in its own repository and deploys independently; technologies not documented here are marked "Not recorded". Amistio (visual AI agent builder) was retired from the catalog on 2026-10-31; see [the ADR](../decisions/2026-10-31-retire-amistio-from-website.md).
+Product descriptions and availability follow the website catalog in [`lib/site-data.ts`](../../lib/site-data.ts). Each product lives in its own repository and deploys independently; technologies not documented here are marked "Not recorded". Amistio (then a visual AI agent builder) was retired from the catalog on 2026-10-31 (see [the ADR](../decisions/2026-10-31-retire-amistio-from-website.md)) and came back on 2026-12-14 as what it has been since 2026-11-27: animated greeting cards and invitations at amistio.com ([feature spec](../features/amistio-product-entry.md)).
 
-Product categories are now catalog data too. Each `Product` carries a `category` value used by the homepage product filter: `AI`, `Education`, `Developer Tools`, or `Azure`.
+Product categories are now catalog data too. Each `Product` carries a `category` value used by the homepage product filter: `AI`, `Education`, `Developer Tools`, `Azure`, or `Celebrations` (Amistio).
 
 Public channels are catalog data as well (`socialLinks` in `lib/site-data.ts`): Facebook, Instagram, the blog, X, LinkedIn, and the Lamplit Labs Hugging Face organisation at [huggingface.co/lamplitlabs](https://huggingface.co/lamplitlabs) (the public home for Lamplit Light model releases; two models are published there as of 2026-10: `licht-german-tutor` and `licht-german-tutor-medium`).
 

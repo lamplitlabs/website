@@ -120,19 +120,44 @@
   font-weight: 400;
 }
 
+/* Five cards: two per row with the last one across the row, then one row
+   of five once a card is wide enough for its words (1280px). */
 @media (min-width: 640px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .card:last-child:nth-child(odd) .photo {
+    object-position: center 15%;
+  }
 }
 
 @media (min-width: 1024px) {
-  .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .card {
     min-height: 30rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .card:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .card:last-child:nth-child(odd) .photo {
+    object-position: center;
+  }
+
+  .body {
+    padding: 1.125rem;
   }
 }
 

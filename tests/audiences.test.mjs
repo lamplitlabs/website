@@ -48,11 +48,11 @@ test("every catalogue product belongs to exactly one audience", () => {
 });
 
 test("every audience has a photograph and the words for it", () => {
-  assert.equal(audiences.length, 4, "the section is a row of four cards");
+  assert.equal(audiences.length, 5, "the section holds five cards (Amistio's friends and family joined the four on 2026-12-14)");
   assert.equal(new Set(audiences.map((audience) => audience.key)).size, audiences.length, "two audiences share a key");
   // Product areas that were removed, and the training-method words public copy
   // must not use (docs/memory/2026-09-11-public-copy-describes-outcomes-not-method.md).
-  const banned = /career|resume|amistio|agent builder|distil|teacher|student/i;
+  const banned = /career|resume|agent builder|distil|teacher|student/i;
   for (const audience of audiences) {
     const file = `public/people/card-${audience.key}.webp`;
     assert.ok(existsSync(resolve(root, file)), `${file} is missing`);
@@ -92,7 +92,7 @@ test("the cards take product names and status from the catalogue", () => {
 const out = resolve(root, "out", "index.html");
 const skipWithoutOut = { skip: !existsSync(out) && "run `npm run build` first" };
 
-test("static export (out/) shows four audience cards with links to their products", skipWithoutOut, () => {
+test("static export (out/) shows five audience cards with links to their products", skipWithoutOut, () => {
   const html = readFileSync(out, "utf8");
   const start = html.indexOf('<section id="who-we-build-for"');
   assert.ok(start >= 0, "the homepage must hold the #who-we-build-for section");

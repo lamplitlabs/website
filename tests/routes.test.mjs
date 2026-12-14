@@ -252,6 +252,49 @@ test("static export (out/) Hive has a product page and a homepage card that lead
   assert.match(card, /href="\/products\/hive"/, "the Hive card links to its page on this site");
 });
 
+// Amistio (docs/features/amistio-product-entry.md): its page and homepage card
+// lead to www.amistio.com, and no exported page calls it an agent builder or
+// gives it a price or an app.
+test("static export (out/) Amistio has a product page and a homepage card that lead to www.amistio.com", skipWithoutOut, () => {
+  const out = resolve(root, "out");
+  const file = [join(out, "products", "amistio.html"), join(out, "products", "amistio", "index.html")].find((f) => existsSync(f));
+  assert.ok(file, "no exported page for /products/amistio");
+  const page = readFileSync(file, "utf8");
+  assert.match(page, /<h1[^>]*>Amistio<\/h1>/, "/products/amistio must be headed with the product's name");
+  assert.ok(/<a\b[^>]*href="https:\/\/www\.amistio\.com"/.test(page), "/products/amistio must link https://www.amistio.com");
+
+  const home = readFileSync(resolve(out, "index.html"), "utf8");
+  const card = home
+    .split(/(?=<[a-z]+ class="[^"]*\bproduct-grid_card__)/)
+    .slice(1)
+    .find((c) => /product-grid_name__[^"]*"[^>]*>Amistio</.test(c));
+  assert.ok(card, "the homepage product grid must have an Amistio card");
+  assert.match(card, /product-grid_status__[^"]*"[^>]*>(?:<[^>]+><\/[^>]+>)?Live</, "the Amistio card carries the Live badge");
+  assert.match(card, /url\(\/covers\/amistio\.svg\)/, "the Amistio card shows the Amistio cover");
+  assert.match(card, /href="\/products\/amistio"/, "the Amistio card links to its page on this site");
+
+  // Every exported page: where Amistio is named, it is not an agent builder
+  // and it has no price or app.
+  const pages = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else if (name.endsWith(".html")) pages.push(path);
+    }
+  };
+  walk(out);
+  for (const path of pages) {
+    const text = readFileSync(path, "utf8").replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    for (const m of text.matchAll(/[^.]*Amistio[^.]*\./g)) {
+      // The journey may tell the history once: "began as an agent builder and became cards and invitations".
+      const history = /began as an agent builder and became cards and invitations/.test(m[0]);
+      if (!history) assert.doesNotMatch(m[0], /agent builder|visual AI/i, `${path}: "${m[0].trim()}" calls Amistio an agent builder`);
+      assert.doesNotMatch(m[0], /[€$£]\s?\d|\bprice|\bApp Store|\bGoogle Play|\biPhone app/i, `${path}: "${m[0].trim()}" gives Amistio a price or an app`);
+    }
+  }
+});
+
 // Accessibility: keyboard and screen-reader users must be able to bypass the
 // repeated header/nav links. Every exported route renders a "Skip to content"
 // anchor (first focusable element) that targets <main id="main-content">.

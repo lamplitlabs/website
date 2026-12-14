@@ -142,3 +142,10 @@ test("static-route suggestions still work beside the wider product matcher", () 
   assert.equal(findNearMiss("/privacy-policy")?.href, "/privacy");
   assert.equal(findNearMiss("/ai-models")?.href, "/ai");
 });
+
+test("typos of /terms recover to the company terms page", () => {
+  assert.equal(findNearMiss("/trems")?.href, "/terms");
+  assert.equal(findNearMiss("/tems")?.href, "/terms");
+  assert.equal(findNearMiss("/terms-of-service")?.href, "/terms");
+  assert.equal(findNearMiss("/terms"), undefined, "/terms itself is the real page");
+});

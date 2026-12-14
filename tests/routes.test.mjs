@@ -16,7 +16,7 @@ const siteData = read("lib/site-data.ts");
 const slugs = [...siteData.matchAll(/^\s*slug:\s*"([^"]+)"/gm)].map((m) => m[1]);
 const covers = [...siteData.matchAll(/^\s*cover:\s*"([^"]+)"/gm)].map((m) => m[1]);
 // Static (non-product) routes exported from app/: each needs an app/<route>/page.tsx.
-const staticRoutes = ["/ai", "/privacy"];
+const staticRoutes = ["/ai", "/privacy", "/terms"];
 const routes = ["/", ...staticRoutes, ...slugs.map((s) => `/products/${s}`)];
 
 // Cookie banner trust gap (kestrel-2): "We use cookies for analytics" must
@@ -27,6 +27,7 @@ test("cookie banner and footer link to an existing /privacy route", () => {
   assert.ok(existsSync(resolve(root, "app", "privacy", "page.tsx")), "app/privacy/page.tsx must exist");
   assert.match(read("components/cookie-consent.tsx"), /href="\/privacy"/, "cookie banner must link to /privacy");
   assert.match(read("components/home/footer.tsx"), /href="\/privacy"/, "footer must link to /privacy");
+  assert.match(read("components/home/footer.tsx"), /href="\/terms"/, "footer must link to /terms");
   const privacy = read("app/privacy/page.tsx");
   assert.match(privacy, /Plausible/, "privacy page must name the cookieless analytics that always runs");
   assert.match(privacy, /Google Analytics/, "privacy page must name the consent-gated analytics");
@@ -119,6 +120,40 @@ test("static export (out/) sitemap.xml carries a <lastmod> for each product rout
     );
     assert.ok(entry, `sitemap must have a <url> entry for /products/${slug}`);
     assert.match(entry[0], /<lastmod>[^<]+<\/lastmod>/, `sitemap entry for /products/${slug} must carry a <lastmod>`);
+  }
+});
+
+// /terms and /privacy are the two addresses the shared Stripe account shows to
+// every app's buyers (docs/features/company-legal-pages.md), so each must name
+// every catalogue product exactly once, with that product's own legal links.
+test("static export (out/) /terms and /privacy each list every product exactly once", skipWithoutOut, () => {
+  const names = [...siteData.matchAll(/^\s*name:\s*"([^"]+)",\s*\n\s*title:/gm)].map((m) => m[1]);
+  assert.equal(names.length, slugs.length, "every product needs a name");
+  for (const file of ["terms.html", "privacy.html"]) {
+    const html = readFileSync(resolve(root, "out", file), "utf8");
+    const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+    const items = [...main.matchAll(/data-testid="product-legal" data-slug="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(items, slugs, `${file} must list every product once, in catalogue order`);
+    slugs.forEach((slug, i) => {
+      const linkTo = main.split(`href="/products/${slug}"`).length - 1;
+      assert.equal(linkTo, 1, `${file} must link /products/${slug} exactly once`);
+      const nameCount = main.split(`>${names[i].replace(/&/g, "&amp;")}</a>`).length - 1;
+      assert.equal(nameCount, 1, `${file} must name ${names[i]} exactly once`);
+    });
+  }
+  const terms = readFileSync(resolve(root, "out", "terms.html"), "utf8");
+  assert.match(terms, /Am Potekamp 22/, "/terms must name the company's address");
+  assert.match(terms, /mailto:hello@lamplitlabs\.com/, "/terms must give the contact address");
+  assert.match(terms, /href="https:\/\/eszett\.lamplitlabs\.com\/terms"/, "/terms must link Eszett's own terms");
+  assert.match(terms, /No terms of its own/, "/terms must say so when an app has no terms of its own");
+  const privacy = readFileSync(resolve(root, "out", "privacy.html"), "utf8");
+  assert.match(privacy, /Plausible/, "/privacy still says what the website itself collects");
+  assert.match(privacy, /href="https:\/\/eszett\.lamplitlabs\.com\/privacy"/, "/privacy must link Eszett's own policy");
+  for (const file of ["index.html", "terms.html", "privacy.html"]) {
+    const html = readFileSync(resolve(root, "out", file), "utf8");
+    const footer = html.slice(html.lastIndexOf("<footer"));
+    assert.match(footer, /href="\/terms"/, `${file} footer must link /terms`);
+    assert.match(footer, /href="\/privacy"/, `${file} footer must link /privacy`);
   }
 });
 
@@ -984,7 +1019,13 @@ test("not-found page offers a near-miss static route suggestion", () => {
   const pageRoutes = [...siteData.matchAll(/\{\s*label:\s*"([^"]+)",\s*href:\s*"\/([a-z-]+)"\s*\}/g)]
     .map((m) => ({ slug: m[2], href: `/${m[2]}`, name: m[1] }));
   assert.match(src, /link\.href\)\)[\s\S]*?\.map\(\(link\) => \(\{ slug: link\.href\.slice\(1\), href: link\.href, name: link\.label \}\)\)/, "nav links to real routes (/ai) must be static-route candidates");
-  const routes = [{ slug: "privacy", href: "/privacy", name: "Privacy Policy" }, ...anchors, ...pageRoutes];
+  assert.match(src, /slug: "terms", href: "\/terms"/, "the terms page must be a static-route candidate");
+  const routes = [
+    { slug: "privacy", href: "/privacy", name: "Privacy Policy" },
+    { slug: "terms", href: "/terms", name: "Terms" },
+    ...anchors,
+    ...pageRoutes,
+  ];
 
   function levenshtein(a, b) {
     const dp = Array.from({ length: a.length + 1 }, (_, i) =>
@@ -1028,6 +1069,8 @@ test("not-found page offers a near-miss static route suggestion", () => {
   // Genuine typos and common URL guesses recover to the right page.
   assert.equal(findStatic("/privcy")?.href, "/privacy");
   assert.equal(findStatic("/privacy-policy")?.href, "/privacy");
+  assert.equal(findStatic("/terms-of-service")?.href, "/terms");
+  assert.equal(findStatic("/tems")?.href, "/terms");
   assert.equal(findStatic("/Privcy/")?.href, "/privacy", "case and trailing slash are normalised");
   for (const route of anchors) {
     if (route.slug.length >= 4) {

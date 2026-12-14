@@ -672,3 +672,25 @@ test("relatedProducts lists the same-category products first, every other produc
     "an unknown slug gets the whole catalogue in order",
   );
 });
+
+// /terms and /privacy list every product with its own legal pages, read from
+// productLegal (docs/features/company-legal-pages.md). A new product must get
+// an entry, even an empty one, so somebody decides what its pages are.
+test("productLegal has an entry for every product, with https links on the product's own site", () => {
+  const { productLegal, productLegalLinks, company } = siteData;
+  assert.equal(typeof productLegalLinks, "function");
+  assert.equal(company.identitySource, "https://eszett.lamplitlabs.com/imprint");
+  for (const product of products) {
+    assert.ok(
+      Object.hasOwn(productLegal, product.slug),
+      `productLegal in lib/site-data.ts needs an entry for "${product.slug}" (use {} when it has no legal pages)`,
+    );
+    const hosts = [product.url, product.websiteUrl].filter(Boolean).map((u) => new URL(u).hostname);
+    for (const [kind, href] of Object.entries(productLegal[product.slug])) {
+      const url = new URL(href);
+      assert.equal(url.protocol, "https:", `${product.slug} ${kind} must be https`);
+      assert.ok(hosts.includes(url.hostname), `${product.slug} ${kind} (${href}) must be on the product's own site (${hosts.join(", ")})`);
+    }
+  }
+  assert.deepEqual(productLegalLinks("no-such-product"), {});
+});

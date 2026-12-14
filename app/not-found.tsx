@@ -93,11 +93,12 @@ function findNearMissProduct(pathname: string): NearMiss | undefined {
   return best;
 }
 
-// Static routes a visitor may type by hand: the privacy page and the home-page
+// Static routes a visitor may type by hand: the privacy and terms pages and the home-page
 // sections behind the nav anchors (/products, /about, /contact ...). The site
 // has no top-level /products or /about page, so these otherwise dead-end.
 const staticRoutes: { slug: string; href: string; name: string }[] = [
   { slug: "privacy", href: "/privacy", name: "Privacy Policy" },
+  { slug: "terms", href: "/terms", name: "Terms" },
   ...navLinks
     .filter((link) => !link.external && link.href.startsWith("#"))
     .map((link) => ({ slug: link.href.slice(1), href: `/${link.href}`, name: link.label })),

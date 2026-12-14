@@ -285,7 +285,7 @@ test("static export (out/) Amistio has a product page and a homepage card that l
   };
   walk(out);
   for (const path of pages) {
-    const text = readFileSync(path, "utf8").replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    const text = readFileSync(path, "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script[^>]*>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
     for (const m of text.matchAll(/[^.]*Amistio[^.]*\./g)) {
       // The journey may tell the history once: "began as an agent builder and became cards and invitations".
       const history = /began as an agent builder and became cards and invitations/.test(m[0]);

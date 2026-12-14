@@ -677,7 +677,17 @@ test("Amistio is listed as cards and invitations, links to www.amistio.com and n
   assert.doesNotMatch(copy, /[€$£]|\bprice|\bpaid\b|\bfree\b|\bpacks?\b|subscription/i, "Amistio's copy must not state a price");
   assert.doesNotMatch(copy, /\bapps?\b|App Store|iPhone|Android|Google Play|download/i, "Amistio's copy must not mention an app");
   const readmeRow = readme.split("\n").find((line) => line.startsWith("| **Amistio** |"));
-  assert.ok(readmeRow?.includes("https://www.amistio.com"), "README row must link https://www.amistio.com");
+  // Compare the parsed link targets, not a substring, so a row linking
+  // another host that merely contains "https://www.amistio.com" fails.
+  const linkHosts = [...(readmeRow ?? "").matchAll(/\]\(([^)\s]+)\)/g)].map((m) => {
+    try {
+      const url = new URL(m[1]);
+      return `${url.protocol}//${url.host}`;
+    } catch {
+      return null;
+    }
+  });
+  assert.ok(linkHosts.some((origin) => origin === "https://www.amistio.com"), "README row must link https://www.amistio.com");
 });
 
 // "Explore our other products" (product/related-same-category): a product

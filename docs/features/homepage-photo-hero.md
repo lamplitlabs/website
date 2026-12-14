@@ -59,7 +59,9 @@ under the pointer.
   (`tests/hero-copy.test.mjs`).
 - The facts under the hero that are counts (products, live products) are
   computed from the catalogue.
-- "Who we build for" (`#who-we-build-for`, `lib/audiences.ts`): four cards.
+- "Who we build for" (`#who-we-build-for`, `lib/audiences.ts`): five cards (four until Amistio's
+  *Friends and family* joined on 2026-12-14, [its spec](amistio-product-entry.md)): one row from
+  1280px, two per row below with the fifth across the row, one column on a phone.
   Every catalogue product belongs to exactly one card. A card links to its
   first three products by the catalogue's name, marks a product that is not
   live as "in development", and says "+N more" (to `#products`) for the rest.
@@ -116,6 +118,7 @@ without attribution. Read on 2026-12-08. Address of a photograph's page:
 | `card-citizens` | Future citizens | `modern-man-using-smartphone` | Sajjad Hussain M | Burst |
 | `card-learners` | German learners | `woman-wears-headphones-with-one-hand-up-smiling` | Avelino Calvar Martinez | Burst |
 | `card-developers` | Engineering teams | `programmer-focused-on-code` | Shopify Partners | Burst |
+| `card-friends` | Friends and family (Amistio, added 2026-12-14) | `couple-on-a-park-bench-and-look-at-a-cell-phone` | Avelino Calvar Martinez | Burst |
 
 - Burst licence: <https://www.shopify.com/stock-photos/licenses/shopify-some-rights-reserved>
 - CC0 as Burst states it: <https://www.shopify.com/stock-photos/licenses/creative-commons>
@@ -159,7 +162,7 @@ budget).
 - [x] `tests/audiences.test.mjs` (4 tests): every catalogue product belongs to
       exactly one audience; every audience has its photograph within budget and
       trimmed, quote-free, figure-free words; names and status come from the
-      catalogue; the exported HTML holds four cards with their links.
+      catalogue; the exported HTML holds five cards with their links.
 - [x] Looked at on the built static export, light and dark: 390 x 844,
       820 x 1100, 1024 x 768, 1180 x 820, 1440 x 900; all six stories at
       1024 x 768 (the narrowest overlay) with no face under the words.

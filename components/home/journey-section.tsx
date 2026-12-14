@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  Bot,
   FlaskConical,
+  Gift,
   GraduationCap,
   HeartHandshake,
   Lamp,
@@ -43,12 +43,6 @@ const milestones: Milestone[] = [
   },
   {
     year: "2026",
-    title: "Amistio MVP launches",
-    desc: "Our visual AI agent builder goes live: agents that do real work, with versioning and approvals keeping humans in control.",
-    icon: Bot,
-  },
-  {
-    year: "2026",
     title: "bitesinbyte becomes Lamplit Labs",
     desc: "A new name to match where we're headed - a lab that shines a focused light on real problems.",
     icon: Lamp,
@@ -64,6 +58,12 @@ const milestones: Milestone[] = [
     title: "Eszett: a German tutor on the phone",
     desc: "Our first Lamplit Light model in people's hands: a 3B tutor that explains, corrects and rates German entirely on the phone. Website live, Android in testing.",
     icon: Smartphone,
+  },
+  {
+    year: "2026",
+    title: "Amistio: cards and invitations",
+    desc: "Animated greeting cards and invitations, sent as one private link and opened on the phone. Amistio began as an agent builder and became cards and invitations in November 2026.",
+    icon: Gift,
   },
 ];
 

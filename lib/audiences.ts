@@ -10,7 +10,12 @@
  * tests/hero-copy.test.mjs loads lib/site-data.ts.
  */
 
-export type AudienceKey = "doctors" | "citizens" | "learners" | "developers";
+export type AudienceKey =
+  | "doctors"
+  | "citizens"
+  | "learners"
+  | "developers"
+  | "friends";
 
 export interface Audience {
   /** Names the photograph: public/people/card-<key>.webp. */
@@ -63,5 +68,12 @@ export const audiences: Audience[] = [
       "azure-drawio-assets",
       "azure-compliance-matrix",
     ],
+  },
+  {
+    key: "friends",
+    name: "Friends and family",
+    line: "Send someone you love an animated card or an invitation they open on their phone.",
+    picture: "A couple sits on a park bench and smiles at the phone she holds.",
+    slugs: ["amistio"],
   },
 ];

@@ -707,18 +707,26 @@ test("word family: 'automate', 'secure', 'educate' suggest the copy noun and its
     assert.ok(suggestion.products.some((p) => p.name === name), `"${q}" suggests ${name}`);
     assert.ok(suggestion.products.length < products.length, `"${q}" does not suggest the whole catalogue`);
   }
-  // A base verb whose -ing form drops the "e" is offered that -ing word, not
-  // the bare stem ("pric", "advertis" were offered before).
-  for (const [q, word, name] of [
-    ["price", "pricing", "Eszett"],
-    ["advertise", "advertising", "Eszett"],
+  // A base verb whose -ing form drops the "e" matches that -ing word directly
+  // (it was only offered as a hint before, and before that as the bare stem
+  // "pric", "advertis"), so the product is listed with no hint needed.
+  for (const [q, name] of [
+    ["price", "Eszett"],
+    ["advertise", "Eszett"],
+    ["code", "Hive"],
   ]) {
-    const suggestion = suggestProductQuery(products, q);
-    assert.equal(suggestion?.query, word, `"${q}" suggests "${word}"`);
-    assert.ok(suggestion.products.some((p) => p.name === name), `"${q}" suggests ${name}`);
+    const found = filterProductsByQuery(products, q);
+    assert.ok(found.some((p) => p.name === name), `"${q}" lists ${name}: ${found.map((p) => p.name)}`);
+    assert.equal(suggestProductQuery(products, q), null, `"${q}" needs no hint`);
   }
   const coders = [{ name: "Harness", description: "Agents for coding on your machine" }];
-  assert.equal(suggestProductQuery(coders, "code")?.query, "coding", `"code" suggests "coding"`);
+  assert.equal(filterProductsByQuery(coders, "code").length, 1, `"code" finds "coding"`);
+  // "code" still does not match the inside of "encoding" (Developer Tools).
+  assert.deepEqual(filterProductsByQuery(products, "code").map((p) => p.slug), ["hive"]);
+  // A word whose "e" follows a vowel or another "e" keeps it: no -ing form.
+  const blues = [{ name: "Paint", description: "Bluing and fring the paint" }];
+  assert.equal(filterProductsByQuery(blues, "blue").length, 0, `"blue" does not match "bluing"`);
+  assert.equal(filterProductsByQuery(blues, "free").length, 0, `"free" does not match "fring"`);
   // Synthetic: "station" is too short a stem to give "state", so nothing is offered.
   const catalogue = [{ name: "Radio", description: "A weather station" }];
   assert.equal(suggestProductQuery(catalogue, "state"), null, `"state" is not offered "station"`);

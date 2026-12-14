@@ -3,13 +3,14 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { SiteNav } from "@/components/site-nav";
 import { Footer } from "@/components/home/footer";
+import { ProductLegalList } from "@/components/legal/product-legal-list";
 import { contactEmail, navLinkHref, navLinks } from "@/lib/site-data";
 import { CONSENT_KEY } from "@/lib/consent-storage";
 
 export const metadata: Metadata = {
   title: "Privacy & Cookies",
   description:
-    "What Lamplit Labs collects when you visit lamplitlabs.com, which analytics run, and how the cookie choice is stored.",
+    "What Lamplit Labs collects when you visit lamplitlabs.com, which analytics run, how the cookie choice is stored, and where each app's own privacy policy is.",
   alternates: { canonical: "https://www.lamplitlabs.com/privacy" },
 };
 
@@ -103,11 +104,26 @@ export default function PrivacyPage() {
           </div>
 
           <div>
+            <h2 className="mb-2 text-xl font-semibold">Our apps</h2>
+            <p className="mb-4 text-muted-foreground">
+              Our apps run on their own domains. Each app&apos;s own privacy
+              policy covers that app, including what it collects when you use
+              it or buy from it; this page covers only lamplitlabs.com. Every
+              app is listed once, and where an app has no privacy policy of
+              its own, the list says so. The terms of each app are on the{" "}
+              <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">
+                terms page
+              </Link>
+              .
+            </p>
+            <ProductLegalList kinds={["privacy"]} />
+          </div>
+
+          <div>
             <h2 className="mb-2 text-xl font-semibold">Links to other sites</h2>
             <p className="text-muted-foreground">
-              Our products run on their own domains and have their own privacy
-              terms. Links to them, and to GitHub or social profiles, open
-              those third-party sites, which this page does not cover.
+              Links to our apps, and to GitHub or social profiles, open those
+              sites, which this page does not cover.
             </p>
           </div>
 

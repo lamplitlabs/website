@@ -707,6 +707,18 @@ test("word family: 'automate', 'secure', 'educate' suggest the copy noun and its
     assert.ok(suggestion.products.some((p) => p.name === name), `"${q}" suggests ${name}`);
     assert.ok(suggestion.products.length < products.length, `"${q}" does not suggest the whole catalogue`);
   }
+  // A base verb whose -ing form drops the "e" is offered that -ing word, not
+  // the bare stem ("pric", "advertis" were offered before).
+  for (const [q, word, name] of [
+    ["price", "pricing", "Eszett"],
+    ["advertise", "advertising", "Eszett"],
+  ]) {
+    const suggestion = suggestProductQuery(products, q);
+    assert.equal(suggestion?.query, word, `"${q}" suggests "${word}"`);
+    assert.ok(suggestion.products.some((p) => p.name === name), `"${q}" suggests ${name}`);
+  }
+  const coders = [{ name: "Harness", description: "Agents for coding on your machine" }];
+  assert.equal(suggestProductQuery(coders, "code")?.query, "coding", `"code" suggests "coding"`);
   // Synthetic: "station" is too short a stem to give "state", so nothing is offered.
   const catalogue = [{ name: "Radio", description: "A weather station" }];
   assert.equal(suggestProductQuery(catalogue, "state"), null, `"state" is not offered "station"`);

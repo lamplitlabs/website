@@ -743,7 +743,8 @@ function baseInflectedForms(word: string): string[] {
 // "documentation" give "citizen" and "document" (as in baseInflectedForms),
 // "development" gives "develop", and an -er noun gives its verb with and
 // without the final "e" ("developer" -> "develop", "examiner" ->
-// "examine"). A derived noun also gives the verb or adjective a visitor
+// "examine"), and an -ing or -ed word that dropped its "e" gives the verb
+// with it back ("coding" -> "code", "pricing" -> "price"). A derived noun also gives the verb or adjective a visitor
 // types for it (its word family): "-ation" gives "-ate" and "-e"
 // ("automation" -> "automate", "preparation" -> "prepare"), "-ification"
 // gives "-ify" ("certification" -> "certify"), "-urity" gives "-ure"
@@ -759,6 +760,18 @@ function baseInflectedForms(word: string): string[] {
 function baseForms(word: string): string[] {
   if (!/^\p{L}+$/u.test(word)) return [];
   const forms = [singularForm(word), ...verbForms(word).slice(1)];
+  // A verb that dropped its "e" before -ing or -ed leaves a stem that is no
+  // word ("coding" -> "cod", "pricing" -> "pric"), so the "e" is given back
+  // when the stem ends in one vowel other than "e" and one consonant
+  // ("code", "price", "advertise", "schedule"; "opening" and "testing" get
+  // none). A visitor who types that base verb is then offered the catalogue
+  // word, not the bare stem.
+  const dropped = /^(\p{L}*[^aeiouy])([aiou])([bcdgklmnprstvz])(?:ing|ed)$/u.exec(
+    word
+  );
+  if (dropped && verbForms(word).length > 1) {
+    forms.push(`${dropped[1]}${dropped[2]}${dropped[3]}e`);
+  }
   const noun = /^(\p{L}{4,}?)(?:ship|(?<=nt|rm|lt|pt|st)ation)$/u.exec(word);
   if (noun) forms.push(noun[1]);
   const family = /^(\p{L}{3,}?)(ification|urity|bility|iance|etition)$/u.exec(

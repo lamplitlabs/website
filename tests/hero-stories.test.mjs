@@ -53,7 +53,7 @@ test("every hero story belongs to one catalogue product, and no product is told 
 test("hero stories describe a situation, not a customer", () => {
   // Product areas that were removed, and the training-method words public copy
   // must not use (docs/memory/2026-09-11-public-copy-describes-outcomes-not-method.md).
-  const banned = /career|resume|amistio|agent builder|distil|teacher|student/i;
+  const banned = /career|resume|agent builder|distil|teacher|student/i;
   for (const story of heroStories) {
     for (const field of ["label", "who", "line", "picture"]) {
       const text = story[field];

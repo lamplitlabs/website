@@ -2,7 +2,7 @@
 // stale product claims. Each phrase the hero names must map to a product
 // category or tag that exists in lib/site-data.ts, and phrases for products
 // that were removed (e.g. "career resources" from the deleted Resume Builder /
-// Career category, or the retired visual AI agent builder Amistio) must never
+// Career category, or the retired visual AI agent builder) must never
 // come back, so a first-time visitor is not promised a product that does not
 // exist.
 import { test } from "node:test";
@@ -37,7 +37,10 @@ const claims = {
   compliance: "compliance",
 };
 
-const stale = ["career", "resume", "amistio", "agent builder"];
+// "amistio" left this list on 2026-12-14: Amistio is a product again (animated
+// cards and invitations, docs/features/amistio-product-entry.md); the agent
+// builder it used to be stays retired.
+const stale = ["career", "resume", "agent builder"];
 
 test("hero paragraph mentions each claimed product area and each maps to a live category or tag", () => {
   for (const [phrase, backing] of Object.entries(claims)) {

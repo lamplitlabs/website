@@ -12,13 +12,15 @@ export type ProductCategory =
   | "AI"
   | "Education"
   | "Developer Tools"
-  | "Azure";
+  | "Azure"
+  | "Celebrations";
 
 export const productCategories: ProductCategory[] = [
   "AI",
   "Education",
   "Developer Tools",
   "Azure",
+  "Celebrations",
 ];
 
 export interface ProductSchema {
@@ -407,6 +409,34 @@ export const products: Product[] = [
     metaDescription:
       "Hive by Lamplit Labs: an open-source harness for coding agents on your own machine. It does tasks, runs automations and improves your projects. MIT licensed.",
     operatingSystem: "macOS, Linux",
+  },
+  // Amistio is animated cards and invitations (amistio.com since 2026-11-27);
+  // the agent builder it once was stays retired. No price and no app in the
+  // copy (docs/features/amistio-product-entry.md).
+  {
+    slug: "amistio",
+    status: "Live",
+    statusSince: "2026-11",
+    lastUpdated: "2026-12-14",
+    name: "Amistio",
+    title: "Animated cards for every occasion",
+    description:
+      "Make an animated card or invitation for a birthday, an anniversary, Christmas, a wedding and more - with things to tap, your photos and a letter - and send one private link.",
+    longDescription:
+      "Amistio makes a greeting card that moves. Pick an occasion and a look, add names, a few short notes, your photos and a letter, and send one private link. The person opens it on their phone: they open the cover, tap the thing the day is about - blow out the candles, light the tree, clink the glasses - open the notes, swipe through the photos and read the letter. An invitation, to a wedding or to any gathering, opens an envelope and shows the day and the place. There are cards for birthdays, anniversaries, thank-yous, Christmas, New Year, Valentine's Day, Mother's Day and Father's Day, and for festivals from Diwali and Eid to Hanukkah, the Lunar New Year and the Day of the Dead, in 39 looks and 33 languages. Opening a card needs no account, a card can be locked with a PIN, no card page is indexed or tracked, and records and photos are kept in Germany.",
+    url: "https://www.amistio.com",
+    cover: "/covers/amistio.svg",
+    tags: ["Greeting Cards", "Invitations", "Occasions"],
+    category: "Celebrations",
+    highlights: [
+      { title: "A card for every occasion", description: "Birthdays, anniversaries, thank-yous, Christmas, New Year, Valentine's Day, Mother's Day and Father's Day, and festivals from Diwali and Eid to Hanukkah, the Lunar New Year and the Day of the Dead." },
+      { title: "Invitations that open", description: "A wedding or a party invitation opens an envelope on the guest's phone and shows the day and the place." },
+      { title: "Something to tap", description: "Blow out the candles, light the tree or clink the glasses, then open the notes, swipe the photos and read the letter. 39 looks, in 33 languages on 54 country-and-language addresses." },
+      { title: "Private by design", description: "One private link, no account needed to open it, an optional PIN, no card page indexed or tracked, and records and photos kept in Germany." },
+    ],
+    featured: true,
+    metaDescription:
+      "Amistio by Lamplit Labs: animated cards and invitations for birthdays, weddings, Christmas and festivals - with photos and a letter, sent as one private link.",
   },
   {
     slug: "edmx-tools",

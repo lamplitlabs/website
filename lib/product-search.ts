@@ -1,6 +1,6 @@
 /**
  * Free-text filter for the product grid. Case-insensitive, diacritic-folded
- * substring match on name, title (the tagline shown under the name on each
+ * match on name, title (the tagline shown under the name on each
  * card), description, tags (the chips shown on each card) and longDescription
  * (the fuller body copy on each product's detail page) and highlights (the
  * "Key Features" titles and descriptions on the detail page), category (the
@@ -45,8 +45,12 @@
  * words) and a product matches when EVERY word is a substring of at least
  * one of those fields (AND, not OR). So "Security Azure" finds Azure
  * Compliance Matrix even though the words come from different chips and in a
- * different order, while "Azure zzqxnosuch" finds nothing. A single-word query
- * behaves exactly like a plain substring match. A word that ends in an
+ * different order, while "Azure zzqxnosuch" finds nothing. A query word of
+ * 3+ letters matches where a word of the copy starts, not inside a longer
+ * word (see MIN_WORD_START_LENGTH): ".net" finds the ".NET" chip but not
+ * "internet", "coding" not "encoding", while "dev" and "azu" still find
+ * "Developer" and "Azure" as the visitor types. German compound words are the
+ * exception: "prufung" still finds "Kenntnisprüfung". A word that ends in an
  * English plural ending also matches without it ("languages" finds the
  * "Language" chip, "germanies" finds "Germany"), and ranks the same way, so a
  * plural lists the products its singular lists in the same order.
@@ -134,8 +138,8 @@ function spellUmlauts(value: string): string {
   );
 }
 
-function searchableText(product: SearchableProduct): string[] {
-  const raw = [
+function rawFields(product: SearchableProduct): string[] {
+  return [
     product.name,
     product.title ?? "",
     product.description,
@@ -145,6 +149,10 @@ function searchableText(product: SearchableProduct): string[] {
     product.category ?? "",
     product.status ?? "",
   ];
+}
+
+function searchableText(product: SearchableProduct): string[] {
+  const raw = rawFields(product);
   const fields = [
     ...raw.map(fold),
     ...raw
@@ -175,6 +183,63 @@ function joinedField(field: string): JoinedField {
 
 function joinedFields(product: SearchableProduct): JoinedField[] {
   return searchableText(product).map(joinedField);
+}
+
+// Where a typed word of MIN_WORD_START_LENGTH letters or more may match: at
+// the start of a word of the copy, not inside one. Matched anywhere, ".net"
+// (EDMX Tools' chip) listed Eszett first through "internet", "coding"
+// listed Developer Tools through "encoding" and "source" listed Leben in
+// Deutschland through "resources". A prefix still matches, so search as you
+// type ("dev", "azu", "doc") keeps working. Shorter words keep matching
+// anywhere; short acronyms have their own whole-word rule (ACRONYMS).
+const MIN_WORD_START_LENGTH = 3;
+
+// The fields a word is matched against at word starts: the searchable fields,
+// plus the tail of each camel-case word from every point where a lower-case
+// letter meets a capital, so "daf" finds "TestDaF" and "api" "OpenAPI".
+function wordStartFields(product: SearchableProduct): string[] {
+  const tails: string[] = [];
+  for (const field of rawFields(product)) {
+    for (const word of field.split(/[^\p{L}\p{N}]+/u)) {
+      for (let at = 1; at < word.length; at++) {
+        if (/\p{Ll}/u.test(word[at - 1]) && /\p{Lu}/u.test(word[at])) {
+          tails.push(fold(word.slice(at)));
+        }
+      }
+    }
+  }
+  return [...searchableText(product), ...tails];
+}
+
+// Whether the form occurs in the field where a word of the field begins: at
+// the start of the field or after a character that is not a letter or digit
+// ("net" in ".net", "device" in "on-device", "draw.io" in "azure draw.io").
+function matchesAtWordStart(field: string, form: string): boolean {
+  for (
+    let at = field.indexOf(form);
+    at !== -1;
+    at = field.indexOf(form, at + 1)
+  ) {
+    if (at === 0 || !/[\p{L}\p{N}]/u.test(field[at - 1])) return true;
+  }
+  return false;
+}
+
+// German joins nouns into one word, so a part of a compound is a word a
+// visitor types: "prufung" finds "Kenntnisprüfung", "buergeramt" finds
+// "Bürgeramt". The words of the copy written with ä, ö, ü or ß (the German
+// ones in this catalogue), folded and with umlauts spelled out, are therefore
+// still matched anywhere inside. English copy ("internet", "encoding") is not.
+function germanWords(product: SearchableProduct): string[] {
+  const words = new Set<string>();
+  for (const field of rawFields(product)) {
+    for (const word of field.normalize("NFC").split(/[^\p{L}\p{N}]+/u)) {
+      if (!/[äöüß]/iu.test(word)) continue;
+      words.add(fold(word));
+      words.add(spellUmlauts(word));
+    }
+  }
+  return [...words];
 }
 
 // A query word typed joined ("edmxtools") matches a joined field only where
@@ -425,15 +490,21 @@ export function matchesProductQuery(
 ): boolean {
   const words = queryWords(query);
   if (words.length === 0) return true;
-  const fields = searchableText(product);
+  const fields = wordStartFields(product);
   let joined: JoinedField[] | null = null;
   let whole: Set<string> | null = null;
+  let german: string[] | null = null;
+  const inField = (field: string, form: string) =>
+    form.length < MIN_WORD_START_LENGTH
+      ? field.includes(form)
+      : matchesAtWordStart(field, form);
   const hit = (word: string) =>
     ACRONYMS.has(word)
       ? holdsAcronym((whole ??= productCopyWords(product)), word)
       : wordForms(word).some(
           (form) =>
-            fields.some((field) => field.includes(form)) ||
+            fields.some((field) => inField(field, form)) ||
+            (german ??= germanWords(product)).some((w) => w.includes(form)) ||
             (joined ??= joinedFields(product)).some((field) =>
               matchesJoined(field, form)
             )
@@ -457,9 +528,15 @@ export function filterProductsByQuery<T extends SearchableProduct>(
   const nameHits = (product: SearchableProduct) => {
     const name = fold(product.name);
     const joined = joinedField(name);
+    const german = germanWords({ name: product.name, description: "" });
     return countHits((word) =>
       wordForms(word).some(
-        (form) => name.includes(form) || matchesJoined(joined, form)
+        (form) =>
+          (form.length < MIN_WORD_START_LENGTH
+            ? name.includes(form)
+            : matchesAtWordStart(name, form) ||
+              german.some((w) => w.includes(form))) ||
+          matchesJoined(joined, form)
       )
     );
   };

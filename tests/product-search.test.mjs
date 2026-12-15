@@ -814,3 +814,41 @@ test("a typed word of 3+ letters matches the start of a copy word, not the insid
   assert.equal(matchesProductQuery(catalogue[0], "coding"), false);
   assert.equal(matchesProductQuery(catalogue[1], "coding"), true);
 });
+
+// PR #74 (archive B-044), carried to main as a7ee3b9: short acronyms match only as whole copy words.
+test("'ai' and 'sso' list only products whose copy holds them as a whole word: EDMX Tools is not an AI or SSO product", () => {
+  // Every real result for an acronym holds it as a whole word (or its plural) of its copy.
+  const wholeWord = (p, q) =>
+    new RegExp(`(^|[^\\p{L}\\p{N}])${q}s?([^\\p{L}\\p{N}]|$)`, "iu").test(JSON.stringify(p).replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2"));
+  for (const q of ["ai", "sso", "ml", "api"]) {
+    for (const p of filterProductsByQuery(products, q)) {
+      assert.ok(wholeWord(p, q), `"${q}" must not list ${p.name}, whose copy holds it only inside a longer word`);
+    }
+  }
+  // EDMX Tools holds "ai" in "straightforward" and "sso" in "associations", and neither as a word.
+  const edmx = products.find((p) => p.name === "EDMX Tools");
+  assert.ok(edmx, "catalogue still lists EDMX Tools");
+  assert.ok(!filterProductsByQuery(products, "ai").includes(edmx), "'ai' must not list EDMX Tools");
+  assert.ok(!filterProductsByQuery(products, "sso").includes(edmx), "'sso' must not list EDMX Tools");
+  assert.deepEqual(filterProductsByQuery(products, "sso"), [], "no product mentions single sign-on today");
+
+  // Valid results stay: every product tagged or categorised AI is listed for "ai" and "AI".
+  const aiLabelled = products.filter((p) => [...p.tags, p.category].some((t) => /(^|\s)ai$/i.test(t)));
+  assert.ok(aiLabelled.length >= 3, "catalogue has AI-labelled products");
+  for (const q of ["ai", "AI"]) {
+    const result = filterProductsByQuery(products, q);
+    for (const p of aiLabelled) assert.ok(result.includes(p), `"${q}" lists ${p.name}`);
+  }
+  assert.ok(filterProductsByQuery(products, "api").includes(edmx), "'api' still finds EDMX Tools through OpenAPI");
+
+  // Synthetic catalogue: whole word, plural and camel case match; inside a word does not.
+  const catalogue = [
+    { name: "Plain", description: "Straightforward schema associations" },
+    { name: "Sign", description: "Adds SSO to every app" },
+    { name: "Plural", description: "Ships two SSOs and some AIs" },
+    { name: "Camel", description: "Reads OpenAPI files" },
+  ];
+  assert.deepEqual(filterProductsByQuery(catalogue, "sso").map((p) => p.name), ["Sign", "Plural"]);
+  assert.deepEqual(filterProductsByQuery(catalogue, "ai").map((p) => p.name), ["Plural"]);
+  assert.deepEqual(filterProductsByQuery(catalogue, "api").map((p) => p.name), ["Camel"]);
+});

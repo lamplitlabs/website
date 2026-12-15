@@ -345,8 +345,22 @@ function otherSpelling(word: string): string | null {
   return null;
 }
 
+// The -ing and -ed forms of a base verb of 4+ letters that drops its final
+// "e" before them ("code" -> "coding", "coded"; "price" -> "pricing";
+// "share" -> "sharing"). Typed as a prefix, "code" never reaches "coding",
+// so without these a visitor who types the verb finds nothing while the copy
+// says "coding agents". A word ending in "ee" ("free") or a vowel before the
+// "e" ("blue") keeps it, so it gets none.
+function droppedEForms(word: string): string[] {
+  if (word.length < 4 || !/^\p{L}*[^aeiou\P{L}]e$/u.test(word)) return [];
+  const stem = word.slice(0, -1);
+  return [`${stem}ing`, `${stem}ed`];
+}
+
 // Every spelling a query word may match: as typed, without its plural ending,
-// and the base verb of either ("trainings" -> "training" -> "train"), then
+// the -ing and -ed forms of a verb that drops its "e" ("code" also matches
+// "coding"; see droppedEForms), and the base verb of either ("trainings" ->
+// "training" -> "train"), then
 // the same in the other English spelling ("specialized" also matches
 // "specialised", "catalogue" also "catalog"; see otherSpelling).
 // Matching and ranking both use these, so a plural lists exactly the products
@@ -359,6 +373,7 @@ function wordForms(word: string): string[] {
     for (const form of more) if (!forms.includes(form)) forms.push(form);
   };
   if (singular !== word) add(verbForms(singular));
+  for (const spelled of new Set([word, singular])) add(droppedEForms(spelled));
   for (const spelled of new Set([word, singular])) {
     const other = otherSpelling(spelled);
     if (other) add(verbForms(other));

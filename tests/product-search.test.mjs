@@ -277,14 +277,56 @@ test("within equal name rank, tag matches come before description-only matches: 
   ];
   assert.deepEqual(filterProductsByQuery(chips, "ai").map((p) => p.name), ["Two", "One"]);
 
-  // Real catalogue: every non-name match tagged with the query word precedes the untagged ones.
+  // Real catalogue: every non-name match labelled with the query word (a tag, the category tab or the
+  // status badge) precedes the unlabelled ones.
   for (const q of ["security", "german", "germany", "language", "medical", "education"]) {
     const result = filterProductsByQuery(products, q);
     const rest = result.filter((p) => !p.name.toLowerCase().includes(q));
-    const tagged = rest.map((p) => p.tags.some((t) => t.toLowerCase().split(/\s+/).includes(q) || t.toLowerCase() === q));
+    const labels = (p) => [...p.tags, p.category, p.status];
+    const tagged = rest.map((p) => labels(p).some((t) => t.toLowerCase().split(/\s+/).includes(q) || t.toLowerCase() === q));
     assert.deepEqual(tagged, [...tagged].sort((a, b) => Number(b) - Number(a)), `"${q}" lists tagged products first: ${result.map((p) => p.name).join(", ")}`);
   }
   assert.equal(filterProductsByQuery(products, "germany")[0].name, "Leben in Deutschland", "'germany' starts with the Germany-tagged product");
+});
+
+test("the status badge and category tab rank like tags: 'live' lists every Live product before Eszett", () => {
+  // Eszett is "In development" but its copy says it "lives on your phone"; the badge outranks the copy.
+  const eszett = products.find((p) => p.name === "Eszett");
+  assert.equal(eszett?.status, "In development", "Eszett is the In development product whose copy mentions 'lives'");
+  const live = filterProductsByQuery(products, "live");
+  const names = live.map((p) => p.name);
+  assert.ok(names.includes("Eszett"), "'live' still finds Eszett through its copy");
+  const liveBadged = live.filter((p) => p.status === "Live");
+  assert.ok(liveBadged.length > 0, "'live' finds Live products");
+  for (const p of liveBadged) {
+    assert.ok(names.indexOf(p.name) < names.indexOf("Eszett"), `Live ${p.name} is listed before Eszett: ${names.join(", ")}`);
+  }
+
+  // Two labels typed: the three Live Education products come before Eszett (Education, In development).
+  const liveEducation = filterProductsByQuery(products, "live education").map((p) => p.name);
+  const liveEducationProducts = products.filter((p) => p.status === "Live" && p.category === "Education").map((p) => p.name);
+  assert.equal(liveEducationProducts.length, 3, "the catalogue has three Live Education products");
+  assert.deepEqual(
+    new Set(liveEducation.slice(0, 3)),
+    new Set(liveEducationProducts),
+    `'live education' lists the Live Education products first: ${liveEducation.join(", ")}`
+  );
+  assert.equal(liveEducation.at(-1), "Eszett", "Eszett comes after them");
+
+  // Synthetic catalogue: category and status count as whole labels or whole words, like tags.
+  const catalogue = [
+    { name: "Copy", description: "It lives on your phone and teaches education basics", tags: ["Phone"], category: "Tools", status: "In development" },
+    { name: "Badge", description: "A live product", tags: ["Web"], category: "Tools", status: "Live" },
+    { name: "Tab", description: "Education app", tags: ["Web"], category: "Education", status: "In development" },
+  ];
+  assert.deepEqual(filterProductsByQuery(catalogue, "live").map((p) => p.name), ["Badge", "Copy"]);
+  assert.deepEqual(filterProductsByQuery(catalogue, "education").map((p) => p.name), ["Tab", "Copy"]);
+  // A badge word must be whole: "dev" is no label hit for "In development", so catalogue order stays.
+  const dev = [
+    { name: "Mentions", description: "dev notes", tags: ["Web"], status: "Live" },
+    { name: "Building", description: "A dashboard for dev teams", tags: ["Web"], status: "In development" },
+  ];
+  assert.deepEqual(filterProductsByQuery(dev, "dev").map((p) => p.name), ["Mentions", "Building"]);
 });
 
 test("punctuation in the copy is optional: 'drawio', 'ondevice', 'selfhosted' find their products", () => {

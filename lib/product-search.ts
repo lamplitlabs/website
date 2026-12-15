@@ -60,9 +60,12 @@
  * typing "azure" or a tool's name puts that tool at the top
  * instead of below products that only mention the word in their description
  * or Key Features. Among products with the same number of name matches, those
- * whose tags (the chips on each card) exactly match more of the query words
- * come next, so "security" lists Security-tagged products before products
- * that only mention security in their description. The sort is stable, so
+ * whose labels - the tags (the chips on each card), the category (the tab it
+ * sits under) and the status (the "Live" / "In development" badge) - exactly
+ * match more of the query words come next, so "security" lists
+ * Security-tagged products before products that only mention security in
+ * their description, and "live" lists Live products before one whose copy
+ * says it "lives on your phone". The sort is stable, so
  * products that rank equally (and every product for a blank query) keep their
  * catalogue order.
  *
@@ -557,13 +560,21 @@ export function filterProductsByQuery<T extends SearchableProduct>(
   };
   // A tag "matches" a query word when the word is the whole tag or one whole
   // word of it ("ai" hits "AI" and "Sovereign AI", not "Training"), so short
-  // words do not rank every chip that merely contains them.
+  // words do not rank every chip that merely contains them. The category tab
+  // and the status badge are labels on the card too and count the same way,
+  // so "live" ranks Live products above one whose copy says it "lives" on a
+  // phone, and "education" ranks the Education tab's products first.
   const tagHits = (product: SearchableProduct) => {
+    const labels = [
+      ...(product.tags ?? []),
+      product.category ?? "",
+      product.status ?? "",
+    ];
     const tagWords = new Set(
-      (product.tags ?? []).flatMap((tag) => {
+      labels.flatMap((tag) => {
         const folded = fold(tag).trim();
         return [folded, ...folded.split(/\s+/)];
-      })
+      }).filter(Boolean)
     );
     return countHits((word) =>
       wordForms(word).some((form) => tagWords.has(form))

@@ -55,6 +55,13 @@
  * "Language" chip, "germanies" finds "Germany"), and ranks the same way, so a
  * plural lists the products its singular lists in the same order.
  *
+ * A query that is a web address ("amistio.com", "https://www.kenntnistrainer.de/",
+ * "edmx.lamplitlabs.com/docs") is read as its host: the products whose url or
+ * websiteUrl has that host (without "www.") are listed, and only those. An
+ * address no product has is searched as text. A lone word that is a product's
+ * site name, the first label of a two-part host ("fachsprachtrainer" for
+ * fachsprachtrainer.de), lists that product first.
+ *
  * Results are ranked: products whose NAME contains more of the query words
  * come first (a name typed joined, "edmxtools", counts as a name match), so
  * typing "azure" or a tool's name puts that tool at the top
@@ -81,6 +88,12 @@ export type SearchableProduct = {
   highlights?: { title: string; description: string }[];
   category?: string;
   status?: string;
+  // The product's web address(es) (lib/site-data.ts Product). Not searched as
+  // copy: a query that is an address is read as its host (see
+  // webAddressHost), and a lone word that is a site's name ("amistio" for
+  // amistio.com) lists that product first.
+  url?: string;
+  websiteUrl?: string;
 };
 
 // Letters NFD does not decompose into base + combining mark, spelled the way
@@ -124,6 +137,49 @@ function queryWords(query: string): string[] {
     .split(/[\s-]+/)
     .map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""))
     .filter(Boolean);
+}
+
+// A query typed or pasted as a web address ("amistio.com",
+// "https://www.kenntnistrainer.de/", "edmx.lamplitlabs.com/docs"): an
+// optional scheme, an optional "www.", a dotted host whose last label is
+// letters, an optional port and an optional path, query or fragment. Read as
+// its folded host without "www.", or null when the query is not an address.
+// Marks around it (quotes, brackets, a closing full stop) are dropped first.
+const WEB_ADDRESS =
+  /^(?:[a-z][a-z0-9+.-]*:\/\/)?(?:www\.)?((?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+\p{L}{2,})(?::\d+)?(?:[/?#]\S*)?$/u;
+
+function webAddressHost(query: string): string | null {
+  const trimmed = fold(query)
+    .trim()
+    .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}/]+$/gu, "");
+  const match = WEB_ADDRESS.exec(trimmed);
+  return match ? match[1] : null;
+}
+
+// The folded hosts of a product's url and websiteUrl, without "www.".
+function productHosts(product: SearchableProduct): string[] {
+  const hosts: string[] = [];
+  for (const address of [product.url, product.websiteUrl]) {
+    if (!address) continue;
+    try {
+      const host = fold(new URL(address).hostname).replace(/^www\./, "");
+      if (host && !hosts.includes(host)) hosts.push(host);
+    } catch {
+      // Not an absolute address: nothing to match.
+    }
+  }
+  return hosts;
+}
+
+// The site names of a product: the first label of each two-part host
+// ("fachsprachtrainer" for fachsprachtrainer.de, "hivefleet" for
+// hivefleet.dev). A shared parent domain's subdomains (edmx.lamplitlabs.com)
+// give none, so "lamplitlabs" does not pick every such product.
+function productSiteNames(product: SearchableProduct): string[] {
+  return productHosts(product)
+    .map((host) => host.split("."))
+    .filter((labels) => labels.length === 2)
+    .map((labels) => labels[0]);
 }
 
 // German spells an umlaut out when the key is missing: "ü" as "ue", "ä" as
@@ -508,6 +564,11 @@ export function matchesProductQuery(
 ): boolean {
   const words = queryWords(query);
   if (words.length === 0) return true;
+  const host = webAddressHost(query);
+  if (host && productHosts(product).includes(host)) return true;
+  if (words.length === 1 && productSiteNames(product).includes(words[0])) {
+    return true;
+  }
   const fields = wordStartFields(product);
   let joined: JoinedField[] | null = null;
   let whole: Set<string> | null = null;
@@ -535,8 +596,39 @@ export function filterProductsByQuery<T extends SearchableProduct>(
   query: string
 ): T[] {
   const words = queryWords(query);
-  const matches = products.filter((product) => matchesProductQuery(product, query));
+  // A web address lists exactly the products at that host; an address no
+  // product has is searched as text, as before.
+  const host = webAddressHost(query);
+  if (host && words.length > 0) {
+    const atHost = products.filter((product) =>
+      productHosts(product).includes(host)
+    );
+    if (atHost.length > 0) return atHost;
+  }
+  // A lone word that is a product's site name lists that product first, then
+  // what the word finds in the copy.
+  const siteNamed =
+    words.length === 1
+      ? products.filter((product) =>
+          productSiteNames(product).includes(words[0])
+        )
+      : [];
+  const matches = products.filter(
+    (product) =>
+      !siteNamed.includes(product) && matchesProductQuery(product, query)
+  );
   if (words.length === 0) return matches;
+  if (siteNamed.length > 0) {
+    return [...siteNamed, ...rankMatches(matches, words)];
+  }
+  return rankMatches(matches, words);
+}
+
+// Text matches ranked by name hits, then label hits, then catalogue order.
+function rankMatches<T extends SearchableProduct>(
+  matches: T[],
+  words: string[]
+): T[] {
   const terms = queryTerms(words);
   const countHits = (hit: (word: string) => boolean) =>
     terms.reduce((sum, term) => sum + termHits(term, hit), 0);

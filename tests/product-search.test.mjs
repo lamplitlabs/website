@@ -852,3 +852,46 @@ test("'ai' and 'sso' list only products whose copy holds them as a whole word: E
   assert.deepEqual(filterProductsByQuery(catalogue, "ai").map((p) => p.name), ["Plural"]);
   assert.deepEqual(filterProductsByQuery(catalogue, "api").map((p) => p.name), ["Camel"]);
 });
+
+test("a typed or pasted web address lists that product first, and only the products at that host", () => {
+  const bySlug = (slug) => products.find((p) => p.slug === slug);
+  const cases = [
+    ["amistio.com", "amistio"],
+    ["https://www.kenntnistrainer.de/", "kenntnistrainer"],
+    ["edmx.lamplitlabs.com", "edmx-tools"],
+    ["fachsprachtrainer", "fachsprachprufung"],
+    ["fachsprachtrainer.de", "fachsprachprufung"],
+    ["www.fachsprachtrainer.de/impressum", "fachsprachprufung"],
+    ["\"Amistio.com.\"", "amistio"],
+    ["HIVEFLEET.DEV", "hive"],
+  ];
+  for (const [query, slug] of cases) {
+    const target = bySlug(slug);
+    assert.ok(target, `catalogue still lists ${slug}`);
+    const result = filterProductsByQuery(products, query);
+    assert.equal(result[0], target, `"${query}" puts ${target.name} first (got ${result.map((p) => p.slug).join(",")})`);
+    for (const p of result) assert.ok(matchesProductQuery(p, query), `${p.name} listed for "${query}" also matches it`);
+  }
+  // An address lists exactly the products at that host.
+  for (const query of ["amistio.com", "https://www.kenntnistrainer.de/", "edmx.lamplitlabs.com"]) {
+    assert.equal(filterProductsByQuery(products, query).length, 1, `"${query}" lists one product`);
+  }
+  // A top-level or shared parent domain is not every product's address.
+  for (const query of ["com", "lamplitlabs"]) {
+    assert.ok(filterProductsByQuery(products, query).length < products.length, `"${query}" does not list every product`);
+  }
+  // A query that is not a product's address searches the copy as before.
+  assert.deepEqual(filterProductsByQuery(products, "nosuchsite.example"), []);
+  assert.ok(filterProductsByQuery(products, "draw.io").includes(bySlug("azure-drawio-assets")), "draw.io still finds Draw.io copy");
+
+  // Synthetic catalogue: hosts come from url and websiteUrl, "www." is ignored.
+  const catalogue = [
+    { name: "One", description: "First", url: "https://www.one.example" },
+    { name: "Two", description: "Mentions one.example in its copy", websiteUrl: "https://two.example/" },
+    { name: "Sub", description: "Third", url: "https://sub.parent.example" },
+  ];
+  assert.deepEqual(filterProductsByQuery(catalogue, "one.example").map((p) => p.name), ["One"]);
+  assert.deepEqual(filterProductsByQuery(catalogue, "http://two.example/pricing").map((p) => p.name), ["Two"]);
+  assert.deepEqual(filterProductsByQuery(catalogue, "two").map((p) => p.name), ["Two"]);
+  assert.deepEqual(filterProductsByQuery(catalogue, "parent").map((p) => p.name), [], "a subdomain's parent is not a site name");
+});

@@ -66,6 +66,34 @@ Advisory set cleared since the last plan (by commit `4035a55`, next 15.5.28):
 - Risk while waiting is low because none of the three advisories applies to a static
   export. The bump still keeps the watcher at 0 so a future real alert is not lost in the noise.
 
+### Update 2026-12-16 (watcher alert 2026-12-16T08:51:11Z, SCHED-014 run 58)
+
+- The `next` bump above has **not** happened yet: `package-lock.json` still holds
+  `next@15.5.28` (its last change is `75af866`, the cross-spawn/minimatch/glob Dependabot
+  batch). The three `next` advisories listed above are unchanged and still unreachable.
+- **New:** GHSA-rfgr-cjwv-66j6, `semver` ReDoS in range parsing, range `>=7.0.0 <7.8.6`,
+  moderate. The one production copy is `node_modules/sharp/node_modules/semver@7.8.5`
+  (`next@15.5.28` → optional `sharp@0.35.5` → `semver ^7.8.5`). The other semver copies
+  (7.7.4 under `@typescript-eslint/typescript-estree` and `is-bun-module`, root 6.3.1) are
+  dev-only and outside `--omit=dev`.
+
+  | Advisory | Title | Reachable here? |
+  |---|---|---|
+  | GHSA-rfgr-cjwv-66j6 | node-semver ReDoS in range parsing | No: sharp calls `semver.coerce/satisfies/gte` only in `dist/libvips.*` on fixed strings (`process.versions.node`, its own `engines.node` and libvips version), never on visitor input; and with `images.unoptimized: true` plus `output: "export"` no Next.js image optimizer loads sharp at all in production |
+
+- **Fix:** `semver@7.8.6` (published 2026-11-02, past the 3-day age check). Sharp's own
+  range `^7.8.5` already admits it, so a lockfile refresh of that one nested node clears it;
+  `sharp@0.35.6` (2026-11-28) also requires `^7.8.6`. `next@15.5.31` exists but was published
+  2026-12-15, so it fails the 3-day age check until 2026-12-18; `next@15.5.29` remains the pick
+  today. Owner step (Tier 2, lockfile only; `package.json` ranges already admit every version):
+  ```bash
+  npm install next@15.5.29 eslint-config-next@15.5.29 --no-fund \
+    && npm update sharp semver --no-fund && npm ls semver --omit=dev && npm run check
+  npm audit --omit=dev   # expect: found 0 vulnerabilities
+  ```
+  `npm ls semver --omit=dev` should show `semver@7.8.6` under sharp. Rollback:
+  `git revert <commit> && npm ci`.
+
 ## Success Criteria
 
 - [ ] `npm audit --omit=dev` exits clean (0 vulnerabilities). As of 2026-10-24 the

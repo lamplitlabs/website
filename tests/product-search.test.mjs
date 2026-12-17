@@ -895,3 +895,34 @@ test("a typed or pasted web address lists that product first, and only the produ
   assert.deepEqual(filterProductsByQuery(catalogue, "two").map((p) => p.name), ["Two"]);
   assert.deepEqual(filterProductsByQuery(catalogue, "parent").map((p) => p.name), [], "a subdomain's parent is not a site name");
 });
+
+test("request words are dropped only when the full query finds nothing: 'show me azure', 'help with compliance'", () => {
+  const { suggestProductQuery } = search;
+  const slugs = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
+  const sorted = (list) => [...list].sort();
+
+  // A request around a term lists exactly what the bare term lists, in the same order.
+  assert.ok(slugs("azure").length > 0);
+  assert.deepEqual(slugs("show me azure"), slugs("azure"));
+  assert.ok(slugs("help with compliance").includes("azure-compliance-matrix"));
+  assert.deepEqual(slugs("help with compliance"), slugs("compliance"));
+  assert.deepEqual(slugs("education please"), slugs("education"));
+  // The grid shows no "did you mean" line when the fallback finds products.
+  assert.equal(suggestProductQuery(products, "show me azure"), null);
+  assert.equal(suggestProductQuery(products, "help with compliance"), null);
+
+  // A word that is not a request word is never dropped.
+  assert.deepEqual(slugs("find azure zzqxnosuch"), []);
+  assert.deepEqual(slugs("azure zzqxnosuch"), []);
+  assert.deepEqual(slugs("show me zzqxnosuch"), []);
+  assert.deepEqual(slugs("help with zzqxnosuch"), []);
+
+  // A query of request words only keeps its strict word-by-word result.
+  const strict = (q) => products.filter((p) => matchesProductQuery(p, q)).map((p) => p.slug);
+  assert.deepEqual(sorted(slugs("show me")), sorted(strict("show me")));
+
+  // Single letters are not request words: "i want ai" keeps "ai", so
+  // everything it lists is an AI product.
+  assert.ok(slugs("i want ai").length > 0);
+  for (const slug of slugs("i want ai")) assert.ok(slugs("ai").includes(slug), `${slug} matches "ai"`);
+});

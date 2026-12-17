@@ -591,7 +591,55 @@ export function matchesProductQuery(
   return queryTerms(words).every((term) => termMatches(term, hit));
 }
 
+// Words a visitor uses to ask for something rather than to name it ("show me
+// azure", "help with compliance", "education please"). They are dropped only
+// when the full query finds nothing, so a query whose request word is also in
+// the copy ("interface for ...", "language of ...") keeps its meaning. No
+// single letters: "i want ai" must keep "ai". A word not on this list is never
+// dropped, so "find azure zzqxnosuch" still finds nothing.
+const REQUEST_WORDS = new Set([
+  "show",
+  "me",
+  "need",
+  "looking",
+  "look",
+  "for",
+  "find",
+  "please",
+  "something",
+  "help",
+  "with",
+  "what",
+  "is",
+  "want",
+  "any",
+  "here",
+  "an",
+  "the",
+  "to",
+  "of",
+  "my",
+]);
+
+/**
+ * The products a query lists in the grid, ranked. Every query word must match
+ * (AND). When that finds nothing, the query is searched again with its request
+ * words (REQUEST_WORDS) removed, so "show me azure" lists what "azure" lists;
+ * a query of request words only keeps its own (strict) result.
+ */
 export function filterProductsByQuery<T extends SearchableProduct>(
+  products: T[],
+  query: string
+): T[] {
+  const matches = filterProductsStrictly(products, query);
+  if (matches.length > 0) return matches;
+  const words = queryWords(query);
+  const kept = words.filter((word) => !REQUEST_WORDS.has(word));
+  if (kept.length === 0 || kept.length === words.length) return matches;
+  return filterProductsStrictly(products, kept.join(" "));
+}
+
+function filterProductsStrictly<T extends SearchableProduct>(
   products: T[],
   query: string
 ): T[] {

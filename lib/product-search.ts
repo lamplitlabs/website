@@ -42,7 +42,11 @@
  * Multi-word queries are matched word by word: the folded query is split on
  * whitespace and hyphens (so a product's URL slug such as
  * "leben-in-deutschland" or "azure-compliance-matrix" is searched as its
- * words) and a product matches when EVERY word is a substring of at least
+ * words) and on the marks that join two labels in menus and file names - "/",
+ * ",", "+", "&", ";", "|" and "_" - so "azure/security", "compliance,azure",
+ * "dotnet+odata" and "azure_compliance" find what the two words typed with a
+ * space find. Dots and colons do not split, so "draw.io", ".net" and web
+ * addresses keep working. A product matches when EVERY word is a substring of at least
  * one of those fields (AND, not OR). So "Security Azure" finds Azure
  * Compliance Matrix even though the words come from different chips and in a
  * different order, while "Azure zzqxnosuch" finds nothing. A query word of
@@ -127,14 +131,18 @@ const JOINING_PUNCTUATION = /[^\p{L}\p{N}\s]+/gu;
 const NON_ALPHANUMERIC = /[^\p{L}\p{N}]+/gu;
 
 // The folded query split into the words that must all match. Hyphens split
-// like spaces, so a slug ("azure-compliance-matrix") is searched as its words.
+// like spaces, so a slug ("azure-compliance-matrix") is searched as its words,
+// and so do the marks that join two labels ("azure/security",
+// "compliance,azure", "dotnet+odata", "cards&invitations", "a;b", "a|b",
+// "azure_compliance"). Dots and colons do not split: "draw.io", ".net" and
+// web addresses are matched as typed.
 // Marks at the start or end of a word are dropped, so a word typed in quotes,
 // in brackets or with sentence punctuation ("\"Eszett\"", "(AI)", "azure?",
 // "tools.") matches like the bare word. Inner marks stay, so "draw.io" is
 // still matched as typed. A word that is only punctuation is dropped.
 function queryWords(query: string): string[] {
   return fold(query)
-    .split(/[\s-]+/)
+    .split(/[\s\-/,+&;|_]+/)
     .map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""))
     .filter(Boolean);
 }

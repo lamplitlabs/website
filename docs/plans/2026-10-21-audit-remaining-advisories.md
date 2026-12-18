@@ -94,6 +94,24 @@ Advisory set cleared since the last plan (by commit `4035a55`, next 15.5.28):
   `npm ls semver --omit=dev` should show `semver@7.8.6` under sharp. Rollback:
   `git revert <commit> && npm ci`.
 
+### Update 2026-12-18 (watcher alert 2026-12-18T08:48:17Z, SCHED-014 run 60)
+
+- GHSA-rfgr-cjwv-66j6 (`semver`) is **cleared**: commit `588730f` (Dependabot #217) moved
+  the lockfile's semver 7.7.4/7.8.5 entries to `7.8.6`; `npm ls semver --omit=dev` now shows
+  `next@15.5.28 → sharp@0.35.5 → semver@7.8.6`. (`d39fb08`, Dependabot #218, did the same for
+  `tools/vercel-cli`, which is outside this audit.) This is the "removed" id in the alert.
+- `npm audit --omit=dev` now reports **1 moderate** (package `next@15.5.28`, range
+  `<=15.5.28`): the same three unreachable advisories as before (GHSA-7qx7-33qx-rqx2,
+  GHSA-f3mh-rxg3-f5g2, GHSA-pc58-hwjq-p385). Nothing changed for them since 2026-11-22.
+- **Fix, unchanged:** `next@15.5.29` + `eslint-config-next@15.5.29` (Tier 2, lockfile only).
+  The semver step of the 2026-12-16 owner command is no longer needed:
+  ```bash
+  npm install next@15.5.29 eslint-config-next@15.5.29 --no-fund && npm run check
+  npm audit --omit=dev   # expect: found 0 vulnerabilities
+  ```
+  `next@15.5.31` (published 2026-12-15T21:16Z) passes the 3-day age check from
+  2026-12-18T21:16Z, after which it is the newer pick. Rollback: `git revert <commit> && npm ci`.
+
 ## Success Criteria
 
 - [ ] `npm audit --omit=dev` exits clean (0 vulnerabilities). As of 2026-10-24 the

@@ -383,6 +383,35 @@ test("quotes, brackets and end punctuation around a word are ignored: '\"Eszett\
   assert.equal(filterProductsByQuery(products, '""').length, products.length);
 });
 
+test("two labels joined by / , + & ; | or _ list what they list with a space: 'azure/security', 'compliance,azure'", () => {
+  const slugs = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
+  for (const [joined, spaced] of [
+    ["azure/security", "azure security"],
+    ["compliance,azure", "compliance azure"],
+    ["compliance, azure", "compliance azure"],
+    ["edmx+odata", "edmx odata"],
+    ["greeting cards&invitations", "greeting cards invitations"],
+    ["azure;security", "azure security"],
+    ["azure|security", "azure security"],
+    ["azure_compliance", "azure compliance"],
+    ["azure / security", "azure security"],
+  ]) {
+    const expected = slugs(spaced);
+    assert.ok(expected.length > 0, `"${spaced}" finds something`);
+    assert.ok(expected.length < products.length, `"${spaced}" narrows the catalogue`);
+    assert.deepEqual(slugs(joined), expected, `"${joined}" lists what "${spaced}" lists`);
+  }
+  assert.ok(slugs("azure/security").includes("azure-compliance-matrix"));
+  // Joined words stay AND: one unknown word still finds nothing.
+  for (const q of ["azure/zzqxnosuch", "zzqx,azure", "azure+zzqxnosuch"]) {
+    assert.deepEqual(filterProductsByQuery(products, q), [], `"${q}" finds nothing`);
+  }
+  // Dots do not split: "draw.io", ".net" and web addresses work as before.
+  assert.equal(slugs("draw.io")[0], "azure-drawio-assets", `"draw.io" lists Azure Draw.io Assets first`);
+  assert.equal(slugs(".net")[0], "edmx-tools", `".net" lists EDMX Tools first`);
+  assert.deepEqual(slugs("amistio.com"), ["amistio"], `"amistio.com" lists Amistio alone`);
+});
+
 test("a product name typed joined or as its slug finds the product: 'edmxtools', 'azure-compliance-matrix'", () => {
   const names = (q) => filterProductsByQuery(products, q).map((p) => p.name);
   for (const [q, name] of [

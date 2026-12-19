@@ -59,6 +59,15 @@
  * "Language" chip, "germanies" finds "Germany"), and ranks the same way, so a
  * plural lists the products its singular lists in the same order.
  *
+ * The one exception to AND: a query whose words hold a whole-word "or", "vs"
+ * or "versus" with words on both sides ("hive or amistio", "education or
+ * azure", "hive vs eszett") is searched one side at a time, and when every
+ * side finds at least one product the grid lists them all - the first side's
+ * ranked products, then the ones later sides add, each once. When a side
+ * finds nothing ("azure or zzqxnosuch") the whole query is searched the AND
+ * way, as before, so it still finds nothing. Words without one of those
+ * connectors ("azure security", "azure and security") keep AND.
+ *
  * A query that is a web address ("amistio.com", "https://www.kenntnistrainer.de/",
  * "edmx.lamplitlabs.com/docs") is read as its host: the products whose url or
  * websiteUrl has that host (without "www.") are listed, and only those. An
@@ -633,18 +642,55 @@ const REQUEST_WORDS = new Set([
  * The products a query lists in the grid, ranked. Every query word must match
  * (AND). When that finds nothing, the query is searched again with its request
  * words (REQUEST_WORDS) removed, so "show me azure" lists what "azure" lists;
- * a query of request words only keeps its own (strict) result.
+ * a query of request words only keeps its own (strict) result. A query whose
+ * sides are joined by "or", "vs" or "versus" ("hive or amistio") lists every
+ * side's products first, when every side finds some (see filterEitherSide).
  */
 export function filterProductsByQuery<T extends SearchableProduct>(
   products: T[],
   query: string
 ): T[] {
+  const either = filterEitherSide(products, query);
+  if (either) return either;
   const matches = filterProductsStrictly(products, query);
   if (matches.length > 0) return matches;
   const words = queryWords(query);
   const kept = words.filter((word) => !REQUEST_WORDS.has(word));
   if (kept.length === 0 || kept.length === words.length) return matches;
   return filterProductsStrictly(products, kept.join(" "));
+}
+
+// Whole query words that join two alternatives the visitor wants to see side
+// by side ("hive or amistio", "education vs azure", "hive versus eszett").
+const EITHER_WORDS = new Set(["or", "vs", "versus"]);
+
+// A query of two or more sides joined by EITHER_WORDS, each side searched on
+// its own (filterProductsByQuery): when every side finds at least one
+// product, the union of the sides - the first side's ranked list, then the
+// products later sides add, without duplicates. Null when the query has no
+// such word with words on both sides, or a side finds nothing ("azure or
+// zzqxnosuch"), so the caller keeps the strict (AND) search.
+function filterEitherSide<T extends SearchableProduct>(
+  products: T[],
+  query: string
+): T[] | null {
+  const words = queryWords(query);
+  if (!words.some((word) => EITHER_WORDS.has(word))) return null;
+  const sides: string[][] = [[]];
+  for (const word of words) {
+    if (EITHER_WORDS.has(word)) sides.push([]);
+    else sides[sides.length - 1].push(word);
+  }
+  if (sides.some((side) => side.length === 0)) return null;
+  const union: T[] = [];
+  for (const side of sides) {
+    const found = filterProductsByQuery(products, side.join(" "));
+    if (found.length === 0) return null;
+    for (const product of found) {
+      if (!union.includes(product)) union.push(product);
+    }
+  }
+  return union;
 }
 
 function filterProductsStrictly<T extends SearchableProduct>(

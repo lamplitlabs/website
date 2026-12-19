@@ -412,6 +412,29 @@ test("two labels joined by / , + & ; | or _ list what they list with a space: 'a
   assert.deepEqual(slugs("amistio.com"), ["amistio"], `"amistio.com" lists Amistio alone`);
 });
 
+test("two products or tabs joined by or / vs / versus list both: 'hive or amistio', 'education or azure'", () => {
+  const slugs = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
+  assert.deepEqual(slugs("hive or amistio"), ["hive", "amistio"]);
+  assert.deepEqual(slugs("Amistio OR Hive"), ["amistio", "hive"], "first side first");
+  for (const c of [" or ", " vs ", " versus ", " vs. "]) {
+    for (const [a, b] of [["hive", "eszett"], ["education", "azure"], ["ai", "education"]]) {
+      const expected = [...new Set([...slugs(a), ...slugs(b)])];
+      assert.ok(slugs(a).length > 0 && slugs(b).length > 0, `"${a}" and "${b}" each find something`);
+      assert.deepEqual(slugs(a + c + b), expected, `"${a}${c}${b}" lists both sides`);
+    }
+  }
+  // A side that finds nothing keeps the AND search, so the query finds nothing.
+  for (const q of ["azure or zzqxnosuch", "zzqx or zzqy", "zzqxnosuch vs hive"]) {
+    assert.deepEqual(filterProductsByQuery(products, q), [], `"${q}" finds nothing`);
+  }
+  // Without a connector the words stay AND.
+  assert.deepEqual(slugs("azure security"), ["azure-compliance-matrix"]);
+  assert.deepEqual(slugs("azure and security"), ["azure-compliance-matrix"]);
+  // A connector with nothing on one side is not a split: no other product joins.
+  assert.ok(!slugs("hive or").includes("amistio"));
+  assert.ok(!slugs("or amistio").includes("hive"));
+});
+
 test("a product name typed joined or as its slug finds the product: 'edmxtools', 'azure-compliance-matrix'", () => {
   const names = (q) => filterProductsByQuery(products, q).map((p) => p.name);
   for (const [q, name] of [

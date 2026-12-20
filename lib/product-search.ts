@@ -149,10 +149,22 @@ const NON_ALPHANUMERIC = /[^\p{L}\p{N}]+/gu;
 // in brackets or with sentence punctuation ("\"Eszett\"", "(AI)", "azure?",
 // "tools.") matches like the bare word. Inner marks stay, so "draw.io" is
 // still matched as typed. A word that is only punctuation is dropped.
+// A possessive finds what the plain word finds: the curly apostrophes a phone
+// keyboard types (U+2018, U+2019), the modifier apostrophe (U+02BC) and the
+// backtick read as a straight one, so "valentine’s day" matches like
+// "valentine's day", and a final "'s" is dropped ("hive's", "hive's?" ->
+// "hive"); a trailing apostrophe ("languages'") goes with the edge marks.
+// Only query words change: the copy keeps its own apostrophes.
+const APOSTROPHES = /[\u2018\u2019\u02bc`]/g;
+const EDGE_MARKS = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
+
 function queryWords(query: string): string[] {
   return fold(query)
+    .replace(APOSTROPHES, "'")
     .split(/[\s\-/,+&;|_]+/)
-    .map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""))
+    .map((word) =>
+      word.replace(EDGE_MARKS, "").replace(/'s$/, "").replace(EDGE_MARKS, ""),
+    )
     .filter(Boolean);
 }
 

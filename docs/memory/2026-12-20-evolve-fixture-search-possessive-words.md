@@ -3,7 +3,7 @@
 **Date:** 2026-12-20  
 **Type:** Convention  
 **Scope:** Home-page product search (`lib/product-search.ts`, `components/product-grid.tsx`), self-improvement loop fixtures  
-**Resolution:** open. `250665b` (main) scores 20 of 100; a fix is queued as job-20261220T103315Z-172a3c (sitting 61).
+**Resolution:** fixed by job-20261220T103315Z-172a3c (`queryWords` in `lib/product-search.ts` folds curly apostrophes and drops a final `'s`): raw 100, up from 20 at `250665b`; every other enabled behaviour scorer unchanged.  
 
 ## Summary
 

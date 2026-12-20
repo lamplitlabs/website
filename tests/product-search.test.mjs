@@ -383,6 +383,28 @@ test("quotes, brackets and end punctuation around a word are ignored: '\"Eszett\
   assert.equal(filterProductsByQuery(products, '""').length, products.length);
 });
 
+test("possessive query words find what the plain word finds: hive's, valentine\u2019s day, languages\u2019", () => {
+  const names = (q) => filterProductsByQuery(products, q).map((p) => p.name);
+  for (const [possessive, plain] of [
+    ["hive's", "hive"],
+    ["hive\u2019s", "hive"],
+    ["hive\u02bcs", "hive"],
+    ["hive`s", "hive"],
+    ["languages\u2019", "languages"],
+    ["languages'", "languages"],
+    ["valentine\u2019s day", "valentine's day"],
+  ]) {
+    const expected = names(plain);
+    assert.ok(expected.length > 0 && expected.length < products.length, `"${plain}" finds some products`);
+    assert.deepEqual(names(possessive), expected, `"${possessive}" lists what "${plain}" lists`);
+  }
+  assert.ok(names("valentine's day").includes("Amistio"), `"valentine's day" finds Amistio`);
+  // Dropping the possessive never makes an unknown word match.
+  for (const q of ["zzqxnosuch's", "zzqxnosuch\u2019s", "azure zzqxnosuch's"]) {
+    assert.deepEqual(filterProductsByQuery(products, q), [], `"${q}" finds nothing`);
+  }
+});
+
 test("two labels joined by / , + & ; | or _ list what they list with a space: 'azure/security', 'compliance,azure'", () => {
   const slugs = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
   for (const [joined, spaced] of [

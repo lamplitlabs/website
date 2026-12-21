@@ -1000,3 +1000,20 @@ test("request words are dropped only when the full query finds nothing: 'show me
   assert.ok(slugs("i want ai").length > 0);
   for (const slug of slugs("i want ai")) assert.ok(slugs("ai").includes(slug), `${slug} matches "ai"`);
 });
+
+test("a word from an in-development product's roadmap note finds it: 'android', 'google play'", () => {
+  const slugs = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
+  const eszett = products.find((p) => p.slug === "eszett");
+  assert.ok(eszett?.roadmapNote, "Eszett has a roadmap note");
+
+  // The note says "The Android app is in internal testing on Google Play".
+  assert.ok(slugs("android").includes("eszett"), "'android' lists eszett");
+  assert.ok(slugs("google play").includes("eszett"), "'google play' lists eszett");
+  assert.ok(slugs("android").length < products.length, "'android' does not list everything");
+
+  // The note is matched as whole words only: "web" is not "website".
+  assert.ok(!slugs("web").includes("eszett"), "'web' does not list eszett");
+
+  // Every word must still match.
+  assert.deepEqual(slugs("zzqxnosuch android"), []);
+});

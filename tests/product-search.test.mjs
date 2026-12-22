@@ -18,6 +18,7 @@ async function load(rel) {
 }
 const { products } = await load("lib/site-data.ts");
 const search = await load("lib/product-search.ts");
+const { audiences, withAudienceNames } = await load("lib/audiences.ts");
 const { filterProductsByQuery, matchesProductQuery } = search;
 
 test("blank or whitespace query keeps every product", () => {
@@ -1016,4 +1017,31 @@ test("a word from an in-development product's roadmap note finds it: 'android', 
 
   // Every word must still match.
   assert.deepEqual(slugs("zzqxnosuch android"), []);
+});
+
+test("an audience card's name finds the products that card links to: 'friends and family', 'future citizens'", () => {
+  // The homepage grid searches the products with their audience-card names
+  // (components/home/products-section.tsx passes withAudienceNames(products)).
+  const enriched = withAudienceNames(products);
+  const slugs = (q) => filterProductsByQuery(enriched, q).map((p) => p.slug);
+  const developers = audiences.find((a) => a.name === "Engineering teams").slugs;
+  assert.equal(developers.length, 6, "the Engineering teams card links to six products");
+
+  assert.deepEqual(slugs("friends and family"), ["amistio"]);
+  assert.ok(slugs("friends").includes("amistio"), "'friends' lists amistio");
+  assert.ok(slugs("family").includes("amistio"), "'family' lists amistio");
+  assert.deepEqual(slugs("future citizens"), ["leben-in-deutschland"]);
+  assert.deepEqual([...slugs("engineering teams")].sort(), [...developers].sort());
+  assert.deepEqual(slugs("zzqxnosuch family"), [], "every word must still match");
+
+  // Whole words only: a word start does not reach into a card's name.
+  const plain = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
+  for (const q of ["famil", "citiz", "engineer"]) assert.deepEqual(slugs(q), plain(q), `'${q}' finds what it found without the card names`);
+
+  // The plain catalogue, without the card names, is searched as before.
+  assert.ok(!filterProductsByQuery(products, "future citizens").some((p) => p.slug === "leben-in-deutschland"));
+
+  // The grid's wiring.
+  const section = readFileSync(resolve(root, "components/home/products-section.tsx"), "utf8");
+  assert.match(section, /<ProductGrid products=\{withAudienceNames\(products\)\} \/>/);
 });

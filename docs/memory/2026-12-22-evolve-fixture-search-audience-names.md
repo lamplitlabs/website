@@ -3,7 +3,7 @@
 **Date:** 2026-12-22  
 **Type:** Convention  
 **Scope:** Home-page product search (`lib/product-search.ts`, `components/product-grid.tsx`), audience cards (`lib/audiences.ts`), self-improvement loop fixtures  
-**Resolution:** open: HEAD `0424c0d` scores 39 of 100; a fix is queued for a worker
+**Resolution:** fixed in `f097aea` (job-20261222T104019Z-69c9b9, `withAudienceNames` in `lib/audiences.ts` plus whole-word audience matching in `lib/product-search.ts`): 100, with every other behaviour fixture unchanged
 
 ## Summary
 

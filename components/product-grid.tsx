@@ -164,7 +164,11 @@ function ProductCard({
   );
 }
 
-export function ProductGrid({ products }: { products: Product[] }) {
+// Products may carry the names of the homepage audience cards that link to
+// them (lib/audiences.ts withAudienceNames); the search matches those too.
+type GridProduct = Product & { audiences?: string[] };
+
+export function ProductGrid({ products }: { products: GridProduct[] }) {
   const { ref, visible } = useReveal(0.1);
   const [activeCategory, setActiveCategoryState] = useState<
     ProductCategory | "All"

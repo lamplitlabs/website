@@ -77,3 +77,21 @@ export const audiences: Audience[] = [
     slugs: ["amistio"],
   },
 ];
+
+/**
+ * The products as given (same order, same fields), each with `audiences`:
+ * the names of the cards above that link to it ("Friends and family" for
+ * Amistio). The homepage search matches those names as whole words
+ * (lib/product-search.ts), so a visitor who types a card's name, or a word of
+ * it, finds the products that card shows.
+ */
+export function withAudienceNames<T extends { slug: string }>(
+  products: T[]
+): (T & { audiences: string[] })[] {
+  return products.map((product) => ({
+    ...product,
+    audiences: audiences
+      .filter((audience) => audience.slugs.includes(product.slug))
+      .map((audience) => audience.name),
+  }));
+}

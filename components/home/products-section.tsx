@@ -1,6 +1,7 @@
 import { ProductGrid } from "@/components/product-grid";
 import { RevealSection } from "@/components/home/reveal-section";
 import { SectionHeading } from "@/components/home/section-heading";
+import { withAudienceNames } from "@/lib/audiences";
 import { products } from "@/lib/site-data";
 
 export function ProductsSection() {
@@ -15,7 +16,9 @@ export function ProductsSection() {
             lead="Tools, platforms and models we build and maintain"
           />
         </RevealSection>
-        <ProductGrid products={products} />
+        {/* Each product carries the names of the audience cards above that link
+            to it, so typing "friends and family" finds Amistio. */}
+        <ProductGrid products={withAudienceNames(products)} />
       </div>
     </section>
   );

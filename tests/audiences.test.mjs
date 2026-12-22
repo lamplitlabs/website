@@ -24,7 +24,7 @@ async function load(file) {
   return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
 }
 
-const { audiences, AUDIENCE_PRODUCTS_SHOWN } = await load("lib/audiences.ts");
+const { audiences, AUDIENCE_PRODUCTS_SHOWN, withAudienceNames } = await load("lib/audiences.ts");
 const { products } = await load("lib/site-data.ts");
 const bySlug = new Map(products.map((product) => [product.slug, product]));
 
@@ -45,6 +45,18 @@ test("every catalogue product belongs to exactly one audience", () => {
   for (const audience of audiences) {
     assert.ok(audience.slugs.length > 0, `${audience.key} has no product`);
   }
+});
+
+test("withAudienceNames gives every product, unchanged and in order, exactly one audience name", () => {
+  const enriched = withAudienceNames(products);
+  assert.equal(enriched.length, products.length);
+  enriched.forEach((product, i) => {
+    const { audiences: names, ...rest } = product;
+    assert.deepEqual(rest, products[i], `${product.slug}: the product's own fields must not change`);
+    assert.equal(names.length, 1, `${product.slug} must carry exactly one audience name`);
+    const owner = audiences.find((audience) => audience.slugs.includes(product.slug));
+    assert.equal(names[0], owner.name, `${product.slug}: the name of the card that links to it`);
+  });
 });
 
 test("every audience has a photograph and the words for it", () => {

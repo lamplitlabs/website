@@ -8,7 +8,10 @@
  * card, "Live" or "In development"), and the roadmap note (the line shown
  * beside the "In development" badge on the detail page, e.g. "The Android app
  * is in internal testing on Google Play"; matched as whole words only, so
- * "android" finds it but "web" does not match its "website"), so a user can type "ai", "AI Agents",
+ * "android" finds it but "web" does not match its "website"), and the names of
+ * the homepage's audience cards that link to the product (lib/audiences.ts,
+ * e.g. "Friends and family", "Future citizens", "Engineering teams"; also
+ * whole words only), so a user can type "ai", "AI Agents",
  * part of a tool's name, a word that only appears on the detail page (e.g.
  * "doctors") or a label they see on the page ("education", "in development")
  * instead of hunting through category tabs.
@@ -109,6 +112,12 @@ export type SearchableProduct = {
   // at a word start or inside a word, so "android" or "google play" finds the
   // product whose note says so while "web" does not match its "website".
   roadmapNote?: string;
+  // The names of the homepage's audience cards that link to the product
+  // (lib/audiences.ts withAudienceNames), e.g. "Friends and family" for
+  // Amistio. Matched as whole words only, never at a word start or inside a
+  // word, so "family" or "engineering teams" finds the card's products while
+  // "eng" does not match its "Engineering".
+  audiences?: string[];
   // The product's web address(es) (lib/site-data.ts Product). Not searched as
   // copy: a query that is an address is read as its host (see
   // webAddressHost), and a lone word that is a site's name ("amistio" for
@@ -611,6 +620,7 @@ export function matchesProductQuery(
   let whole: Set<string> | null = null;
   let german: string[] | null = null;
   let noteWords: Set<string> | null = null;
+  let audienceWords: Set<string> | null = null;
   const inField = (field: string, form: string) =>
     form.length < MIN_WORD_START_LENGTH
       ? field.includes(form)
@@ -625,7 +635,8 @@ export function matchesProductQuery(
             (joined ??= joinedFields(product)).some((field) =>
               matchesJoined(field, form)
             ) ||
-            (noteWords ??= copyWords([product.roadmapNote ?? ""])).has(form)
+            (noteWords ??= copyWords([product.roadmapNote ?? ""])).has(form) ||
+            (audienceWords ??= copyWords(product.audiences ?? [])).has(form)
         );
   return queryTerms(words).every((term) => termMatches(term, hit));
 }

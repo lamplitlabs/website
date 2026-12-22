@@ -3,7 +3,7 @@
 **Date:** 2026-12-21  
 **Type:** Convention  
 **Scope:** Home-page product search (`lib/product-search.ts`, `components/product-grid.tsx`), catalogue (`lib/site-data.ts` `roadmapNote`), self-improvement loop fixtures  
-**Resolution:** open: HEAD `47cd020` scores 43 of 100; fix queued as job-20261221T103249Z-660e7f
+**Resolution:** fixed in `834fc26` (PR #99, merged as `184755c`): 100 at `0424c0d`
 
 ## Summary
 

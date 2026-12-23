@@ -104,6 +104,99 @@ export default function PrivacyPage() {
           </div>
 
           <div>
+            <h2 className="mb-2 text-xl font-semibold">No advertising on this site</h2>
+            <p className="text-muted-foreground">
+              lamplitlabs.com shows no ads and loads no advertising script.
+              Its page head carries a Google AdSense account tag only so
+              Google can confirm that we own the domain; the tag is plain
+              text, sends nothing and sets no cookie.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="mb-2 text-xl font-semibold">Our engineering blog and its ads</h2>
+            <p className="mb-4 text-muted-foreground">
+              The homepage links to articles on our engineering blog,{" "}
+              <a
+                href="https://blogs.lamplitlabs.com/"
+                className="underline underline-offset-4 hover:text-foreground"
+              >
+                blogs.lamplitlabs.com
+              </a>
+              , a separate site with its own privacy notice. Following a link
+              there is the first time any of the following can apply; reading
+              this site does not trigger it.
+            </p>
+            <ul className="mb-4 list-disc space-y-2 pl-5 text-muted-foreground">
+              <li>
+                The blog may show ads through Google AdSense. Google and other
+                third-party vendors use cookies to serve ads based on your
+                prior visits to the blog and other websites.
+              </li>
+              <li>
+                Google&apos;s advertising cookies let Google and its partners
+                serve ads based on those visits. Which partners and how they
+                use data is described in{" "}
+                <a
+                  href="https://policies.google.com/technologies/partner-sites"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 hover:text-foreground"
+                >
+                  how Google uses information from sites that use its services
+                </a>
+                .
+              </li>
+              <li>
+                Where the law asks for consent (for example in the EEA, the UK
+                and Switzerland), the blog asks before personalised ads or
+                advertising cookies are used, and you can change that choice
+                on the blog.
+              </li>
+              <li>
+                You can turn personalised advertising off in{" "}
+                <a
+                  href="https://adssettings.google.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 hover:text-foreground"
+                >
+                  Google&apos;s Ad Settings
+                </a>
+                , and opt out of other vendors&apos; personalised ads at{" "}
+                <a
+                  href="https://www.aboutads.info/choices/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 hover:text-foreground"
+                >
+                  aboutads.info
+                </a>{" "}
+                or{" "}
+                <a
+                  href="https://www.youronlinechoices.eu/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 hover:text-foreground"
+                >
+                  youronlinechoices.eu
+                </a>
+                .
+              </li>
+            </ul>
+            <p className="text-muted-foreground">
+              The details are in the{" "}
+              <a
+                href="https://blogs.lamplitlabs.com/privacy/"
+                className="underline underline-offset-4 hover:text-foreground"
+              >
+                blog&apos;s privacy notice
+              </a>
+              .
+            </p>
+          </div>
+
+          <div>
             <h2 className="mb-2 text-xl font-semibold">Our apps</h2>
             <p className="mb-4 text-muted-foreground">
               Our apps run on their own domains. Each app&apos;s own privacy

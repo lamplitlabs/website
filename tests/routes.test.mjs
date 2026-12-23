@@ -273,16 +273,16 @@ test("static export (out/) Hive has a product page and a homepage card that lead
   }
   assert.doesNotMatch(page.replace(/hivefleet\.dev/gi, ""), /hive\s*fleet/i, "/products/hive must not call the product Hivefleet");
 
-  // The homepage card: Featured, Live, and "Visit site" opens hivefleet.dev.
+  // The full cover stays on the product page, with a compact icon on the homepage.
+  assert.match(page, /<img\b[^>]*src="\/covers\/hive\.svg"/, "the Hive page shows the Hive cover");
   const home = readFileSync(resolve(out, "index.html"), "utf8");
   const card = home
     .split(/(?=<[a-z]+ class="[^"]*\bproduct-grid_card__)/)
     .slice(1)
     .find((c) => /product-grid_name__[^"]*"[^>]*>Hive</.test(c));
   assert.ok(card, "the homepage product grid must have a Hive card");
-  assert.match(card, /product-grid_featured__/, "the Hive card is a featured card");
   assert.match(card, /product-grid_status__[^"]*"[^>]*>(?:<[^>]+><\/[^>]+>)?Live</, "the Hive card carries the Live badge");
-  assert.match(card, /url\(\/covers\/hive\.svg\)/, "the Hive card shows the Hive cover");
+  assert.match(card, /<svg\b[^>]*class="lucide lucide-box"/, "the Hive card shows its box icon");
   assert.match(card, /<a\b[^>]*href="https:\/\/hivefleet\.dev"[^>]*aria-label="Visit site: Hive"|<a\b[^>]*aria-label="Visit site: Hive"[^>]*href="https:\/\/hivefleet\.dev"/, 'the Hive card\'s "Visit site" opens hivefleet.dev');
   assert.match(card, /href="\/products\/hive"/, "the Hive card links to its page on this site");
 });
@@ -305,7 +305,8 @@ test("static export (out/) Amistio has a product page and a homepage card that l
     .find((c) => /product-grid_name__[^"]*"[^>]*>Amistio</.test(c));
   assert.ok(card, "the homepage product grid must have an Amistio card");
   assert.match(card, /product-grid_status__[^"]*"[^>]*>(?:<[^>]+><\/[^>]+>)?Live</, "the Amistio card carries the Live badge");
-  assert.match(card, /url\(\/covers\/amistio\.svg\)/, "the Amistio card shows the Amistio cover");
+  assert.match(page, /<img\b[^>]*src="\/covers\/amistio\.svg"/, "the Amistio page shows the Amistio cover");
+  assert.match(card, /<svg\b[^>]*class="lucide lucide-heart"/, "the Amistio card shows its heart icon");
   assert.match(card, /href="\/products\/amistio"/, "the Amistio card links to its page on this site");
 
   // Every exported page: where Amistio is named, it is not an agent builder
@@ -322,9 +323,7 @@ test("static export (out/) Amistio has a product page and a homepage card that l
   for (const path of pages) {
     const text = readFileSync(path, "utf8").replace(/<script\b[^>]*>[\s\S]*?<\/script[^>]*>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
     for (const m of text.matchAll(/[^.]*Amistio[^.]*\./g)) {
-      // The journey may tell the history once: "began as an agent builder and became cards and invitations".
-      const history = /began as an agent builder and became cards and invitations/.test(m[0]);
-      if (!history) assert.doesNotMatch(m[0], /agent builder|visual AI/i, `${path}: "${m[0].trim()}" calls Amistio an agent builder`);
+      assert.doesNotMatch(m[0], /agent builder|visual AI/i, `${path}: "${m[0].trim()}" calls Amistio an agent builder`);
       assert.doesNotMatch(m[0], /[€$£]\s?\d|\bprice|\bApp Store|\bGoogle Play|\biPhone app/i, `${path}: "${m[0].trim()}" gives Amistio a price or an app`);
     }
   }
@@ -367,32 +366,19 @@ test("static export (out/) home page renders exactly one status badge per produc
   }
 });
 
-// "What's next" link (umber-2): in-development cards are disabled, so the
-// grid must offer users a concrete next step. While any card is In
-// development the exported home page renders exactly one "See what's next"
-// link that anchors to the homepage AI section (#ai) - not to "#about", which
-// does not exist on the home page and would be a dead scroll - and the #ai
-// section must actually exist in the same page.
-test("static export (out/) home page links in-development users to #ai, not a dead #about scroll", skipWithoutOut, () => {
-  const html = readFileSync(resolve(root, "out", "index.html"), "utf8");
-  const inDevelopmentCards = (html.match(/product-grid_status__[^"]*"[^>]*>(?:<[^>]*>)*\s*In development/g) ?? []).length;
-  const links = html.match(/<a href="([^"]+)" data-testid="in-development-whats-next"/g) ?? [];
-  if (inDevelopmentCards === 0) {
-    assert.equal(links.length, 0, "no product is In development but the grid still renders a What's next link");
-    return;
-  }
-  assert.equal(links.length, 1, `expected exactly one What's next link, found ${links.length}`);
-  const href = links[0].match(/href="([^"]+)"/)[1];
-  assert.equal(href, "#ai", "in-development What's next link must anchor to the AI section");
-  assert.notEqual(href, "#about", "home page has no #about section; that anchor would be a dead scroll");
-  assert.match(html, /<section id="ai"/, "home page must contain the #ai section the link targets");
+// Tags remain searchable data. Each unfinished product has its own progress
+// link; a generic AI link would be misleading for the rest of the catalogue.
+test("static export (out/) product grid has no featured badges, tag chips or generic development link", skipWithoutOut, () => {
+  const grid = read("out/index.html").match(/<section\b[^>]*id="products"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(grid, "expected the products section");
+  assert.doesNotMatch(grid, /product-grid_featured(?:Badge)?__|>\s*Featured\s*</);
+  assert.doesNotMatch(grid, /product-grid_tags?__|data-testid="product-tag"|aria-label="Show products tagged /);
+  assert.doesNotMatch(grid, /href="\/?#ai"|in-development-whats-next|See what(?:['’]|&apos;|&#x27;|&#39;)s next/i);
 });
 
 // Product-card details CTA, asserted on the rendered export rather than on
-// source text. In-development cards render no footer (the whole card is
-// disabled), so they carry a body-level "See progress" link instead; Live
-// cards carry a details link whose visible copy and aria-label both read
-// "Learn more" and point at the internal PDP.
+// source text. In-development cards link only to progress. Live cards
+// carry a "Learn more" details link as well as an external "Visit site".
 test("static export (out/) home page renders a 'Learn more' details CTA on every live product card only", skipWithoutOut, () => {
   const html = readFileSync(resolve(root, "out", "index.html"), "utf8");
   const cards = html.split(/(?=<[a-z]+ class="[^"]*\bproduct-grid_card__)/).slice(1);
@@ -403,8 +389,7 @@ test("static export (out/) home page renders a 'Learn more' details CTA on every
     const inDevelopment = /product-grid_status__[^"]*"[^>]*>(?:<[^>]*>)*\s*In development/.test(card);
     const details = card.match(/<a href="\/products\/([^"]+)" aria-label="([^"]+)"[^>]*>([^<]*)</g) ?? [];
     if (inDevelopment) {
-      // comingSoon cards are not clickable as a whole, so the body must carry
-      // its own actionable "See progress" link to the internal PDP (lumen-2).
+      // The only action goes to the product's own progress page.
       const progress = card.match(/<a href="\/products\/([^"]+)"[^>]*data-testid="coming-soon-see-progress"[^>]*>([^<]*)</g) ?? [];
       assert.equal(progress.length, 1, `${name} is In development but renders ${progress.length} 'See progress' links (expected exactly 1)`);
       const [, pSlug, pCopy] = progress[0].match(/<a href="\/products\/([^"]+)"[^>]*>([^<]*)</);
@@ -556,7 +541,7 @@ test("product page icon and ctaHref pair up per product status for every product
 
 // Whole-page guard (kestrel-10): while Forge is In development its
 // not-yet-public domain must not appear as an <a href> anywhere on the home
-// page - footer, AI section CTAs or any future component. Once Light is Live
+// page - footer, product grid or any future component. Once Forge is Live
 // the page must link out to it at least once.
 test("static export (out/) home page has zero ai.lamplitlabs.com hrefs while Forge is in development", skipWithoutOut, () => {
   const light = siteData.match(/slug:\s*"light"[\s\S]*?status:\s*"([^"]+)"/)?.[1];
@@ -566,14 +551,14 @@ test("static export (out/) home page has zero ai.lamplitlabs.com hrefs while For
   if (light === "In development") {
     assert.equal(hrefs.length, 0, `home page links to ai.lamplitlabs.com ${hrefs.length} time(s) while Forge is in development: ${hrefs.join(", ")}`);
   } else {
-    assert.ok(hrefs.length >= 1, "live Light should be linked from the home page");
+    assert.ok(hrefs.length >= 1, "live Forge should be linked from the home page");
   }
 });
 
 
 // Product-page guard (ember-5): while Forge is In development its own
 // /products/light page (hero CTA, feature links, canonical/OG url) must not
-// link to the not-yet-public ai.lamplitlabs.com. Once Light is Live the page
+// link to the not-yet-public ai.lamplitlabs.com. Once Forge is Live the page
 // must link out to it at least once.
 test("static export (out/) /products/light page has zero ai.lamplitlabs.com hrefs while Forge is in development", skipWithoutOut, () => {
   const light = siteData.match(/slug:\s*"light"[\s\S]*?status:\s*"([^"]+)"/)?.[1];
@@ -583,7 +568,7 @@ test("static export (out/) /products/light page has zero ai.lamplitlabs.com href
   if (light === "In development") {
     assert.equal(hrefs.length, 0, `/products/light links to ai.lamplitlabs.com ${hrefs.length} time(s) while Forge is in development: ${hrefs.join(", ")}`);
   } else {
-    assert.ok(hrefs.length >= 1, "live Light should link out from its product page");
+    assert.ok(hrefs.length >= 1, "live Forge should link out from its product page");
   }
 });
 
@@ -591,7 +576,7 @@ test("static export (out/) /products/light page has zero ai.lamplitlabs.com href
 // (`url`/`sameAs`), canonical/og:url meta, and any trackingUrl string that
 // the product page renders as text or attributes. While Forge is
 // In development the exported /products/light page must not mention
-// ai.lamplitlabs.com anywhere. Once Light is Live it must mention it.
+// ai.lamplitlabs.com anywhere. Once Forge is Live it must mention it.
 test("static export (out/) /products/light page has zero ai.lamplitlabs.com mentions anywhere (JSON-LD, meta, text) while Forge is in development", skipWithoutOut, () => {
   const light = siteData.match(/slug:\s*"light"[\s\S]*?status:\s*"([^"]+)"/)?.[1];
   assert.ok(light, "expected a status for the light product");
@@ -600,7 +585,7 @@ test("static export (out/) /products/light page has zero ai.lamplitlabs.com ment
   if (light === "In development") {
     assert.equal(mentions.length, 0, `/products/light mentions ai.lamplitlabs.com ${mentions.length} time(s) (whole page, incl. JSON-LD/meta) while Forge is in development`);
   } else {
-    assert.ok(mentions.length >= 1, "live Light product page should mention ai.lamplitlabs.com");
+    assert.ok(mentions.length >= 1, "live Forge product page should mention ai.lamplitlabs.com");
   }
 });
 
@@ -619,13 +604,13 @@ test("static export (out/) footer Products list has no ai.lamplitlabs.com href w
     assert.equal(hrefs.length, 0, `footer links to ai.lamplitlabs.com ${hrefs.length} time(s) while Forge is in development`);
     assert.ok(footer.includes('href="/products/light"'), "footer should link to the internal /products/light page");
   } else {
-    assert.ok(hrefs.length >= 1, "live Light should link out from the footer");
+    assert.ok(hrefs.length >= 1, "live Forge should link out from the footer");
   }
 });
 
 // Footer text: beyond <a href>, the footer's domain line ("lamplitlabs.com ·
 // ai.lamplitlabs.com") must not advertise the AI domain as plain text while
-// Forge is In development; only the AI section carries that copy then.
+// Forge is In development; only /ai carries that copy then.
 test("static export (out/) footer block contains no ai.lamplitlabs.com text while Forge is in development", skipWithoutOut, () => {
   const light = siteData.match(/slug:\s*"light"[\s\S]*?status:\s*"([^"]+)"/)?.[1];
   assert.ok(light, "expected a status for the light product");
@@ -638,13 +623,13 @@ test("static export (out/) footer block contains no ai.lamplitlabs.com text whil
   if (light === "In development") {
     assert.equal(mentions.length, 0, `footer mentions ai.lamplitlabs.com ${mentions.length} time(s) while Forge is in development`);
   } else {
-    assert.ok(mentions.length >= 1, "live Light should be advertised in the footer domain line");
+    assert.ok(mentions.length >= 1, "live Forge should be advertised in the footer domain line");
   }
 });
 
 // Product page (umber-4): while Forge is In development the exported
 // /products/light page must not link to the not-yet-public ai.lamplitlabs.com
-// anywhere - hero, nav or bottom CTAs. Once Light is Live it must link out.
+// anywhere - hero, nav or bottom CTAs. Once Forge is Live it must link out.
 test("static export (out/) product page has zero ai.lamplitlabs.com hrefs while Forge is in development", skipWithoutOut, () => {
   const light = siteData.match(/slug:\s*"light"[\s\S]*?status:\s*"([^"]+)"/)?.[1];
   assert.ok(light, "expected a status for the light product");
@@ -653,36 +638,37 @@ test("static export (out/) product page has zero ai.lamplitlabs.com hrefs while 
   if (light === "In development") {
     assert.equal(hrefs.length, 0, `product page links to ai.lamplitlabs.com ${hrefs.length} time(s) while Forge is in development: ${hrefs.join(", ")}`);
   } else {
-    assert.ok(hrefs.length >= 1, "live Light product page should link out to ai.lamplitlabs.com");
+    assert.ok(hrefs.length >= 1, "live Forge product page should link out to ai.lamplitlabs.com");
   }
 });
 
-// AI section Explore CTA (delta-15): while Forge is In development the
-// "Explore Forge" button in the exported #ai section must point at the
-// internal /products/light page, not at the not-yet-public ai.lamplitlabs.com.
-// Once Light is Live it must link out to https://ai.lamplitlabs.com.
-test("static export (out/) AI section Explore CTA links to /products/light while Forge is in development", skipWithoutOut, () => {
+test("static export (out/) the Forge card keeps its published /products/light route", skipWithoutOut, () => {
+  const card = read("out/index.html")
+    .split(/(?=<[a-z]+ class="[^"]*\bproduct-grid_card__)/)
+    .slice(1)
+    .find((c) => /product-grid_name__[^"]*"[^>]*>Forge</.test(c));
+  assert.ok(card, "the homepage must list Forge");
+  assert.match(card, /<svg\b[^>]*class="lucide lucide-anvil"/, "the Forge card shows its anvil icon");
+  assert.match(card, /<a\b[^>]*href="\/products\/light"[^>]*aria-label="(?:See progress|Learn more): Forge"/);
+});
+
+test("static export (out/) /ai leads to Forge's product page, not an unavailable trial", skipWithoutOut, () => {
+  const main = read("out/ai.html").match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert.ok(main, "expected the AI page's main content, excluding the shared footer");
+  assert.match(main, /<a\b[^>]*href="\/products\/light"[^>]*>[^<]*Forge/, "/ai must offer the Forge product page");
   const light = siteData.match(/slug:\s*"light"[\s\S]*?status:\s*"([^"]+)"/)?.[1];
   assert.ok(light, "expected a status for the light product");
-  const html = readFileSync(resolve(root, "out", "index.html"), "utf8");
-  const start = html.indexOf('<section id="ai"');
-  const end = html.indexOf("<section", start + 1);
-  assert.ok(start >= 0 && end > start, "expected a <section id=\"ai\"> block in out/index.html");
-  const section = html.slice(start, end);
-  const ctas = [...section.matchAll(/<a\s([^>]*)>(?:(?!<\/a>)[\s\S])*?Explore Forge/g)];
-  assert.equal(ctas.length, 1, `expected exactly one Explore Forge CTA in the AI section, found ${ctas.length}`);
-  const href = ctas[0][1].match(/href="([^"]*)"/)?.[1];
-  assert.ok(href, "Explore CTA has no href");
   if (light === "In development") {
-    assert.equal(href, "/products/light", `Explore CTA links to ${href} while Forge is in development`);
-  } else {
-    assert.equal(href, "https://ai.lamplitlabs.com", `live Light Explore CTA should link out, got ${href}`);
+    const trial = /href="(?:https?:\/\/ai\.lamplitlabs\.com|\/ai|\/products\/light)?\/try[/?#"]/i;
+    for (const page of ["index", "ai", "products/light"]) {
+      assert.doesNotMatch(read(`out/${page}.html`), trial, `${page} must not offer Forge's trial before launch`);
+    }
   }
 });
 
 // Product page guard (umber-4): while Forge is In development its own
 // /products/light page must not link out to the not-yet-public
-// ai.lamplitlabs.com from any CTA (hero, bottom, nav). Once Light is Live the
+// ai.lamplitlabs.com from any CTA (hero, bottom, nav). Once Forge is Live the
 // page must link out to it at least once.
 test("static export (out/) product page has zero ai.lamplitlabs.com hrefs while Forge is in development", skipWithoutOut, () => {
   const light = siteData.match(/slug:\s*"light"[\s\S]*?status:\s*"([^"]+)"/)?.[1];
@@ -692,7 +678,7 @@ test("static export (out/) product page has zero ai.lamplitlabs.com hrefs while 
   if (light === "In development") {
     assert.equal(hrefs.length, 0, `product page links to ai.lamplitlabs.com ${hrefs.length} time(s) while Forge is in development: ${hrefs.join(", ")}`);
   } else {
-    assert.ok(hrefs.length >= 1, "live Light should be linked from its product page");
+    assert.ok(hrefs.length >= 1, "live Forge should be linked from its product page");
   }
 });
 
@@ -725,8 +711,8 @@ test("static export (out/) /products/light renders an 'In development' note next
       assert.ok(!classes.some((c) => /^(sm|md|lg|xl|2xl):(inline|block|flex|inline-block)$/.test(c)), `In development note must not be viewport-gated (class="${note[1]}")`);
     }
   } else {
-    assert.equal(ctas.length, 0, "live Light should not show a Follow development CTA");
-    assert.equal(notes.length, 0, "live Light should not show an In development note");
+    assert.equal(ctas.length, 0, "live Forge should not show a Follow development CTA");
+    assert.equal(notes.length, 0, "live Forge should not show an In development note");
   }
 });
 
@@ -1186,8 +1172,8 @@ test("static export (out/) 404 and product pages render an identical SiteNav she
 // post, a comparison page, a new section) could reintroduce the premature
 // ai.lamplitlabs.com link (MEM-0474745e). Walk every exported HTML file: while
 // Forge is In development no page may carry an <a href> to the
-// not-yet-public domain, and every page that mentions Light's internal route
-// must do so via /products/light. Once Light is Live at least one page links out.
+// not-yet-public domain, and every page that mentions Forge's internal route
+// must do so via /products/light. Once Forge is Live at least one page links out.
 test("static export (out/) no exported page has an ai.lamplitlabs.com href while Forge is in development", skipWithoutOut, () => {
   const light = siteData.match(/slug:\s*"light"[\s\S]*?status:\s*"([^"]+)"/)?.[1];
   assert.ok(light, "expected a status for the light product");
@@ -1212,7 +1198,7 @@ test("static export (out/) no exported page has an ai.lamplitlabs.com href while
   if (light === "In development") {
     assert.deepEqual(offenders, [], `pages link to ai.lamplitlabs.com while Forge is in development: ${offenders.join(", ")}`);
   } else {
-    assert.ok(liveLinks >= 1, "live Light should be linked from at least one exported page");
+    assert.ok(liveLinks >= 1, "live Forge should be linked from at least one exported page");
   }
 });
 

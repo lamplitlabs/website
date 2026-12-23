@@ -1,7 +1,7 @@
 /**
  * Free-text filter for the product grid. Case-insensitive, diacritic-folded
  * match on name, title (the tagline shown under the name on each
- * card), description, tags (the chips shown on each card) and longDescription
+ * card), description, tags and longDescription
  * (the fuller body copy on each product's detail page) and highlights (the
  * "Key Features" titles and descriptions on the detail page), category (the
  * tab a product sits under, e.g. "Education") and status (the badge on each
@@ -9,7 +9,7 @@
  * beside the "In development" badge on the detail page, e.g. "The Android app
  * is in internal testing on Google Play"; matched as whole words only, so
  * "android" finds it but "web" does not match its "website"), and the names of
- * the homepage's audience cards that link to the product (lib/audiences.ts,
+ * the audiences for the product (lib/audiences.ts,
  * e.g. "Friends and family", "Future citizens", "Engineering teams"; also
  * whole words only), so a user can type "ai", "AI Agents",
  * part of a tool's name, a word that only appears on the detail page (e.g.
@@ -112,10 +112,10 @@ export type SearchableProduct = {
   // at a word start or inside a word, so "android" or "google play" finds the
   // product whose note says so while "web" does not match its "website".
   roadmapNote?: string;
-  // The names of the homepage's audience cards that link to the product
+  // The names of the audiences for the product
   // (lib/audiences.ts withAudienceNames), e.g. "Friends and family" for
   // Amistio. Matched as whole words only, never at a word start or inside a
-  // word, so "family" or "engineering teams" finds the card's products while
+  // word, so "family" or "engineering teams" finds the relevant products while
   // "eng" does not match its "Engineering".
   audiences?: string[];
   // The product's web address(es) (lib/site-data.ts Product). Not searched as

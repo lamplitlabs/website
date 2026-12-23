@@ -78,32 +78,16 @@
 
 @layer utilities {
   /* Content is visible before hydration; only observed elements animate. */
-  .reveal,
-  .reveal-stagger > * {
+  .reveal {
     opacity: 1;
   }
 
   .reveal.visible {
     animation: reveal-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
-
-  .reveal-stagger.visible > * {
-    animation: reveal-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-
-  .reveal-stagger.visible > *:nth-child(1) { animation-delay: 0ms; }
-  .reveal-stagger.visible > *:nth-child(2) { animation-delay: 100ms; }
-  .reveal-stagger.visible > *:nth-child(3) { animation-delay: 200ms; }
-  .reveal-stagger.visible > *:nth-child(4) { animation-delay: 300ms; }
-  .reveal-stagger.visible > *:nth-child(5) { animation-delay: 400ms; }
-  .reveal-stagger.visible > *:nth-child(6) { animation-delay: 500ms; }
 }
 
 /* ── Shared "lab" surface utilities ────────────────────── */
-/* Used by the hero, the Forge section and the product
-   grid so the homepage shares one visual language with the
-   instrument-panel look of ai.lamplitlabs.com. */
-
 @layer components {
   .mono-label {
     @apply font-mono text-[0.6875rem] uppercase tracking-[0.18em];
@@ -177,21 +161,6 @@
     0 14px 28px -20px hsl(0 0% 0% / 0.25);
 }
 
-/* The homepage header: clear and white over the hero's photograph, solid in
-   the theme's colours once the page has moved or the phone menu is open. */
-.site-header {
-  border-color: transparent;
-  background: transparent;
-  transition: background-color 300ms ease, border-color 300ms ease, color 300ms ease;
-}
-
-.site-header-scrolled {
-  border-color: hsl(var(--border));
-  background: hsl(var(--background) / 0.9);
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
-}
-
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .immersive-home .glass-lift:hover {
     transform: perspective(800px) translateY(-4px) rotateX(2deg);
@@ -235,22 +204,6 @@
     hsl(240 12% 4%);
 }
 
-/* Words that stand on a photograph: the hero's copy and the header while it
-   lies over the hero (docs/features/homepage-photo-hero.md). The photograph
-   is dark in both themes, so these do not follow the theme. */
-
-.on-photo,
-.site-header:not(.site-header-scrolled) {
-  --background: 30 29% 5%;
-  --foreground: 40 20% 98%;
-  --muted-foreground: 40 14% 88%;
-  --primary: 38 85% 57%;
-  --primary-foreground: 30 40% 7%;
-  --border: 40 20% 98% / 0.3;
-  --ring: 38 90% 66%;
-  color: hsl(var(--foreground));
-}
-
 /* ── Mobile menu animation ─────────────────────────────── */
 
 @keyframes slide-down {
@@ -267,30 +220,6 @@
 .mobile-menu-enter {
   animation: slide-down 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
-
-/* ── Hero entrance animations ──────────────────────────── */
-
-@keyframes hero-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hero-entrance {
-  opacity: 0;
-  animation: hero-fade-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.hero-entrance-1 { animation-delay: 0.1s; }
-.hero-entrance-2 { animation-delay: 0.3s; }
-.hero-entrance-3 { animation-delay: 0.5s; }
-.hero-entrance-4 { animation-delay: 0.7s; }
-.hero-entrance-5 { animation-delay: 0.9s; }
 
 /* ── Lamplit text: the words the lamp is on ────────────── */
 
@@ -442,77 +371,13 @@ section[id] {
   animation: cord-sway 4s ease-in-out infinite;
 }
 
-/* ── Build pipeline rail (Forge section) ───────── */
-/* One 8s cycle: the light crosses the rail during the first 78%,
-   then fades and rests. Stage pings/flashes use the same cycle
-   with per-stage delays computed in ai-section.tsx. */
-@keyframes beam-comet {
-  0% {
-    left: 0%;
-    opacity: 0;
-  }
-  6% {
-    opacity: 1;
-  }
-  78% {
-    left: 100%;
-    opacity: 1;
-  }
-  84%,
-  100% {
-    left: 100%;
-    opacity: 0;
-  }
-}
-
-@keyframes beam-ping {
-  0% {
-    transform: scale(1);
-    opacity: 0.85;
-  }
-  14%,
-  100% {
-    transform: scale(2.3);
-    opacity: 0;
-  }
-}
-
-@keyframes beam-flash {
-  0%,
-  12%,
-  100% {
-    transform: scale(1);
-    box-shadow: 0 0 10px hsl(var(--glow) / 0.45);
-  }
-  3% {
-    transform: scale(1.7);
-    box-shadow: 0 0 24px hsl(var(--glow) / 0.95);
-  }
-}
-
-.beam-comet {
-  animation: beam-comet 8s linear infinite;
-}
-
-.beam-ping {
-  animation: beam-ping 8s ease-out infinite;
-}
-
-.beam-flash {
-  box-shadow: 0 0 10px hsl(var(--glow) / 0.45);
-  animation: beam-flash 8s ease-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .reveal,
-  .reveal-stagger > *,
-  .reveal.visible,
-  .reveal-stagger.visible > *,
-  .hero-entrance {
+  .reveal.visible {
     opacity: 1;
     transform: none;
     animation: none;
@@ -528,10 +393,7 @@ section[id] {
   .mobile-menu-enter,
   .lamp-glow,
   .cord-sway,
-  .cord-pull,
-  .beam-comet,
-  .beam-ping,
-  .beam-flash {
+  .cord-pull {
     animation: none;
   }
 }

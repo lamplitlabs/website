@@ -39,7 +39,7 @@ A static, fast-loading corporate website showcasing Lamplit Labs and its product
 ### 1. Pages & Routing (app/)
 
 - **app/layout.tsx** — Root layout with theme provider, fonts, metadata, and global scripts (Header/Footer are rendered per-page, e.g. in `app/page.tsx`, not in the root layout)
-- **app/page.tsx** — Home page with all sections (hero, why Lamplit, AI, products, journey, about, contact) and the shared `Header`/`Footer`
+- **app/page.tsx** — Static home page with an interactive header, workbench, searchable products, engineering notes, About, Contact and the shared footer
 - **app/products/[slug]/page.tsx** — Statically generated product detail pages; `generateStaticParams` maps each product in [`lib/site-data.ts`](../../lib/site-data.ts) to its route.
 - **app/ai/page.tsx** — The `/ai` page: Forge's pitch and model offerings with their release-gate numbers, built from [`lib/ai-models.ts`](../../lib/ai-models.ts), a dated snapshot of the AI project's data file ([feature](../features/ai-route.md)).
 
@@ -57,12 +57,10 @@ Reusable UI building blocks organized by concern:
 - **Footer** — Social links and copyright (`components/home/footer.tsx`)
 
 #### Section Components (home/)
-- **HeroSection** — Main value proposition
-- **WhyLamplitSection** — Key differentiators
-- **AiSection** — Forge AI lab story (`components/home/ai-section.tsx`, `id="ai"`)
-- **ProductsSection** — Grid of products with category filter chips and links
-- **JourneySection** — Timeline or history
-- **AboutSection** — Company story and mission
+- **HeroSection** — One-sentence introduction and the interactive seasonal workbench
+- **ProductsSection** — Search, categories and the live-first catalogue (see [products-first homepage](../features/products-first-homepage.md))
+- **EngineeringNotesSection** — Six articles from the engineering blog
+- **AboutSection** — Company background and the link to `/ai`
 - **ContactSection** — Contact information and outbound links (mailto/social; no on-page form, see "Known Constraints & Limitations")
 - **EasterEggs** — Interactive elements
 
@@ -97,16 +95,11 @@ Reusable UI building blocks organized by concern:
 ┌─ Product Data (hardcoded or fetched)
 │  
 ├─ Home Page (app/page.tsx)
-│  ├─ useTheme() for dark mode
-│  ├─ useState for mobile menu, scroll state
-│  ├─ useEffect for scroll events and section tracking
-│  │
+│  ├─ Header (theme, mobile menu and active section)
 │  └─ Renders Sections:
-│      ├─ HeroSection
-│      ├─ WhyLamplitSection
-│      ├─ AiSection (`id="ai"`)
-│      ├─ ProductsSection (maps products array; filters by Product.category)
-│      ├─ JourneySection
+│      ├─ HeroSection → Workbench (local date after mount)
+│      ├─ ProductsSection (live-first, filters by category and search)
+│      ├─ EngineeringNotesSection
 │      ├─ AboutSection
 │      └─ ContactSection
 │
@@ -122,21 +115,19 @@ Reusable UI building blocks organized by concern:
 ## Component Hierarchy
 
 ```
-RootLayout (app/layout.tsx)
+Home (app/page.tsx)
 ├─ Header
 │  ├─ Logo/Brand
 │  ├─ Navigation Links
 │  └─ Theme Toggle Button
 ├─ Main Content
 │  ├─ HeroSection
-│  ├─ WhyLamplitSection
-│  ├─ AiSection
 │  ├─ ProductsSection
-│  │  └─ ProductCard (repeated)
-│  ├─ JourneySection
+│  │  └─ ProductGrid → ProductCard (repeated)
+│  ├─ EngineeringNotesSection
 │  ├─ AboutSection
-│  ├─ ContactSection
-│  └─ EasterEggs
+│  └─ ContactSection
+├─ EasterEggs
 └─ Footer
    ├─ Social Links
    ├─ Copyright

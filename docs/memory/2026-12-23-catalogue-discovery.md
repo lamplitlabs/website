@@ -1,0 +1,3 @@
+# Measure the path to a product
+
+On a 390 × 844 phone, the catalogue started at 8,439 CSS pixels even though the homepage offered a jump link. The first products-first draft brought that to 307 pixels. With the interactive workbench it starts at 427 pixels, and the compact card brings both actions into view. When adding home content, check the unscrolled view after fonts load: can someone see what the first product does and whether it is live? Test with the consent choice settled on both versions, then try a failed search and restore all products. Use the exported page to check card order and links, not just the catalogue array: the homepage intentionally uses a different order.

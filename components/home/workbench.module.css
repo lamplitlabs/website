@@ -1,0 +1,54 @@
+.scene {
+  position: relative;
+  width: min(45%, 32.5rem);
+  flex-shrink: 0;
+  background: radial-gradient(ellipse at 50% 55%, hsl(37 94% 59% / 0.06), transparent 70%);
+}
+
+.desk {
+  display: block;
+  width: 100%;
+  background: url('/workbench.svg') center / contain no-repeat;
+  border-radius: 1rem;
+}
+
+.desk:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 3px;
+}
+
+.desk svg {
+  width: 100%;
+  aspect-ratio: 560 / 320;
+}
+
+.greeting {
+  position: absolute;
+  bottom: 1%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font: italic clamp(1rem, 1.8vw, 1.5rem)/1.1 Georgia, serif;
+  color: hsl(var(--primary));
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .scene { width: min(100%, 17rem); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .surprise {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: peek 480ms ease-out;
+  }
+
+  .desk { transition: filter 200ms; }
+  .desk:hover { filter: drop-shadow(0 0 8px hsl(var(--accent) / 0.24)); }
+}
+
+@keyframes peek {
+  from { transform: scale(0.7) translateY(14px); opacity: 0; }
+  65% { transform: scale(1.06); }
+}

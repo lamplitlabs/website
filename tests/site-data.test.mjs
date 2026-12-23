@@ -287,25 +287,15 @@ test("no UI file (components/**/*.tsx, app/**/page.tsx) renders trackingDoc unle
   }
 });
 
-// AI section "Try a model in your browser" CTA: the /try playground only exists
-// once Forge is Live. While the product is In development the CTA must
-// not render, so users are not sent on a dead-end click (nimbus-5).
-test("AI section gates the /try CTA on isProductLive so In development does not render it", async () => {
-  const src = readFileSync(resolve(root, "components/home/ai-section.tsx"), "utf8");
-  assert.match(src, /import \{[^}]*\bisProductLive\b[^}]*\} from "@\/lib\/site-data"/, "ai-section.tsx must import isProductLive");
-  assert.match(src, /const lightIsLive = lightProduct \? isProductLive\(lightProduct\) : false;/);
-  assert.match(src, /\{lightIsLive \? \(\s*<OutboundLink\s+href=\{lightTryUrl\}/, "the /try OutboundLink must be rendered only when lightIsLive");
+// The AI lab lives on /ai. Its availability and the grid's must agree with
+// the catalogue, not with a second, hard-coded launch announcement.
+const skipWithoutOut = { skip: !existsSync(resolve(root, "out")) && "run `npm run build` first" };
+test("static export (out/) /ai shows the catalogue status for Forge", skipWithoutOut, () => {
   const light = products.find((p) => p.slug === "light");
-  assert.ok(light, "catalog has a light product");
-  const home = resolve(root, "out", "index.html");
-  if (!existsSync(home)) return; // built-output half only runs after `npm run build`
-  const html = readFileSync(home, "utf8");
-  const tryHrefs = (html.match(/href="https:\/\/ai\.lamplitlabs\.com\/try"/g) ?? []).length;
-  if (isProductLive(light)) {
-    assert.ok(tryHrefs > 0, "Live light product must render the /try CTA on the home page");
-  } else {
-    assert.equal(tryHrefs, 0, `light is "${light.status}" but the home page still links to ai.lamplitlabs.com/try ${tryHrefs}x`);
-  }
+  assert.ok(light, "catalogue must list Forge");
+  const page = readFileSync(resolve(root, "out", "ai.html"), "utf8");
+  const status = page.match(/data-testid="ai-status"[^>]*>([^<·]+)/)?.[1].trim();
+  assert.equal(status, light.status, "the AI page must show Forge's current availability");
 });
 
 // In-development CTA/canonical invariant (ember-4): while a product is
@@ -335,7 +325,7 @@ test("every In development product resolves its canonical URL to the internal /p
 });
 
 // Regression guard: lib/site-data.ts is the single source of truth for the
-// Light product's external URL. Any other source file (components/, app/, lib/)
+// Forge product's external URL. Any other source file (components/, app/, lib/)
 // that hard-codes 'ai.lamplitlabs.com' bypasses the status gating in site-data
 // and can leak the not-yet-public host into the export.
 test("literal 'ai.lamplitlabs.com' appears only in lib/site-data.ts (single source of truth)", () => {
@@ -469,21 +459,37 @@ test("product grid renders a visible empty-state message when a category filter 
   assert.match(block, /setActiveCategory\("All"\)/);
 });
 
-// Build pipeline (ai-section.tsx) renders `buildSteps` twice: the decorative
-// desktop rail markers and the stage list. Both must go through the single
-// `mapBuildSteps` helper so they cannot drift apart (keys, stage count, array)
-// when the content is edited (granite-2).
-test("AI section renders buildSteps through one shared helper in both places", () => {
-  const src = readFileSync(resolve(root, "components/home/ai-section.tsx"), "utf8");
-  const helperUses = (src.match(/\{mapBuildSteps\(\(step, index\) => \(/g) ?? []).length;
-  assert.equal(helperUses, 2, "both build-step renders must call mapBuildSteps");
-  const directMaps = (src.match(/buildSteps\.map\(/g) ?? []).length;
-  assert.equal(directMaps, 1, "buildSteps.map must only appear inside mapBuildSteps");
-  assert.match(src, /function mapBuildSteps\([\s\S]*?return buildSteps\.map\(\(step, index\) => \(\s*<Fragment key=\{step\.index\}>/);
-  const block = src.match(/const buildSteps: BuildStep\[\] = \[([\s\S]*?)\n\];/);
-  assert.ok(block, "buildSteps array literal is present");
-  const stages = (block[1].match(/^\s*index: "\d\d",/gm) ?? []).length;
-  assert.equal(stages, 5, "rail markers are placed at 10 + index*20 %, which assumes 5 stages");
+// Check the status and actions against the catalogue, not against each other:
+// a card with both a wrong badge and the wrong links must still fail.
+test("static export (out/) every card shows its actual availability and offers the correct product links", skipWithoutOut, () => {
+  const home = readFileSync(resolve(root, "out", "index.html"), "utf8");
+  const grid = home.match(/<section\b[^>]*id="products"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(grid, "expected the products section");
+  const cards = grid.split(/(?=<[a-z]+\b[^>]*\bproduct-grid_card__)/).slice(1);
+  assert.equal(cards.length, products.length);
+  for (const product of products) {
+    const { name, slug, status, url } = product;
+    const card = cards.find((html) => html.match(/product-grid_name__[^>]*>([^<]+)/)?.[1] === name);
+    assert.ok(card, `missing card for ${name}`);
+    const badges = [...card.matchAll(/product-grid_status__[^>]*>(?:<[^>]+>)*\s*([^<]+)/g)];
+    assert.deepEqual(badges.map((m) => m[1].trim()), [status], `${name}: expected one correct status badge`);
+
+    const details = `/products/${slug}`;
+    const live = isProductLive(product);
+    const links = [...card.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, body]) => ({
+      href: attrs.match(/\bhref="([^"]*)"/)?.[1],
+      label: attrs.match(/aria-label="([^"]*)"/)?.[1],
+      // Each action is plain text followed by an optional decorative arrow.
+      text: body.match(/^([^<]+)(?:<svg\b[^>]*>(?:<[^>]+>)*<\/svg>)?$/)?.[1].trim() ?? "",
+    }));
+    // A live card's body can also point to its product page. Only live cards
+    // may send visitors off-site, and only to the product they selected.
+    const actions = links.filter((link) => link.label || link.href !== details);
+    const action = live ? "Learn more" : "See progress";
+    const expected = [{ href: details, label: `${action}: ${name}`, text: action }];
+    if (live) expected.push({ href: url, label: `Visit site: ${name}`, text: "Visit site" });
+    assert.deepEqual(actions.sort((a, b) => a.text.localeCompare(b.text)), expected, `${name}: product actions`);
+  }
 });
 
 test("every product carries a statusSince month and the detail page surfaces it", () => {

@@ -273,7 +273,8 @@ test("static export (out/) Hive has a product page and a homepage card that lead
   }
   assert.doesNotMatch(page.replace(/hivefleet\.dev/gi, ""), /hive\s*fleet/i, "/products/hive must not call the product Hivefleet");
 
-  // The homepage card: Featured, Live, and "Visit site" opens hivefleet.dev.
+  // The full cover stays on the product page, with a compact icon on the homepage.
+  assert.match(page, /<img\b[^>]*src="\/covers\/hive\.svg"/, "the Hive page shows the Hive cover");
   const home = readFileSync(resolve(out, "index.html"), "utf8");
   const card = home
     .split(/(?=<[a-z]+ class="[^"]*\bproduct-grid_card__)/)
@@ -281,7 +282,7 @@ test("static export (out/) Hive has a product page and a homepage card that lead
     .find((c) => /product-grid_name__[^"]*"[^>]*>Hive</.test(c));
   assert.ok(card, "the homepage product grid must have a Hive card");
   assert.match(card, /product-grid_status__[^"]*"[^>]*>(?:<[^>]+><\/[^>]+>)?Live</, "the Hive card carries the Live badge");
-  assert.match(card, /url\(\/covers\/hive\.svg\)/, "the Hive card shows the Hive cover");
+  assert.match(card, /<svg\b[^>]*class="lucide lucide-box"/, "the Hive card shows its box icon");
   assert.match(card, /<a\b[^>]*href="https:\/\/hivefleet\.dev"[^>]*aria-label="Visit site: Hive"|<a\b[^>]*aria-label="Visit site: Hive"[^>]*href="https:\/\/hivefleet\.dev"/, 'the Hive card\'s "Visit site" opens hivefleet.dev');
   assert.match(card, /href="\/products\/hive"/, "the Hive card links to its page on this site");
 });
@@ -304,7 +305,8 @@ test("static export (out/) Amistio has a product page and a homepage card that l
     .find((c) => /product-grid_name__[^"]*"[^>]*>Amistio</.test(c));
   assert.ok(card, "the homepage product grid must have an Amistio card");
   assert.match(card, /product-grid_status__[^"]*"[^>]*>(?:<[^>]+><\/[^>]+>)?Live</, "the Amistio card carries the Live badge");
-  assert.match(card, /url\(\/covers\/amistio\.svg\)/, "the Amistio card shows the Amistio cover");
+  assert.match(page, /<img\b[^>]*src="\/covers\/amistio\.svg"/, "the Amistio page shows the Amistio cover");
+  assert.match(card, /<svg\b[^>]*class="lucide lucide-heart"/, "the Amistio card shows its heart icon");
   assert.match(card, /href="\/products\/amistio"/, "the Amistio card links to its page on this site");
 
   // Every exported page: where Amistio is named, it is not an agent builder
@@ -375,10 +377,8 @@ test("static export (out/) product grid has no featured badges, tag chips or gen
 });
 
 // Product-card details CTA, asserted on the rendered export rather than on
-// source text. In-development cards render no footer (the whole card is
-// disabled), so they carry a body-level "See progress" link instead; Live
-// cards carry a details link whose visible copy and aria-label both read
-// "Learn more" and point at the internal PDP.
+// source text. In-development cards link only to progress. Live cards
+// carry a "Learn more" details link as well as an external "Visit site".
 test("static export (out/) home page renders a 'Learn more' details CTA on every live product card only", skipWithoutOut, () => {
   const html = readFileSync(resolve(root, "out", "index.html"), "utf8");
   const cards = html.split(/(?=<[a-z]+ class="[^"]*\bproduct-grid_card__)/).slice(1);
@@ -389,8 +389,7 @@ test("static export (out/) home page renders a 'Learn more' details CTA on every
     const inDevelopment = /product-grid_status__[^"]*"[^>]*>(?:<[^>]*>)*\s*In development/.test(card);
     const details = card.match(/<a href="\/products\/([^"]+)" aria-label="([^"]+)"[^>]*>([^<]*)</g) ?? [];
     if (inDevelopment) {
-      // comingSoon cards are not clickable as a whole, so the body must carry
-      // its own actionable "See progress" link to the internal PDP (lumen-2).
+      // The only action goes to the product's own progress page.
       const progress = card.match(/<a href="\/products\/([^"]+)"[^>]*data-testid="coming-soon-see-progress"[^>]*>([^<]*)</g) ?? [];
       assert.equal(progress.length, 1, `${name} is In development but renders ${progress.length} 'See progress' links (expected exactly 1)`);
       const [, pSlug, pCopy] = progress[0].match(/<a href="\/products\/([^"]+)"[^>]*>([^<]*)</);

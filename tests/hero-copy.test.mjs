@@ -37,6 +37,9 @@ test("the homepage opens with search and live products before articles and About
     ["products", "engineering", "about", "contact"]);
   assert.match(main, /<h1\b[^>]*>[^]*?<\/h1>[^]*?id="product-search"[^]*?<h3\b/);
   assert.doesNotMatch(main, /\/people\/|Pause stories|product-tag|in-development-whats-next/);
+  assert.match(main, /<button\b[^>]*aria-label="Explore the Lamplit workbench for surprises"/);
+  assert.ok(existsSync(resolve(root, "out/workbench.svg")), "the desk illustration must be exported");
+  assert.doesNotMatch(main, /Merry Christmas|Happy New Year|Happy Halloween|Happy Valentine/, "never bake the build machine's holiday into the static HTML");
   const catalogue = main.slice(0, main.indexOf('id="engineering"'));
   const names = [...catalogue.matchAll(/<h3\b[^>]*>([^<]+)<\/h3>/g)].map((m) => m[1]);
   assert.deepEqual(names.slice(0, 3), ["Leben in Deutschland", "Fachsprachprüfung", "Hive"]);

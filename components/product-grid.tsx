@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Blocks, Search } from "lucide-react";
+import { productTasks } from "./product-tasks";
 import { OutboundLink } from "@/components/outbound-link";
 import { cn } from "@/lib/utils";
 import {
@@ -27,88 +28,59 @@ function ProductCard({ product }: { product: Product }) {
   const isInDevelopment = isProductInDevelopment(product);
   const isLive = isProductLive(product);
 
+  const details = isInDevelopment ? "See progress" : "Learn more";
+  const entry = productTasks[product.slug];
+  const Icon = entry?.icon ?? Blocks;
   const inner = (
     <>
-      <div
-        className={styles.cover}
-        style={{ backgroundImage: `url(${product.cover})` }}
-      >
-        <div className={styles.badges}>
-          {product.status && (
-            <span className={styles.status}>
-              {(isInDevelopment || isLive) && (
-                <span
-                  className={cn(
-                    styles.statusDot,
-                    isInDevelopment && styles.inDevelopment
-                  )}
-                  aria-hidden="true"
-                />
-              )}
-              {product.status}
-            </span>
-          )}
-        </div>
+      <div className={styles.heading}>
+        <span className={cn(styles.icon, entry?.color ?? "text-primary")}>
+          <Icon size={26} strokeWidth={1.75} aria-hidden="true" />
+        </span>
+        <span className={cn(styles.status, isInDevelopment && styles.inDevelopment)}>
+          {product.status}
+        </span>
       </div>
-      <div className={styles.content}>
-        <h3 className={cn("font-display font-semibold tracking-tight", styles.name)}>
-          {product.name}
-        </h3>
-        <p className={styles.title}>{product.title}</p>
-        <p className={styles.description}>{product.description}</p>
-      </div>
+      <h3 className={cn("font-display font-semibold tracking-tight", styles.name)}>
+        {product.name}
+      </h3>
+      <p className={styles.description}>{entry?.task ?? product.title}</p>
     </>
   );
 
   return (
     <div className={styles.card}>
-      {isInDevelopment ? (
-        <div className={styles.primary}>
+      {isLive ? (
+        <a href={`/products/${product.slug}`} className={styles.primary}>
           {inner}
-          <div className={styles.progress}>
-            <a
-              href={`/products/${product.slug}`}
-              className={styles.action}
-              aria-label={`${isInDevelopment ? "See progress" : "Learn more"}: ${product.name}`}
-              data-testid="coming-soon-see-progress"
-            >
-              {isInDevelopment ? "See progress" : "Learn more"}
-              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-      ) : (
-        <>
-          <a href={`/products/${product.slug}`} className={styles.primary}>
-            {inner}
-          </a>
-          <div className={styles.footer}>
-            <OutboundLink
-              href={product.url}
-              aria-label={`Visit site: ${product.name}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              trackingTarget={product.slug}
-              trackingContext="product_grid_visit"
-              trackingUrl={product.url}
-              className={styles.action}
-            >
-              Visit site
-              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            </OutboundLink>
-            <a
-              href={`/products/${product.slug}`}
-              aria-label={`${
-                isInDevelopment ? "See progress" : "Learn more"
-              }: ${product.name}`}
-              className={styles.action}
-            >
-              {isInDevelopment ? "See progress" : "Learn more"}
-              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            </a>
-          </div>
-        </>
-      )}
+        </a>
+      ) : inner}
+      <div className={styles.footer}>
+        {isLive && (
+          <OutboundLink
+            href={product.url}
+            aria-label={`Visit site: ${product.name}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            trackingTarget={product.slug}
+            trackingContext="product_grid_visit"
+            trackingUrl={product.url}
+            className={styles.action}
+          >
+            Visit site
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </OutboundLink>
+        )}
+        <a
+          href={`/products/${product.slug}`}
+          aria-label={`${details}: ${product.name}`}
+          className={styles.action}
+          data-testid={isInDevelopment ? "coming-soon-see-progress" : undefined}
+        >
+          {details}
+          <ArrowRight size={16} aria-hidden="true" />
+        </a>
+      </div>
     </div>
   );
 }
@@ -206,50 +178,40 @@ export function ProductGrid({ products }: { products: GridProduct[] }) {
 
   return (
     <div>
-      <div className="mx-auto mb-4 max-w-md">
-        <label htmlFor="product-search" className="sr-only">
-          Search products by name or description
-        </label>
-        <input
-          id="product-search"
-          type="search"
-          value={query}
-          onChange={(event) => updateQuery(event.target.value)}
-          placeholder="Search products…"
-          autoComplete="off"
-          data-testid="product-search"
-          className="glass h-[2.875rem] w-full rounded-full border px-[1.375rem] text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        />
-      </div>
-      <div
-        role="group"
-        aria-label="Filter products by category"
-        className="mb-6 flex flex-wrap justify-center gap-2 sm:mb-8"
-      >
-        {filters.map((category) => {
-          const isActive = activeCategory === category;
-          const count =
-            category === "All"
-              ? products.length
-              : (categoryCounts[category] ?? 0);
-
-          return (
+      <div className={styles.controls}>
+        <div
+          role="group"
+          aria-label="Filter products by category"
+          className={styles.filters}
+        >
+          {filters.map((category) => (
             <button
               key={category}
               type="button"
-              aria-pressed={isActive}
+              aria-pressed={activeCategory === category}
               onClick={() => setActiveCategory(category)}
-              className={`${styles.filter} rounded-full border px-2 py-1.5 text-sm sm:px-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
-                isActive
-                  ? "border-primary/40 bg-primary/10 text-primary"
-                  : "glass text-muted-foreground hover:text-foreground"
-              }`}
+              className={styles.filter}
             >
-              {category}
-              {" "}<span className="mono-label ml-1 tabular-nums sm:ml-2">{count}</span>
+              {category === "All" ? "All products" : category}{" "}
+              <span className={styles.count}>
+                {category === "All" ? products.length : categoryCounts[category]}
+              </span>
             </button>
-          );
-        })}
+          ))}
+        </div>
+        <label htmlFor="product-search" className={styles.search}>
+          <span className="sr-only">Search products by name or description</span>
+          <Search size={18} aria-hidden="true" />
+          <input
+            id="product-search"
+            type="search"
+            value={query}
+            onChange={(event) => updateQuery(event.target.value)}
+            placeholder="Search products…"
+            autoComplete="off"
+            data-testid="product-search"
+          />
+        </label>
       </div>
       <p aria-live="polite" className="sr-only">
         Showing {shownProducts.length} of {products.length} products
@@ -259,8 +221,8 @@ export function ProductGrid({ products }: { products: GridProduct[] }) {
           role="status"
           data-testid="product-grid-empty"
           className={cn(
-            "text-center text-sm text-muted-foreground",
-            suggestion ? "mb-8" : "py-12"
+            styles.empty,
+            suggestion ? "mb-4" : "py-4"
           )}
         >
           {hasQuery ? (
@@ -271,7 +233,7 @@ export function ProductGrid({ products }: { products: GridProduct[] }) {
                   type="button"
                   data-testid="product-search-suggestion"
                   onClick={() => updateQuery(suggestion.query)}
-                  className="text-foreground underline-offset-4 hover:underline focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="text-foreground"
                 >
                   “{suggestion.query}”
                 </button>{" "}
@@ -289,7 +251,7 @@ export function ProductGrid({ products }: { products: GridProduct[] }) {
               updateQuery("");
               setActiveCategory("All");
             }}
-            className="text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="text-primary"
           >
             Show all products
           </button>

@@ -1,13 +1,19 @@
+import { Workbench } from "./workbench";
+
 export function HeroSection() {
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-7 pt-24 text-center sm:px-6 sm:pb-[3.25rem] sm:pt-32 lg:px-8">
-      <h1 className="text-balance font-display text-[clamp(2.625rem,5.25vw,5rem)] font-medium leading-[1.06] tracking-[-0.045em]">
-        Tools for learning <span className="text-primary">and building</span>
-      </h1>
-      <p className="mx-auto mt-4 max-w-[44.375rem] text-balance text-base leading-relaxed text-muted-foreground sm:text-[1.1875rem] sm:leading-[1.55]">
-        Lamplit Labs makes apps for German exam prep and tools for developers,
-        from coding assistants to Azure diagrams.
-      </p>
+    <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 pb-4 pt-[5.25rem] text-center sm:px-6 md:flex-row md:gap-6 md:pb-6 md:pt-[5.5rem] md:text-left lg:px-8">
+      <div>
+        <h1 className="font-display text-[clamp(2.375rem,6.15vw,5rem)] font-medium leading-[0.99] tracking-[-0.055em]">
+          Tools for learning{" "}
+          <em className="block font-[Georgia,serif] font-normal text-primary">and building.</em>
+        </h1>
+        <p className="mt-3 max-w-[33.5rem] text-pretty leading-6 text-muted-foreground md:mt-5 lg:text-lg lg:leading-[1.5]">
+          We make apps for German exam prep and tools for developers,
+          from coding assistants to Azure diagrams.
+        </p>
+      </div>
+      <Workbench />
     </div>
   );
 }

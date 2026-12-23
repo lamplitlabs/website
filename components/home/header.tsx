@@ -2,28 +2,70 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 import { Menu, X } from "lucide-react";
 import { LampToggle } from "@/components/lamp-toggle";
 import { Logo } from "@/components/logo";
 import { SkipLink } from "@/components/skip-link";
 import { navLinks } from "@/lib/site-data";
 
-interface HeaderProps {
-  activeSection: string;
-  mobileMenuOpen: boolean;
-  setMobileMenuOpen: (open: boolean) => void;
-  theme: string | undefined;
-  setTheme: (theme: string) => void;
-}
-
-export function Header({
-  activeSection,
-  mobileMenuOpen,
-  setMobileMenuOpen,
-  theme,
-  setTheme,
-}: HeaderProps) {
+export function Header() {
+  const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
+
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    const desktopQuery = window.matchMedia("(min-width: 768px)");
+    const closeMobileMenuOnDesktop = () => {
+      if (desktopQuery.matches) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    desktopQuery.addEventListener("change", closeMobileMenuOnDesktop);
+    closeMobileMenuOnDesktop();
+    return () =>
+      desktopQuery.removeEventListener("change", closeMobileMenuOnDesktop);
+  }, []);
+
+  useEffect(() => {
+    const sectionIds = ["products", "engineering", "about", "contact"];
+    const observers: IntersectionObserver[] = [];
+
+    for (const id of sectionIds) {
+      const element = document.getElementById(id);
+      if (!element) {
+        continue;
+      }
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setActiveSection(id);
+          }
+        },
+        { rootMargin: "-80px 0px -75% 0px" }
+      );
+
+      observer.observe(element);
+      observers.push(observer);
+    }
+
+    return () => observers.forEach((observer) => observer.disconnect());
+  }, []);
 
   useEffect(() => {
     setMounted(true);

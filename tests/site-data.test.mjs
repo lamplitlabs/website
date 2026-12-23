@@ -475,7 +475,8 @@ test("static export (out/) every card shows its actual availability and offers t
     const links = [...card.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, body]) => ({
       href: attrs.match(/\bhref="([^"]*)"/)?.[1],
       label: attrs.match(/aria-label="([^"]*)"/)?.[1],
-      text: body.replace(/<[^>]+>/g, "").trim(),
+      // Each action is plain text followed by an optional decorative arrow.
+      text: body.match(/^([^<]+)(?:<svg\b[^>]*>(?:<[^>]+>)*<\/svg>)?$/)?.[1].trim() ?? "",
     }));
     // A live card's body can also point to its product page. Only live cards
     // may send visitors off-site, and only to the product they selected.

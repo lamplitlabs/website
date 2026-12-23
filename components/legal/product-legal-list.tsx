@@ -33,7 +33,7 @@ export function ProductLegalList({ kinds }: { kinds: LegalKind[] }) {
       {products.map((product) => {
         const links = productLegalLinks(product.slug);
         // An app still in development with no live site of its own shows no
-        // address, as the footer does for Lamplit Light.
+        // address, as the footer does for Forge.
         const site = product.websiteUrl ?? (isProductInDevelopment(product) ? null : product.url);
         const host = site ? new URL(site).hostname : null;
         return (

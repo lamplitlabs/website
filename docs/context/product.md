@@ -8,17 +8,17 @@
 - Showcase of current and upcoming product offerings
 - Landing page for all Lamplit Labs properties
 
-Lamplit Labs now presents two connected pillars: practical products and the Lamplit Light AI lab for compact, specialized models that run where customers need them.
+Lamplit Labs now presents two connected pillars: practical products and Forge (Forge by Lamplit Labs, formerly Lamplit Light, renamed 2026-12-23 by TASK-338): custom small AI models you can self-host, compact and specialised so they run where customers need them. The catalogue slug stays `light` (`/products/light`) so published links keep working; model IDs such as `light-<purpose>-<version>` are unchanged.
 
 ## Current Products
 
 | Product | Purpose | Technology | Status |
 |---------|---------|-----------|--------|
-| **Lamplit Light** | Sovereign AI lab: small, specialised models you host yourself (browser, laptop, on-prem, private cloud, app, edge) | Python distillation toolkit + React/Vite site; models exported to ONNX for transformers.js | In development (ai.lamplitlabs.com resolves and serves the AI site as of 2026-09-17; catalog status flip to Live awaits owner confirmation) |
+| **Forge** | Forge by Lamplit Labs: custom small AI models you can self-host (browser, laptop, on-prem, private cloud, app, edge) | Python distillation toolkit + React/Vite site; models exported to ONNX for transformers.js | In development (ai.lamplitlabs.com resolves and serves the AI site as of 2026-09-17; catalog status flip to Live awaits owner confirmation) |
 | **Kenntnistrainer** | KI-gestützte medical exam prep (Germany) | Next.js | Live |
 | **Fachsprachprüfung** | FSP simulation & training (Germany) | Next.js | Live |
 | **Leben in Deutschland** | German citizenship test prep (310 questions) | Next.js | Live |
-| **Eszett** | German tutor A1–C2 that runs on the phone, offline | Android app (Android first) with an on-device Lamplit Light model; app framework not recorded | In development (website live at [eszett.lamplitlabs.com](https://eszett.lamplitlabs.com); Android app in Google Play internal testing, public listing follows Google's review; see [the feature spec](../features/eszett-product-entry.md)) |
+| **Eszett** | German tutor A1–C2 that runs on the phone, offline | Android app (Android first) with an on-device Forge model; app framework not recorded | In development (website live at [eszett.lamplitlabs.com](https://eszett.lamplitlabs.com); Android app in Google Play internal testing, public listing follows Google's review; see [the feature spec](../features/eszett-product-entry.md)) |
 | **Developer Tools** | JSON formatter, Base64, UUID, etc. | Next.js | Live |
 | **Hive** | Open-source harness for coding agents that runs on the user's own machine: does tasks, runs automations and improves the projects it works on | Rust (one binary), SQLite store, local web console | Live (website [hivefleet.dev](https://hivefleet.dev), which is the domain and not the product's name; source at [github.com/lamplitlabs/hive](https://github.com/lamplitlabs/hive), MIT; see [the feature spec](../features/hive-product-entry.md)) |
 | **EDMX Tools** | Tools for EDMX/OData metadata files | Next.js | Live |
@@ -29,7 +29,7 @@ Product descriptions and availability follow the website catalog in [`lib/site-d
 
 Product categories are now catalog data too. Each `Product` carries a `category` value used by the homepage product filter: `AI`, `Education`, `Developer Tools`, `Azure`, or `Celebrations` (Amistio).
 
-Public channels are catalog data as well (`socialLinks` in `lib/site-data.ts`): Facebook, Instagram, the blog, X, LinkedIn, and the Lamplit Labs Hugging Face organisation at [huggingface.co/lamplitlabs](https://huggingface.co/lamplitlabs) (the public home for Lamplit Light model releases; two models are published there as of 2026-10: `licht-german-tutor` and `licht-german-tutor-medium`).
+Public channels are catalog data as well (`socialLinks` in `lib/site-data.ts`): Facebook, Instagram, the blog, X, LinkedIn, and the Lamplit Labs Hugging Face organisation at [huggingface.co/lamplitlabs](https://huggingface.co/lamplitlabs) (the public home for Forge model releases; two models are published there as of 2026-10: `licht-german-tutor` and `licht-german-tutor-medium`).
 
 ## Users & Goals
 

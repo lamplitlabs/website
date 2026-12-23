@@ -1,11 +1,11 @@
 import {
   Activity,
+  Anvil,
   Box,
   CodeXml,
   Cross,
   Database,
   Heart,
-  LampDesk,
   Landmark,
   Languages,
   Network,
@@ -61,7 +61,7 @@ export const productTasks: Record<string, { icon: LucideIcon; color: string; tas
     task: "Check which compliance standards cover Azure services.",
   },
   light: {
-    icon: LampDesk,
+    icon: Anvil,
     color: "text-amber-800 dark:text-[#efbc77]",
     task: "Explore plans for small AI models you can host.",
   },

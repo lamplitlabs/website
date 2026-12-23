@@ -1,7 +1,7 @@
 {
   "name": "Lamplit Labs",
   "short_name": "LamplitLabs",
-  "description": "Lamplit Labs builds practical tools that solve real problems, including the sovereign-AI lab Lamplit Light and practical tools across education, developer workflows, and Azure compliance.",
+  "description": "Lamplit Labs builds practical tools that solve real problems, including Forge, custom small AI models you can self-host, and practical tools across education, developer workflows, and Azure compliance.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

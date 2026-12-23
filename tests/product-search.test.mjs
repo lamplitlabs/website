@@ -243,7 +243,7 @@ test("results rank name matches first: 'azure' lists Azure products before produ
   assert.deepEqual(filterProductsByQuery(catalogue, "").map((p) => p.name), ["Helper", "Notes", "Azure Widget"], "blank query keeps catalogue order");
 
   // Real catalogue: every query that hits a product name lists the name matches before the rest.
-  for (const q of ["azure", "ai", "tools", "light"]) {
+  for (const q of ["azure", "ai", "tools", "forge"]) {
     const result = filterProductsByQuery(products, q);
     const hits = result.map((p) => p.name.toLowerCase().includes(q));
     assert.ok(hits.includes(true), `"${q}" matches at least one product name`);
@@ -332,8 +332,8 @@ test("punctuation in the copy is optional: 'drawio', 'ondevice', 'selfhosted' fi
     ["Draw.io", "Azure Draw.io Assets"],
     ["ondevice", "Eszett"],
     ["on-device", "Eszett"],
-    ["selfhosted", "Lamplit Light"],
-    ["self-hosted", "Lamplit Light"],
+    ["selfhosted", "Forge"],
+    ["self-hosted", "Forge"],
     ["a1c2", "Eszett"],
   ]) {
     const result = names(q);
@@ -458,7 +458,7 @@ test("a product name typed joined or as its slug finds the product: 'edmxtools',
   for (const [q, name] of [
     ["edmxtools", "EDMX Tools"],
     ["edmx-tools", "EDMX Tools"],
-    ["lamplitlight", "Lamplit Light"],
+    ["forge", "Forge"],
     ["azurecompliancematrix", "Azure Compliance Matrix"],
     ["azure-compliance-matrix", "Azure Compliance Matrix"],
     ["leben-in-deutschland", "Leben in Deutschland"],
@@ -509,7 +509,7 @@ test("a name typed joined ranks as a name match: 'edmxtools' lists EDMX Tools fi
   // Real catalogue: each joined name puts its product at the top.
   for (const [q, name] of [
     ["edmxtools", "EDMX Tools"],
-    ["lamplitlight", "Lamplit Light"],
+    ["forge", "Forge"],
     ["azurecompliancematrix", "Azure Compliance Matrix"],
     ["azuredrawioassets", "Azure Draw.io Assets"],
   ]) {
@@ -733,7 +733,7 @@ test("search matches the category tab and status badge shown on each card", () =
   const liveHits = filterProductsByQuery(products, "live");
   for (const p of live) assert.ok(liveHits.includes(p), `"live" lists ${p.name}`);
   assert.ok(liveHits.length < products.length, `"live" does not list every product`);
-  assert.ok(!liveHits.some((p) => p.name === "Lamplit Light"), `"live" leaves out an In development product with no "live" in its copy`);
+  assert.ok(!liveHits.some((p) => p.name === "Forge"), `"live" leaves out an In development product with no "live" in its copy`);
 
   // "in development" lists exactly the In development products, with no did-you-mean fallback.
   assert.deepEqual(names(filterProductsByQuery(products, "in development")), names(inDevelopment));

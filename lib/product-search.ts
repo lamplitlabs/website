@@ -39,7 +39,7 @@
  * "selfhosted" finds "self-hosted". The punctuated spelling still matches the
  * original field. Each field is matched a third time with spaces removed as
  * well, so a product name typed joined, the way it appears in a hashtag
- * ("edmxtools", "lamplitlight", "azurecompliancematrix"), still finds it.
+ * ("edmxtools", "azuredrawioassets", "azurecompliancematrix"), still finds it.
  * A match that runs across a word gap counts only when it starts at the
  * start of a word: "agets" is not found inside "langu|age t|utor" and
  * "assts" not inside "schem|as st|raightforward", so those typos get the

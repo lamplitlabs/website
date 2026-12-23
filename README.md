@@ -4,17 +4,17 @@ The official website for [Lamplit Labs](https://www.lamplitlabs.com) — a techn
 
 Formerly known as Bites In Byte.
 
-From sovereign small-model AI with Lamplit Light to medical exam prep, citizenship tools, developer utilities, and Azure resources — small, practical software packed into every byte.
+From Forge, custom small AI models you can self-host, to medical exam prep, citizenship tools, developer utilities, and Azure resources — small, practical software packed into every byte.
 
 ## Products
 
 | Product | Description | URL |
 |---------|-------------|-----|
-| **Lamplit Light** | Sovereign AI lab — small, specialised models you host yourself, exported for transformers.js (browser, laptop, on-prem, private cloud, app, edge) — **In development** | [ai.lamplitlabs.com](https://ai.lamplitlabs.com) |
+| **Forge** | Forge by Lamplit Labs — custom small AI models you can self-host, exported for transformers.js (browser, laptop, on-prem, private cloud, app, edge) — **In development** | [ai.lamplitlabs.com](https://ai.lamplitlabs.com) |
 | **Kenntnistrainer** | KI-gestützte Kenntnisprüfung simulation & training for foreign doctors in Germany — **Live** | [kenntnistrainer.de](https://www.kenntnistrainer.de) |
 | **Fachsprachprüfung** | KI-gestützte FSP simulation & training for foreign doctors in Germany — **Live** | [fachsprachtrainer.de](https://www.fachsprachtrainer.de) |
 | **Leben in Deutschland** | German citizenship test (Einbürgerungstest) prep with 310 questions — **Live** | [lebenindeutschland.org](https://www.lebenindeutschland.org) |
-| **Eszett** | German tutor A1–C2 that runs on the phone (on-device Lamplit Light model, Android first) — **In development** | [eszett.lamplitlabs.com](https://eszett.lamplitlabs.com) |
+| **Eszett** | German tutor A1–C2 that runs on the phone (on-device Forge model, Android first) — **In development** | [eszett.lamplitlabs.com](https://eszett.lamplitlabs.com) |
 | **Developer Tools** | Everyday developer utilities — JSON formatter, Base64, UUID, and more — **Live** | [tools.lamplitlabs.com](https://tools.lamplitlabs.com) |
 | **Hive** | Open-source harness for coding agents on your own machine: tasks, automations and self-improvement, delivered as pull requests — **Live** | [hivefleet.dev](https://hivefleet.dev) |
 | **Amistio** | Animated greeting cards and invitations for every occasion, sent as one private link — **Live** | [amistio.com](https://www.amistio.com) |

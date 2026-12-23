@@ -46,7 +46,7 @@ import {
 export const metadata: Metadata = {
   title: "AI - Small Models You Host Yourself",
   description:
-    "Lamplit Light: small, specialised AI models you host yourself - in a browser, on a laptop, on-prem or at the edge - with the release-gate numbers each one was measured on.",
+    "Forge by Lamplit Labs: custom small AI models you can self-host - in a browser, on a laptop, on-prem or at the edge - with the release-gate numbers each one was measured on.",
   alternates: { canonical: "https://www.lamplitlabs.com/ai" },
 };
 
@@ -141,7 +141,7 @@ export default function AiPage() {
       <main id="main-content" data-testid="ai-page">
         <section className="hero-lamplight lab-grid border-b border-border">
           <div className="mx-auto max-w-5xl px-4 py-16 sm:py-20">
-            <p className="mono-label text-primary">Lamplit Light · sovereign AI</p>
+            <p className="mono-label text-primary">Forge by Lamplit Labs · self-hosted AI</p>
             <h1 className="mt-5 text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
               AI that runs <span className="lamplit-text">where you are.</span>
             </h1>
@@ -346,7 +346,7 @@ export default function AiPage() {
           </div>
 
           <p data-testid="ai-data-source" className="mt-6 text-xs text-muted-foreground">
-            Numbers from the Lamplit Light release gates as of{" "}
+            Numbers from the Forge release gates as of{" "}
             {formatLastUpdated(aiDataSource.generatedAt)}. Each model&apos;s date
             is when its gates ran; a newer version replaces it here once it
             passes.
@@ -381,7 +381,7 @@ export default function AiPage() {
                 Lamplit Labs on Hugging Face
               </OutboundLink>
               <Link href="/products/light" className={secondaryLinkClassName}>
-                Lamplit Light product page
+                Forge product page
               </Link>
             </div>
           </div>

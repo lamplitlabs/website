@@ -190,12 +190,12 @@ export const socialLinks: SocialLinks = {
 export const products: Product[] = [
   {
     slug: "light",
-    name: "Lamplit Light",
+    name: "Forge",
     title: "AI that runs where you are",
     description:
-      "Small, specialised AI models you host yourself in the browser, on a laptop, on-prem, in your private cloud, inside your app, or on the edge. Your data never leaves.",
+      "Custom small AI models you can self-host in the browser, on a laptop, on-prem, in your private cloud, inside your app, or on the edge. Your data never leaves.",
     longDescription:
-      "Lamplit Light is Lamplit Labs' sovereign AI lab for small, specialised models you host yourself. Each model is built for one clearly defined job, grounded in verified knowledge, measured against deterministic offline release gates and an independent multi-model judge panel, then compressed into compact ONNX exports for self-hosted use. Every model ships under the light-<purpose>-<version> naming pattern together with its purpose, base model, size, licence and gate result, so you always know what a model is for and which release you are running. The family started with a German language tutor and grows one job at a time.",
+      "Forge by Lamplit Labs builds custom small AI models you can self-host. Each model is built for one clearly defined job, grounded in verified knowledge, measured against deterministic offline release gates and an independent multi-model judge panel, then compressed into compact ONNX exports for self-hosted use. Every model ships under the light-<purpose>-<version> naming pattern together with its purpose, base model, size, licence and gate result, so you always know what a model is for and which release you are running. The family started with a German language tutor and grows one job at a time.",
     url: "https://ai.lamplitlabs.com",
     cover: "/covers/light.svg",
     tags: ["Sovereign AI", "Small Models", "On-device"],
@@ -234,12 +234,12 @@ export const products: Product[] = [
     trackingDoc: "https://huggingface.co/lamplitlabs",
     roadmapNote:
       "The first light-<purpose> models are being trained and run through the offline gates and judge panel; a model is listed here only once it passes and its weights are published.",
-    metaTitle: "Lamplit Light - Small AI Models You Host Yourself",
+    metaTitle: "Forge by Lamplit Labs - Custom Small AI Models You Can Self-Host",
     metaDescription:
-      "Small, specialised AI models you host in browsers, apps, private clouds, laptops, on-prem, or at the edge. Your data never leaves.",
+      "Forge by Lamplit Labs: custom small AI models you can self-host in browsers, apps, private clouds, laptops, on-prem, or at the edge. Your data never leaves.",
     canonicalUrl: "https://ai.lamplitlabs.com",
     schema: {
-      name: "Lamplit Light sovereign AI models",
+      name: "Forge by Lamplit Labs custom small AI models",
       applicationCategory: "BusinessApplication",
       featureList: [
         "Self-hosted small AI models",

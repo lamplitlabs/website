@@ -13,7 +13,7 @@ export function AboutSection() {
           Today we build software in Germany, including a free citizenship test
           app and Hive, an open-source tool for running coding agents. Our AI lab,{" "}
           <Link id="ai" href="/ai" className="scroll-mt-32 text-primary underline underline-offset-4">
-            Lamplit Light
+            Forge
           </Link>
           , develops small models you can run on your own hardware.
         </p>

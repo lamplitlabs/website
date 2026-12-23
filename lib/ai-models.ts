@@ -1,4 +1,4 @@
-// Lamplit Light model offerings shown on /ai (docs/features/ai-route.md).
+// Forge model offerings shown on /ai (docs/features/ai-route.md).
 //
 // Snapshot of the AI project's generated data file, `js/ui/src/data/site.json`
 // in lamplitlabs/ai at commit e14e339 (file generated 2026-09-16T10:29:28Z).

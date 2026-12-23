@@ -78,13 +78,14 @@ test("every product cover resolves to a file under public/ and slugs are unique"
 
 // docs/memory/2026-09-11-public-copy-describes-outcomes-not-method.md: public copy
 // describes what a model does for the buyer, never the training method. Guard the
-// files that carry Lamplit Light copy so a later edit cannot reintroduce it silently.
+// files that carry Forge copy so a later edit cannot reintroduce it silently.
 test("public product copy contains no training-method words", () => {
   const banned = /distil|teacher|student|copilot-distill/i;
   const files = [
     "lib/site-data.ts",
     "components/home/hero-section.tsx",
     "components/home/about-section.tsx",
+    "components/product-tasks.ts",
     "app/ai/page.tsx",
     "lib/ai-models.ts",
     ...readdirSync(resolve(root, "public/covers"))

@@ -100,7 +100,7 @@
 }
 
 /* ── Shared "lab" surface utilities ────────────────────── */
-/* Used by the hero, the Lamplit Light section and the product
+/* Used by the hero, the Forge section and the product
    grid so the homepage shares one visual language with the
    instrument-panel look of ai.lamplitlabs.com. */
 
@@ -442,7 +442,7 @@ section[id] {
   animation: cord-sway 4s ease-in-out infinite;
 }
 
-/* ── Build pipeline rail (Lamplit Light section) ───────── */
+/* ── Build pipeline rail (Forge section) ───────── */
 /* One 8s cycle: the light crosses the rail during the first 78%,
    then fades and rests. Stage pings/flashes use the same cycle
    with per-stage delays computed in ai-section.tsx. */

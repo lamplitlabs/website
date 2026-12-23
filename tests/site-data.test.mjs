@@ -179,8 +179,12 @@ test("every README product row carries exactly one status marker equal to site-d
 // Drift guard: slugs are URL path segments (app/products/[slug]), so each must
 // be plain ASCII lowercase-hyphenated and derived from the product name after
 // folding diacritics (e.g. "Fachsprachprüfung" -> "fachsprachprufung"). Some
-// slugs are deliberately shorter than the name ("light" for "Lamplit Light"),
-// so every slug token must be a token of the folded name rather than the whole.
+// slugs are deliberately shorter than the name ("azure-compliance-matrix" keeps
+// every token, others drop some), so every slug token must be a token of the
+// folded name rather than the whole. A renamed product keeps its published URL:
+// Forge (TASK-338) keeps /products/light, its slug from before the rename, so
+// existing links do not break; its slug tokens are listed here explicitly.
+const renamedSlugTokens = { light: ["light"] };
 const slugify = (s) => fold(s).replace(/[^a-z0-9\s-]/g, "").trim().split(/[\s-]+/).filter(Boolean);
 
 test("every product slug is ASCII, unique and derived from the diacritic-folded product name", () => {
@@ -189,7 +193,7 @@ test("every product slug is ASCII, unique and derived from the diacritic-folded 
     assert.match(product.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/, `${product.slug}: slug must be lowercase ASCII with single hyphens`);
     assert.ok(!seen.has(product.slug), `${product.slug}: duplicate slug`);
     seen.add(product.slug);
-    const nameTokens = slugify(product.name);
+    const nameTokens = (renamedSlugTokens[product.slug] ?? slugify(product.name));
     for (const token of product.slug.split("-")) {
       assert.ok(
         nameTokens.includes(token),
@@ -284,7 +288,7 @@ test("no UI file (components/**/*.tsx, app/**/page.tsx) renders trackingDoc unle
 });
 
 // AI section "Try a model in your browser" CTA: the /try playground only exists
-// once Lamplit Light is Live. While the product is In development the CTA must
+// once Forge is Live. While the product is In development the CTA must
 // not render, so users are not sent on a dead-end click (nimbus-5).
 test("AI section gates the /try CTA on isProductLive so In development does not render it", async () => {
   const src = readFileSync(resolve(root, "components/home/ai-section.tsx"), "utf8");
@@ -693,7 +697,7 @@ test("Amistio is listed as cards and invitations, links to www.amistio.com and n
 // "Explore our other products" (product/related-same-category): a product
 // page lists every other product exactly once, with its own category's
 // products first, so a visitor on Eszett meets the other Education apps
-// before Lamplit Light. Catalogue order is kept within each group.
+// before Forge. Catalogue order is kept within each group.
 test("relatedProducts lists the same-category products first, every other product once", () => {
   const { relatedProducts } = siteData;
   assert.equal(typeof relatedProducts, "function");

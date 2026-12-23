@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { EasterEggs } from "@/components/easter-eggs";
+import { EngineeringNotesSection } from "@/components/home/engineering-notes-section";
 import { AboutSection } from "@/components/home/about-section";
 import { AudienceSection } from "@/components/home/audience-section";
 import { ContactSection } from "@/components/home/contact-section";
@@ -103,6 +104,7 @@ export default function Home() {
         <AiSection />
         <ProductsSection />
         <JourneySection />
+        <EngineeringNotesSection />
         <AboutSection />
         <ContactSection />
       </main>

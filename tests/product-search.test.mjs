@@ -83,14 +83,9 @@ test("query matches a product by tag substring (case-insensitive) when name/desc
   assert.deepEqual(filterProductsByQuery(products, "zzqxv-no-such-tag-or-name"), []);
 });
 
-test("clicking a product tag chip filters the grid to products sharing that tag", () => {
+test("tags remain searchable without chips on the product cards", () => {
   const grid = readFileSync(resolve(root, "components/product-grid.tsx"), "utf8");
-  // The rendered tag element is a button whose onClick hands the tag text to the grid…
-  assert.match(grid, /<button[\s\S]*?data-testid="product-tag"[\s\S]*?onClick=\{\(event\) => \{[\s\S]*?onTagClick\(tag\);/, "tag chip has an onClick that forwards the tag");
-  // …and the grid's handler feeds it into the same query state that filterProductsByQuery reads.
-  assert.match(grid, /const filterByTag = \(tag: string\) => \{[\s\S]*?setActiveCategory\("All"\);[\s\S]*?updateQuery\(tag\);/, "tag handler resets the category and sets the search query");
-  assert.match(grid, /onTagClick=\{filterByTag\}/);
-  assert.match(grid, /const filteredProducts = filterProductsByQuery\(categoryProducts, query\)/);
+  assert.doesNotMatch(grid, /data-testid="product-tag"/);
   // Every product's tags narrow the catalog to products sharing the tag (and never to zero).
   for (const p of products) {
     for (const tag of p.tags ?? []) {
@@ -720,7 +715,7 @@ test("product grid lists the did-you-mean products under an explicit hint", () =
   const grid = readFileSync(resolve(root, "components/product-grid.tsx"), "utf8");
   assert.match(grid, /suggestProductQuery\(categoryProducts, query\)/);
   assert.match(grid, /const shownProducts = suggestion \? suggestion\.products : filteredProducts;/);
-  assert.match(grid, /\{shownProducts\.map\(\(product, i\) => \(/);
+  assert.match(grid, /\{shownProducts\.map\(\(product\) => \(\s*<ProductCard key=\{product.slug\} product=\{product\}/);
   assert.match(grid, /Showing results for/);
   assert.match(grid, /data-testid="product-search-suggestion"[\s\S]*?onClick=\{\(\) => updateQuery\(suggestion\.query\)\}/);
 });
@@ -1020,7 +1015,7 @@ test("a word from an in-development product's roadmap note finds it: 'android', 
 });
 
 test("an audience card's name finds the products that card links to: 'friends and family', 'future citizens'", () => {
-  // The homepage grid searches the products with their audience-card names
+  // The homepage grid searches the products with their audience names
   // (components/home/products-section.tsx passes withAudienceNames(products)).
   const enriched = withAudienceNames(products);
   const slugs = (q) => filterProductsByQuery(enriched, q).map((p) => p.slug);
@@ -1043,5 +1038,6 @@ test("an audience card's name finds the products that card links to: 'friends an
 
   // The grid's wiring.
   const section = readFileSync(resolve(root, "components/home/products-section.tsx"), "utf8");
-  assert.match(section, /<ProductGrid products=\{withAudienceNames\(products\)\} \/>/);
+  assert.match(section, /const catalogue = withAudienceNames\(products\)/);
+  assert.match(section, /<ProductGrid products=\{catalogue\} \/>/);
 });

@@ -9,7 +9,6 @@ import { SkipLink } from "@/components/skip-link";
 import { navLinks } from "@/lib/site-data";
 
 interface HeaderProps {
-  scrolled: boolean;
   activeSection: string;
   mobileMenuOpen: boolean;
   setMobileMenuOpen: (open: boolean) => void;
@@ -18,7 +17,6 @@ interface HeaderProps {
 }
 
 export function Header({
-  scrolled,
   activeSection,
   mobileMenuOpen,
   setMobileMenuOpen,
@@ -36,11 +34,7 @@ export function Header({
   return (
     <>
       <SkipLink />
-      <header
-        className={`site-header fixed inset-x-0 top-0 z-50 overflow-visible border-b ${
-          scrolled || mobileMenuOpen ? "site-header-scrolled" : ""
-        }`}
-      >
+      <header className="fixed inset-x-0 top-0 z-50 border-b bg-background">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between overflow-visible px-4 sm:px-6 lg:px-8">
           <Link
             href="/"

@@ -1,6 +1,6 @@
 /* The catalogue's cards: the product's cover on top, what it is under it, and
-   where it leads along the foot. They follow the theme; only the two badges
-   keep a fixed dark ground, because they stand on the cover artwork. */
+   where it leads along the foot. They follow the theme; the status badge
+   keeps a dark ground because it stands on the cover artwork. */
 
 .grid {
   display: grid;
@@ -9,11 +9,6 @@
 }
 
 .card {
-  display: flex;
-  min-width: 0;
-}
-
-.surface {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -27,7 +22,7 @@
     box-shadow 200ms ease;
 }
 
-.surface:hover {
+.card:hover {
   border-color: hsl(var(--foreground) / 0.28);
   box-shadow: 0 18px 40px -28px hsl(30 40% 10% / 0.45);
 }
@@ -58,8 +53,8 @@
   padding: 0.75rem;
 }
 
-.featuredBadge,
 .status {
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -74,15 +69,6 @@
   line-height: 1.4;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-.featured .featuredBadge {
-  border-color: rgb(240 168 60 / 0.5);
-  color: #f6bd62;
-}
-
-.status {
-  margin-left: auto;
 }
 
 .statusDot {
@@ -100,40 +86,6 @@
 .content {
   flex: 1;
   padding: 1.25rem 1.25rem 1.375rem;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  margin-bottom: 0.875rem;
-}
-
-.tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.5rem;
-  border: 1px solid hsl(var(--border));
-  border-radius: 999px;
-  padding: 0 0.625rem;
-  background: hsl(var(--muted));
-  color: hsl(var(--muted-foreground));
-  font: inherit;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  cursor: pointer;
-  transition:
-    border-color 200ms ease,
-    color 200ms ease,
-    background-color 200ms ease;
-}
-
-.tag:hover,
-.tag:focus-visible {
-  border-color: hsl(var(--primary) / 0.5);
-  background: hsl(var(--primary) / 0.1);
-  color: hsl(var(--primary));
-  outline: none;
 }
 
 .name {
@@ -159,7 +111,7 @@
 }
 
 .footer,
-.comingSoon .progress {
+.progress {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -169,7 +121,7 @@
   padding: 0.25rem 0.75rem;
 }
 
-.comingSoon .progress {
+.progress {
   justify-content: flex-end;
 }
 

@@ -57,12 +57,10 @@ Reusable UI building blocks organized by concern:
 - **Footer** — Social links and copyright (`components/home/footer.tsx`)
 
 #### Section Components (home/)
-- **HeroSection** — Main value proposition
-- **WhyLamplitSection** — Key differentiators
-- **AiSection** — Lamplit Light AI lab story (`components/home/ai-section.tsx`, `id="ai"`)
-- **ProductsSection** — Grid of products with category filter chips and links
-- **JourneySection** — Timeline or history
-- **AboutSection** — Company story and mission
+- **HeroSection** — One-sentence introduction
+- **ProductsSection** — Search, categories and the live-first catalogue (see [products-first homepage](../features/products-first-homepage.md))
+- **EngineeringNotesSection** — Six articles from the engineering blog
+- **AboutSection** — Company background and the link to `/ai`
 - **ContactSection** — Contact information and outbound links (mailto/social; no on-page form, see "Known Constraints & Limitations")
 - **EasterEggs** — Interactive elements
 
@@ -129,11 +127,9 @@ RootLayout (app/layout.tsx)
 │  └─ Theme Toggle Button
 ├─ Main Content
 │  ├─ HeroSection
-│  ├─ WhyLamplitSection
-│  ├─ AiSection
 │  ├─ ProductsSection
-│  │  └─ ProductCard (repeated)
-│  ├─ JourneySection
+│  │  └─ ProductGrid → ProductCard (repeated)
+│  ├─ EngineeringNotesSection
 │  ├─ AboutSection
 │  ├─ ContactSection
 │  └─ EasterEggs

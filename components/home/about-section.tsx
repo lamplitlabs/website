@@ -1,51 +1,22 @@
-import { RevealSection } from "@/components/home/reveal-section";
-import { SectionHeading } from "@/components/home/section-heading";
-
-const aboutItems = [
-  {
-    title: "One problem per product",
-    desc: "Every product starts from a specific problem someone has, and is built to solve that and little else.",
-  },
-  {
-    title: "Thousands of users",
-    desc: "Our tools are used by thousands of people across Germany and beyond, every day.",
-  },
-  {
-    title: "Germany and beyond",
-    desc: "Self-hosted AI models, medical exam prep, citizenship tools and developer tools: built locally, used globally.",
-  },
-  {
-    title: "Accessible first",
-    desc: "We are committed to keeping our tools accessible, and free where possible.",
-  },
-];
+import Link from "next/link";
 
 export function AboutSection() {
   return (
     <section id="about" className="border-t">
-      <div className="mx-auto grid max-w-7xl gap-x-16 gap-y-12 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:px-8">
-        <RevealSection className="lg:col-span-4">
-          <SectionHeading
-            label="About"
-            title="Who we are"
-            lead="Lamplit Labs builds the sovereign-AI lab Lamplit Light alongside practical tools for education, developer workflows, and compliance."
-          />
-        </RevealSection>
-
-        <RevealSection className="lg:col-span-8">
-          <dl className="grid gap-x-12 sm:grid-cols-2">
-            {aboutItems.map((item) => (
-              <div key={item.title} className="border-t border-border py-7">
-                <dt className="font-display text-xl font-semibold tracking-tight">
-                  {item.title}
-                </dt>
-                <dd className="mt-3 text-base leading-7 text-muted-foreground">
-                  {item.desc}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </RevealSection>
+      {/* Preserve bookmarks to the former story, timeline and AI sections. */}
+      <div id="our-story" className="mx-auto grid max-w-7xl scroll-mt-16 gap-5 px-4 py-14 sm:px-6 lg:grid-cols-3 lg:gap-16 lg:px-8 lg:py-20">
+        <h2 id="journey" className="scroll-mt-24 text-balance font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+          About Lamplit Labs
+        </h2>
+        <p className="max-w-2xl text-pretty text-lg leading-8 text-muted-foreground lg:col-span-2">
+          Lamplit Labs started in 2020 as a side project called bitesinbyte.
+          Today we build software in Germany, including a free citizenship test
+          app and Hive, an open-source tool for running coding agents. Our AI lab,{" "}
+          <Link id="ai" href="/ai" className="scroll-mt-32 text-primary underline underline-offset-4">
+            Lamplit Light
+          </Link>
+          , develops small models you can run on your own hardware.
+        </p>
       </div>
     </section>
   );

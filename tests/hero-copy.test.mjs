@@ -7,7 +7,7 @@
 // exist.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
@@ -18,23 +18,41 @@ const source = readFileSync(resolve(root, "lib/site-data.ts"), "utf8");
 const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 });
-const { products, productCategories } = await import(
+const { products, isProductLive } = await import(
   `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`
 );
 
 const heroText = hero.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").toLowerCase();
 const live = new Set(
-  [...productCategories, ...products.flatMap((p) => p.tags ?? [])].map((s) => s.toLowerCase()),
+  products.filter(isProductLive).flatMap((p) => [p.category, ...(p.tags ?? [])]).map((s) => s.toLowerCase()),
 );
+
+const home = resolve(root, "out/index.html");
+
+test("the homepage opens with search and live products before articles and About", { skip: !existsSync(home) }, () => {
+  const html = readFileSync(home, "utf8");
+  const main = html.match(/<main\b[^>]*>([\s\S]+?)<\/main>/)?.[1];
+  assert.ok(main);
+  assert.deepEqual([...main.matchAll(/<section\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1]),
+    ["products", "engineering", "about", "contact"]);
+  assert.match(main, /<h1\b[^>]*>[^]*?<\/h1>[^]*?id="product-search"[^]*?<h3\b/);
+  assert.doesNotMatch(main, /\/people\/|Pause stories|product-tag|in-development-whats-next/);
+  const catalogue = main.slice(0, main.indexOf('id="engineering"'));
+  const names = [...catalogue.matchAll(/<h3\b[^>]*>([^<]+)<\/h3>/g)].map((m) => m[1]);
+  assert.deepEqual(names.slice(0, 3), ["Leben in Deutschland", "Fachsprachprüfung", "Hive"]);
+  const liveCount = products.filter(isProductLive).length;
+  assert.deepEqual(names.slice(0, liveCount).sort(), products.filter(isProductLive).map((p) => p.name).sort());
+  for (const id of ["who-we-build-for", "our-story", "journey", "ai"]) {
+    assert.ok(main.includes(`id="${id}"`), `missing legacy anchor #${id}`);
+  }
+});
 
 // hero phrase -> catalog category/tag that backs it
 const claims = {
-  "ai lab": "ai",
-  "medical exam prep": "education",
-  "citizenship tools": "education",
-  "developer utilities": "developer tools",
-  azure: "azure",
-  compliance: "compliance",
+  "german exam prep": "education",
+  "tools for developers": "developer tools",
+  "coding assistants": "coding assistant",
+  "azure diagrams": "azure",
 };
 
 // "amistio" left this list on 2026-12-14: Amistio is a product again (animated

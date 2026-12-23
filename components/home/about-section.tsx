@@ -28,7 +28,7 @@ export function AboutSection() {
           <SectionHeading
             label="About"
             title="Who we are"
-            lead="Lamplit Labs builds the sovereign-AI lab Lamplit Light alongside practical tools for education, developer workflows, and compliance."
+            lead="Lamplit Labs builds Forge, custom small AI models you can self-host, alongside practical tools for education, developer workflows, and compliance."
           />
         </RevealSection>
 

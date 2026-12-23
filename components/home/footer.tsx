@@ -13,7 +13,7 @@ import { FooterNavLinks } from "@/components/home/footer-nav-links";
 import { CookieSettingsButton } from "@/components/cookie-consent";
 
 export function Footer({ wide = false }: { /** Line up with the homepage's wider column. */ wide?: boolean }) {
-  // The AI domain is only advertised in the footer once Lamplit Light is Live;
+  // The AI domain is only advertised in the footer once Forge is Live;
   // while In development the AI section alone carries the "coming to" copy.
   // The hostname is derived from the product's url in lib/site-data so the
   // footer never carries its own copy of the AI domain.

@@ -26,14 +26,15 @@ export const metadata: Metadata = {
     template: "%s | Lamplit Labs",
   },
   description:
-    "Lamplit Labs builds practical tools that solve real problems, including the sovereign-AI lab Lamplit Light, the offline German tutor Eszett, Kenntnistrainer, Fachsprachprüfung, Leben in Deutschland, Developer Tools, the open-source agent harness Hive, the animated greeting cards Amistio, EDMX Tools, Azure Draw.io Assets, and Azure Compliance Matrix.",
+    "Lamplit Labs builds practical tools that solve real problems, including Forge (custom small AI models you can self-host), the offline German tutor Eszett, Kenntnistrainer, Fachsprachprüfung, Leben in Deutschland, Developer Tools, the open-source agent harness Hive, the animated greeting cards Amistio, EDMX Tools, Azure Draw.io Assets, and Azure Compliance Matrix.",
   metadataBase: new URL("https://www.lamplitlabs.com"),
   // AdSense site verification only: no ad script is loaded on this site.
   other: { "google-adsense-account": "ca-pub-2889277787752693" },
   keywords: [
     "Lamplit Labs",
     "lamplitlabs",
-    "Lamplit Light",
+    "Forge",
+    "Forge by Lamplit Labs",
     "sovereign AI",
     "small language models",
     "on-device AI",
@@ -93,7 +94,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Lamplit Labs - Practical Tools for Real Problems",
     description:
-      "Lamplit Labs builds the sovereign-AI lab Lamplit Light, the offline German tutor Eszett, the open-source agent harness Hive, the animated greeting cards Amistio, and practical tools across education, developer workflows, and Azure compliance.",
+      "Lamplit Labs builds Forge (custom small AI models you can self-host), the offline German tutor Eszett, the open-source agent harness Hive, the animated greeting cards Amistio, and practical tools across education, developer workflows, and Azure compliance.",
     url: "https://www.lamplitlabs.com",
     siteName: "Lamplit Labs",
     type: "website",
@@ -111,7 +112,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Lamplit Labs - Practical Tools for Real Problems",
     description:
-      "Lamplit Labs builds the sovereign-AI lab Lamplit Light, the offline German tutor Eszett, the open-source agent harness Hive, the animated greeting cards Amistio, and practical tools across education, developer workflows, and Azure compliance.",
+      "Lamplit Labs builds Forge (custom small AI models you can self-host), the offline German tutor Eszett, the open-source agent harness Hive, the animated greeting cards Amistio, and practical tools across education, developer workflows, and Azure compliance.",
     images: ["/og-image.png"],
   },
   icons: {
@@ -134,7 +135,7 @@ const organizationJsonLd = {
   url: "https://www.lamplitlabs.com",
   logo: "https://www.lamplitlabs.com/icon-512.png",
   description:
-    "A technology organization building the sovereign-AI lab Lamplit Light and practical products for medical exam prep, citizenship, developer workflows, and Azure compliance.",
+    "A technology organization building Forge, custom small AI models you can self-host, and practical products for medical exam prep, citizenship, developer workflows, and Azure compliance.",
   foundingDate: "2020",
   sameAs: Object.values(socialLinks),
   contactPoint: {
@@ -150,7 +151,7 @@ const websiteJsonLd = {
   name: "Lamplit Labs",
   url: "https://www.lamplitlabs.com",
   description:
-    "Lamplit Labs builds the sovereign-AI lab Lamplit Light and practical tools for education, developer workflows, and compliance.",
+    "Lamplit Labs builds Forge, custom small AI models you can self-host, and practical tools for education, developer workflows, and compliance.",
   publisher: {
     "@type": "Organization",
     name: "Lamplit Labs",

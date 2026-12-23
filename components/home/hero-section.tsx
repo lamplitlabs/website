@@ -31,7 +31,7 @@ export function HeroSection() {
             className={`hero-entrance hero-entrance-1 group inline-flex max-w-full items-center gap-x-2 rounded-full border border-border bg-white/5 px-3.5 py-1.5 text-sm text-muted-foreground backdrop-blur-sm transition-colors hover:text-foreground ${focusRing}`}
           >
             <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-            <span className="font-medium text-foreground">New: Lamplit Light</span>
+            <span className="font-medium text-foreground">New: Forge</span>
             {/* On a phone the pill keeps to one line: the name and the arrow. */}
             <span className="hidden sm:inline">AI that runs where you are</span>
             <ArrowRight
@@ -48,7 +48,7 @@ export function HeroSection() {
           <p className="hero-entrance hero-entrance-3 mt-6 max-w-xl text-pretty text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
             Software for people with something real to get done: medical exam
             prep, citizenship tools, Azure and compliance references, developer
-            utilities, and an AI lab, Lamplit Light, whose models run on your
+            utilities, and Forge, custom small AI models you can self-host on your
             own hardware.
           </p>
 

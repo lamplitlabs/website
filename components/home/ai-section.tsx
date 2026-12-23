@@ -173,7 +173,7 @@ function ModelOnDeviceIllustration() {
     <div aria-hidden="true" className={styles.modelScene}>
       <div className={styles.sceneLabel}>
         <span className={styles.sceneIndicator} />
-        Lamplit Light
+        Forge
       </div>
       <div className={styles.modelFloor} />
       <div className={styles.modelOrbit} />
@@ -211,7 +211,7 @@ export function AiSection() {
     <section id="ai" className={`lab-grid border-t ${styles.section}`}>
       <div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
         <RevealSection className="mx-auto max-w-3xl text-center">
-          <SectionLabel>Lamplit Light &middot; our AI lab</SectionLabel>
+          <SectionLabel>Forge by Lamplit Labs &middot; our AI lab</SectionLabel>
           <h2 className={`${sectionTitleClass} mt-4`}>
             AI that runs{" "}
             <span className="lamplit-text">where you are.</span>
@@ -392,14 +392,14 @@ export function AiSection() {
                     trackingUrl={lightHomeUrl}
                     className={primaryCtaClassName}
                   >
-                    Explore Lamplit Light
+                    Explore Forge
                     <ArrowUpRight className="h-4 w-4" />
                   </OutboundLink>
                 ) : (
                   // The Light public site is not live yet: send visitors to the
                   // internal product page instead of a dead external link.
                   <Link href="/products/light" className={primaryCtaClassName}>
-                    Explore Lamplit Light
+                    Explore Forge
                     <ArrowUpRight className="h-4 w-4" />
                   </Link>
                 )}

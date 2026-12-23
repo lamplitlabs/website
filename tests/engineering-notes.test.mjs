@@ -25,6 +25,17 @@ test("homepage has the AdSense account tag once and no ad script", { skip: !exis
 test("privacy page links the blog notice", { skip: !existsSync("out/privacy.html") && !existsSync("out/privacy/index.html") }, () => {
   const f = existsSync("out/privacy.html") ? "out/privacy.html" : "out/privacy/index.html";
   const html = readFileSync(f, "utf8");
-  assert.ok(html.includes("https://blogs.lamplitlabs.com/privacy/"));
+
+  const hrefs = [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)].map((m) => m[1]);
+  const hasExpectedPrivacyLink = hrefs.some((href) => {
+    try {
+      const u = new URL(href);
+      return u.protocol === "https:" && u.hostname === "blogs.lamplitlabs.com" && u.pathname.replace(/\/+$/, "/") === "/privacy/";
+    } catch {
+      return false;
+    }
+  });
+
+  assert.ok(hasExpectedPrivacyLink);
   assert.ok(html.includes("No advertising on this site"));
 });

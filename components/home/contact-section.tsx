@@ -23,7 +23,7 @@ export function ContactSection() {
 
         <RevealSection className="min-w-0 lg:col-span-8">
           <p className="text-sm text-muted-foreground">
-            For products, partnerships and Lamplit Light pilots
+            For products, partnerships and Forge pilots
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-4">
             <OutboundLink

@@ -29,7 +29,7 @@ const live = new Set(
 
 // hero phrase -> catalog category/tag that backs it
 const claims = {
-  "ai lab": "ai",
+  "small ai models": "ai",
   "medical exam prep": "education",
   "citizenship tools": "education",
   "developer utilities": "developer tools",

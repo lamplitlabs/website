@@ -1,13 +1,12 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  FlaskConical,
+  Anvil,
   Gift,
   GraduationCap,
   HeartHandshake,
   Lamp,
   Lightbulb,
   Smartphone,
-  Sparkles,
   Stethoscope,
 } from "lucide-react";
 import { OutboundLink } from "@/components/outbound-link";
@@ -49,14 +48,14 @@ const milestones: Milestone[] = [
   },
   {
     year: "2026",
-    title: "Lamplit Light: our AI lab",
+    title: "Forge: our AI lab",
     desc: "We start building small, specialised models you host yourself - one model per job, each measured before it ships. AI that runs where you are.",
-    icon: Sparkles,
+    icon: Anvil,
   },
   {
     year: "2026",
     title: "Eszett: a German tutor on the phone",
-    desc: "Our first Lamplit Light model in people's hands: a 3B tutor that explains, corrects and rates German entirely on the phone. Website live, Android in testing.",
+    desc: "Our first Forge model in people's hands: a 3B tutor that explains, corrects and rates German entirely on the phone. Website live, Android in testing.",
     icon: Smartphone,
   },
   {
@@ -69,8 +68,8 @@ const milestones: Milestone[] = [
 
 const futurePillars = [
   {
-    icon: FlaskConical,
-    title: "Sovereign AI with Lamplit Light",
+    icon: Anvil,
+    title: "Self-hosted AI with Forge",
     desc: "Small models you own and run yourself - each built for one job, measured against release gates and an independent judge panel before it ships.",
   },
   {
@@ -179,7 +178,7 @@ export function JourneySection() {
                   A lab in the truest sense
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  As our name promises, we&apos;re going deeper: with Lamplit Light
+                  As our name promises, we&apos;re going deeper: with Forge
                   we research how models are built, trained and measured - and
                   ship that knowledge as models you can run where your data
                   lives, alongside practical tools that put it to work for
@@ -223,7 +222,7 @@ export function JourneySection() {
                     href="#ai"
                     className="font-medium text-primary underline-offset-4 hover:underline"
                   >
-                    Meet Lamplit Light &rarr;
+                    Meet Forge &rarr;
                   </a>
                 </p>
               </div>

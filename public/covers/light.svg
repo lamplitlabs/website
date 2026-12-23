@@ -7,7 +7,7 @@
   role="img"
   aria-labelledby="light-cover-title light-cover-description"
 >
-  <title id="light-cover-title">Lamplit Light sovereign AI models</title>
+  <title id="light-cover-title">Forge by Lamplit Labs: custom small AI models</title>
   <desc id="light-cover-description">
     Verified knowledge flows through training, a release gate and compression
     into a small amber model core inside a device, ready to run in self-hosted runtimes.
@@ -52,7 +52,7 @@
 
   <g font-family="Inter, system-ui, sans-serif">
     <text x="64" y="55" fill="#FFFFFF" fill-opacity="0.92" font-size="25" font-weight="700" letter-spacing="3">
-      LAMPLIT LIGHT
+      FORGE
     </text>
     <g transform="translate(596 30)">
       <rect width="140" height="30" rx="15" fill="#F5C46B" fill-opacity="0.1" stroke="#F5C46B" stroke-opacity="0.44" />

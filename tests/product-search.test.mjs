@@ -997,6 +997,28 @@ test("request words are dropped only when the full query finds nothing: 'show me
   for (const slug of slugs("i want ai")) assert.ok(slugs("ai").includes(slug), `${slug} matches "ai"`);
 });
 
+test("request words at the edges of a query never narrow it: 'find azure', 'i want azure', 'show me german'", () => {
+  const slugs = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
+
+  // A request word that also appears in some product's copy must not turn the
+  // search into "the term AND the request word": the visitor asked for the term.
+  assert.ok(slugs("azure").length > 1);
+  assert.deepEqual(slugs("find azure"), slugs("azure"));
+  assert.deepEqual(slugs("i want azure"), slugs("azure"));
+  assert.deepEqual(slugs("show me azure"), slugs("azure"));
+  assert.deepEqual(slugs("azure please"), slugs("azure"));
+  assert.ok(slugs("german").length > 1);
+  assert.deepEqual(slugs("show me german"), slugs("german"));
+  assert.deepEqual(slugs("find german"), slugs("german"));
+  assert.deepEqual(slugs("i want german please"), slugs("german"));
+
+  // Only the edges are trimmed: a word that is not a request word still has to match.
+  assert.deepEqual(slugs("find azure zzqxnosuch"), []);
+  assert.deepEqual(slugs("show me zzqxnosuch"), []);
+  // Single letters are not request words on their own: "i want ai" keeps "ai".
+  assert.deepEqual(slugs("i want ai"), slugs("ai"));
+});
+
 test("a word from an in-development product's roadmap note finds it: 'android', 'google play'", () => {
   const slugs = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
   const eszett = products.find((p) => p.slug === "eszett");

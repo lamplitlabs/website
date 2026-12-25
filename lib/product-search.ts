@@ -671,9 +671,32 @@ const REQUEST_WORDS = new Set([
   "my",
 ]);
 
+// The query's words without the request words that open or close it ("find
+// azure", "i want azure", "show me german", "azure please"): a leading run of
+// REQUEST_WORDS (an opening "i" counts when a request word follows it, as in
+// "i want", "i need") and a trailing run. Words in the middle are kept, so
+// "interface for azure" keeps "for". Empty when every word is a request word.
+function trimRequestEdges(words: string[]): string[] {
+  let start = 0;
+  while (
+    start < words.length &&
+    (REQUEST_WORDS.has(words[start]) ||
+      (words[start] === "i" && REQUEST_WORDS.has(words[start + 1] ?? "")))
+  ) {
+    start += 1;
+  }
+  let end = words.length;
+  while (end > start && REQUEST_WORDS.has(words[end - 1])) end -= 1;
+  return words.slice(start, end);
+}
+
 /**
  * The products a query lists in the grid, ranked. Every query word must match
- * (AND). When that finds nothing, the query is searched again with its request
+ * (AND). Request words that open or close the query are trimmed first
+ * (trimRequestEdges), so "find azure" and "show me german" list what "azure"
+ * and "german" list even where "find" or "show" is in some product's copy;
+ * when the trimmed query finds nothing the whole query is searched. When that
+ * finds nothing too, the query is searched again with its request
  * words (REQUEST_WORDS) removed, so "show me azure" lists what "azure" lists;
  * a query of request words only keeps its own (strict) result. A query whose
  * sides are joined by "or", "vs" or "versus" ("hive or amistio") lists every
@@ -685,9 +708,14 @@ export function filterProductsByQuery<T extends SearchableProduct>(
 ): T[] {
   const either = filterEitherSide(products, query);
   if (either) return either;
+  const words = queryWords(query);
+  const core = trimRequestEdges(words);
+  if (core.length > 0 && core.length < words.length) {
+    const found = filterProductsStrictly(products, core.join(" "));
+    if (found.length > 0) return found;
+  }
   const matches = filterProductsStrictly(products, query);
   if (matches.length > 0) return matches;
-  const words = queryWords(query);
   const kept = words.filter((word) => !REQUEST_WORDS.has(word));
   if (kept.length === 0 || kept.length === words.length) return matches;
   return filterProductsStrictly(products, kept.join(" "));

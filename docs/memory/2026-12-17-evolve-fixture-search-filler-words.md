@@ -44,6 +44,11 @@ with a letter or digit): 38 terms at `efd31f4`. Each is wrapped ten ways ("show 
   where the full query already finds something through a looser match, typo tolerance or a
   request word that is also in the copy. A full fix may rank them better. Adding these words to
   copy or tags to raise the count is not an honest move.
+- 2026-12-25: those misses are fixed by trimming request words only at the query's edges
+  (`trimRequestEdges` in `lib/product-search.ts`, an opening "i" counts before a request word)
+  and searching the trimmed query first. Middle words stay, so the spelled-acronyms queries keep
+  "of"/"for". Fixture 91 -> 100, every other fixture unchanged. The test "request words at the
+  edges of a query never narrow it" in `tests/product-search.test.mjs` keeps it covered.
 - To score by hand: `sqlite3 -readonly ~/.hive/hive.sqlite "select scorer_cmd from evolution_fixtures
   where name='behaviour-search-filler-words'"`. Replace any leading `pulse ` with `hive ` and run it
   from the tree root. It needs node >= 22.18 (`/usr/local/bin/node`), and the scorer falls back to

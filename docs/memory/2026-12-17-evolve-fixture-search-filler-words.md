@@ -49,6 +49,10 @@ with a letter or digit): 38 terms at `efd31f4`. Each is wrapped ten ways ("show 
   and searching the trimmed query first. Middle words stay, so the spelled-acronyms queries keep
   "of"/"for". Fixture 91 -> 100, every other fixture unchanged. The test "request words at the
   edges of a query never narrow it" in `tests/product-search.test.mjs` keeps it covered.
+- 2026-12-26: whole questions ("what do you have for developers", "can you show me azure") still
+  found nothing or too little, so REQUEST_WORDS also holds "do", "does", "you", "have", "can",
+  "could", "anything", "hi", "hello" and "hey". The test "a whole sentence asks for its subject"
+  keeps it covered.
 - To score by hand: `sqlite3 -readonly ~/.hive/hive.sqlite "select scorer_cmd from evolution_fixtures
   where name='behaviour-search-filler-words'"`. Replace any leading `pulse ` with `hive ` and run it
   from the tree root. It needs node >= 22.18 (`/usr/local/bin/node`), and the scorer falls back to

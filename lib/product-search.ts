@@ -542,6 +542,9 @@ function productCopyWords(product: SearchableProduct): Set<string> {
 // inside common words (cli in "click", ide in "guide", sso in
 // "associations") are left out, since typing their phrase would list
 // products that never mention it.
+// "phone" is the one entry that is not an acronym: the copy says "phone" and
+// never "cell", so "cell phone" lists what "phone" lists. "cell" alone still
+// finds nothing.
 const SPELLED_ACRONYMS: Record<string, string> = {
   ai: "artificial intelligence",
   api: "application programming interface",
@@ -552,6 +555,7 @@ const SPELLED_ACRONYMS: Record<string, string> = {
   ocr: "optical character recognition",
   onnx: "open neural network exchange",
   pci: "payment card industry",
+  phone: "cell phone",
   pwa: "progressive web app",
   sdk: "software development kit",
   uuid: "universally unique identifier",

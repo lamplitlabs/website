@@ -3,7 +3,12 @@
 **Date:** 2026-12-25  
 **Type:** Convention  
 **Scope:** Home-page product search (`lib/product-search.ts`, `components/product-grid.tsx`), self-improvement loop fixtures  
-**Resolution:** open (RSI sitting 66 registered the fixture; 91 at `067e5b2`, isolated `hive evolve measure --tree` 0.9100)
+**Resolution:** open (RSI sitting 66 registered the fixture; 91 at `067e5b2`, isolated `hive evolve measure --tree` 0.9100)  
+**Update 2026-12-26 (RSI sitting 67):** resolved, 91 to 100. A match across a word gap in body copy
+must now end where a word ends (names and tags may still be typed joined and half finished), and
+products whose tag or category starts with the typed letters come before products that only mention
+the word. The status badge is left out of that rule, or "deve" would lift "In development" products
+above Developer Tools.
 
 ## Summary
 

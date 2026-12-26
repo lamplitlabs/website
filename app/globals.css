@@ -2,6 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+/* System fonts sized like Inter and Fraunces, so text keeps its place while the
+   font files load. The numbers are the ones next/font/google generated; the ones
+   next/font/local works out differ and shift the page. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+  size-adjust: 107.12%;
+}
+@font-face {
+  font-family: "Fraunces Fallback";
+  src: local("Times New Roman");
+  ascent-override: 84.71%;
+  descent-override: 22.09%;
+  line-gap-override: 0%;
+  size-adjust: 115.45%;
+}
+
 @layer base {
   :root {
     --background: 40 20% 99%;

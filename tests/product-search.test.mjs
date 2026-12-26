@@ -1082,3 +1082,31 @@ test("an audience card's name finds the products that card links to: 'friends an
   assert.match(section, /const catalogue = withAudienceNames\(products\)/);
   assert.match(section, /<ProductGrid products=\{catalogue\} \/>/);
 });
+
+test("a half-typed word lists the products whose labels start with it first, and none through a word gap", () => {
+  const slugs = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
+
+  // "for Germany" and "for Goethe" are not "forge" half typed.
+  assert.deepEqual(slugs("forg"), ["light"]);
+  assert.deepEqual(slugs("forge"), ["light"]);
+
+  // The product with the label comes before those that only mention the word.
+  assert.equal(slugs("lang")[0], "fachsprachprufung", "tag Language");
+  assert.equal(slugs("card")[0], "amistio", "tag Cards");
+  assert.deepEqual(slugs("germ").slice(0, 2).sort(), ["eszett", "leben-in-deutschland"]);
+  // "deve" is on its way to Developer Tools, not to the "In development" badge.
+  assert.deepEqual(slugs("deve").slice(0, 3).sort(), ["developer-tools", "edmx-tools", "hive"]);
+  // The finished word keeps the same two products first.
+  assert.deepEqual(slugs("german").slice(0, 2), ["eszett", "leben-in-deutschland"]);
+
+  // Ranking adds and removes nothing.
+  assert.ok(slugs("lang").includes("light"), "'lang' still lists products that mention language");
+
+  // Names and tags typed joined are still found while half typed, and whole
+  // words of the copy typed joined are still found.
+  assert.equal(slugs("edmxto")[0], "edmx-tools");
+  assert.equal(slugs("azuredrawioas")[0], "azure-drawio-assets");
+  const copy = [{ name: "Zeta", description: "Runs in your private cloud." }];
+  assert.equal(filterProductsByQuery(copy, "privatecloud").length, 1);
+  assert.equal(filterProductsByQuery(copy, "privateclo").length, 0);
+});

@@ -41,7 +41,9 @@
  * well, so a product name typed joined, the way it appears in a hashtag
  * ("edmxtools", "azuredrawioassets", "azurecompliancematrix"), still finds it.
  * A match that runs across a word gap counts only when it starts at the
- * start of a word: "agets" is not found inside "langu|age t|utor" and
+ * start of a word and, outside the name and the tags, ends at the end of one
+ * ("forge" is not found in "for Ge|rmany"): "agets" is not found inside
+ * "langu|age t|utor" and
  * "assts" not inside "schem|as st|raightforward", so those typos get the
  * did-you-mean correction ("agents", "assets") instead of an unrelated hit.
  *
@@ -91,7 +93,9 @@
  * match more of the query words come next, so "security" lists
  * Security-tagged products before products that only mention security in
  * their description, and "live" lists Live products before one whose copy
- * says it "lives on your phone". The sort is stable, so
+ * says it "lives on your phone". Products with a tag or category that starts
+ * with the typed letters come after those ("lang" lists the Language chip's product
+ * before products that only mention a language). The sort is stable, so
  * products that rank equally (and every product for a blank query) keep their
  * catalogue order.
  *
@@ -272,10 +276,11 @@ function searchableText(product: SearchableProduct): string[] {
 
 // A field with every non-alphanumeric character removed, spaces included
 // ("edmxtools" for "EDMX Tools"), and the offsets in it where a word of the
-// field begins.
-type JoinedField = { text: string; wordStarts: Set<number> };
+// field begins. A label (the name or a tag) may be typed joined and half
+// finished ("edmxto"); body copy needs whole words (see matchesJoined).
+type JoinedField = { text: string; wordStarts: Set<number>; label: boolean };
 
-function joinedField(field: string): JoinedField {
+function joinedField(field: string, label = false): JoinedField {
   const words = field.split(NON_ALPHANUMERIC).filter(Boolean);
   const wordStarts = new Set<number>();
   let offset = 0;
@@ -283,11 +288,19 @@ function joinedField(field: string): JoinedField {
     wordStarts.add(offset);
     offset += word.length;
   }
-  return { text: words.join(""), wordStarts };
+  return { text: words.join(""), wordStarts, label };
 }
 
 function joinedFields(product: SearchableProduct): JoinedField[] {
-  return searchableText(product).map(joinedField);
+  const labels = searchableText({
+    name: product.name,
+    description: "",
+    tags: product.tags,
+  });
+  return [
+    ...labels.map((field) => joinedField(field, true)),
+    ...searchableText(product).map((field) => joinedField(field)),
+  ];
 }
 
 // Where a typed word of MIN_WORD_START_LENGTH letters or more may match: at
@@ -353,13 +366,25 @@ function germanWords(product: SearchableProduct): string[] {
 // that run across a word gap: without the rule, "agets" would hit
 // "languagetutor" and "assts" would hit "schemasstraightforward", hiding the
 // spelling suggestion for "agents" and "assets" behind an unrelated product.
+// In body copy the match must also end where a word ends: the grid filters on
+// every keystroke, and "forg" or "forge" on the way to Forge would otherwise
+// list products whose copy says "for Germany". A name or a tag is matched half
+// typed too, so "edmxto" keeps finding EDMX Tools.
 function matchesJoined(joined: JoinedField, form: string): boolean {
   for (
     let at = joined.text.indexOf(form);
     at !== -1;
     at = joined.text.indexOf(form, at + 1)
   ) {
-    if (joined.wordStarts.has(at)) return true;
+    if (!joined.wordStarts.has(at)) continue;
+    const end = at + form.length;
+    if (
+      joined.label ||
+      end === joined.text.length ||
+      joined.wordStarts.has(end)
+    ) {
+      return true;
+    }
   }
   return false;
 }
@@ -797,7 +822,8 @@ function filterProductsStrictly<T extends SearchableProduct>(
   return rankMatches(matches, words);
 }
 
-// Text matches ranked by name hits, then label hits, then catalogue order.
+// Text matches ranked by name hits, then whole-word label hits, then tags and
+// categories that start with the typed letters, then catalogue order.
 function rankMatches<T extends SearchableProduct>(
   matches: T[],
   words: string[]
@@ -810,7 +836,7 @@ function rankMatches<T extends SearchableProduct>(
   // "EDMX Tools" and puts it above products that only mention the words.
   const nameHits = (product: SearchableProduct) => {
     const name = fold(product.name);
-    const joined = joinedField(name);
+    const joined = joinedField(name, true);
     const german = germanWords({ name: product.name, description: "" });
     return countHits((word) =>
       wordForms(word).some(
@@ -845,14 +871,36 @@ function rankMatches<T extends SearchableProduct>(
       wordForms(word).some((form) => tagWords.has(form))
     );
   };
+  // While a label is still being typed ("lang", "germ", "card") no whole word
+  // of it matches yet: the products that carry a label starting with those
+  // letters come before the ones that only mention the word in their copy. The
+  // status badge is left out: "deve" is on its way to "Developer Tools", not
+  // to the "In development" badge.
+  const labelStartHits = (product: SearchableProduct) => {
+    const labels = [...(product.tags ?? []), product.category ?? ""].map(fold);
+    return countHits((word) =>
+      wordForms(word).some(
+        (form) =>
+          form.length >= MIN_WORD_START_LENGTH &&
+          labels.some((label) => matchesAtWordStart(label, form))
+      )
+    );
+  };
   return matches
     .map((product, index) => ({
       product,
       index,
       hits: nameHits(product),
       tags: tagHits(product),
+      starts: labelStartHits(product),
     }))
-    .sort((a, b) => b.hits - a.hits || b.tags - a.tags || a.index - b.index)
+    .sort(
+      (a, b) =>
+        b.hits - a.hits ||
+        b.tags - a.tags ||
+        b.starts - a.starts ||
+        a.index - b.index
+    )
     .map(({ product }) => product);
 }
 

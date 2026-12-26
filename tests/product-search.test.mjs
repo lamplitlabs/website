@@ -1019,6 +1019,25 @@ test("request words at the edges of a query never narrow it: 'find azure', 'i wa
   assert.deepEqual(slugs("i want ai"), slugs("ai"));
 });
 
+test("a whole sentence asks for its subject: 'what do you have for developers', 'can you show me azure'", () => {
+  const slugs = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
+  for (const [sentence, term] of [
+    ["what do you have for developers", "developers"],
+    ["do you have something for german", "german"],
+    ["does anything here help with compliance", "compliance"],
+    ["can you show me azure", "azure"],
+    ["could you find azure", "azure"],
+    ["hi, anything for azure?", "azure"],
+    ["hello, do you have anything for german?", "german"],
+  ]) {
+    assert.ok(slugs(term).length > 0, `"${term}" finds something`);
+    assert.deepEqual(slugs(sentence), slugs(term), sentence);
+  }
+  // A word the visitor meant still has to match.
+  assert.deepEqual(slugs("do you have zzqxnosuch"), []);
+  assert.deepEqual(slugs("can you show me azure zzqxnosuch"), []);
+});
+
 test("a word from an in-development product's roadmap note finds it: 'android', 'google play'", () => {
   const slugs = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
   const eszett = products.find((p) => p.slug === "eszett");

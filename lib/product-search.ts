@@ -669,6 +669,16 @@ const REQUEST_WORDS = new Set([
   "to",
   "of",
   "my",
+  "do",
+  "does",
+  "you",
+  "have",
+  "can",
+  "could",
+  "anything",
+  "hi",
+  "hello",
+  "hey",
 ]);
 
 // The query's words without the request words that open or close it ("find

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Script from "next/script";
 import { getConsent } from "@/components/cookie-consent";
+import { applyGaConsent } from "@/lib/ga-opt-out";
 
 const GA_ID = "G-F9EC1KWJNY";
 
@@ -11,12 +12,19 @@ export function GoogleAnalytics() {
 
   useEffect(() => {
     function check() {
-      setAllowed(getConsent() === "accepted");
+      const accepted = getConsent() === "accepted";
+      applyGaConsent(GA_ID, accepted, window, document, window.location.hostname);
+      setAllowed(accepted);
     }
 
     check();
     window.addEventListener("consent-change", check);
-    return () => window.removeEventListener("consent-change", check);
+    // The choice can also change in another tab.
+    window.addEventListener("storage", check);
+    return () => {
+      window.removeEventListener("consent-change", check);
+      window.removeEventListener("storage", check);
+    };
   }, []);
 
   if (!allowed) return null;

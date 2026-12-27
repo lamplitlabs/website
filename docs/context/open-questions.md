@@ -16,6 +16,7 @@ here with a link to that ADR.
 | 5 | [x] Are analytics, monitoring or error-tracking integrations planned, and are there conversion goals to instrument? — Resolved by shipped code: Plausible and Google Analytics 4 are integrated in [`app/layout.tsx`](../../app/layout.tsx) and [`components/google-analytics.tsx`](../../components/google-analytics.tsx), gated by cookie consent ([`components/cookie-consent.tsx`](../../components/cookie-consent.tsx)). No dedicated ADR exists; error tracking and conversion goals remain unplanned and would need a new owner question. | Privacy posture, third-party scripts and cost | (closed) |
 | 6 | [ ] Should the website support multiple languages (i18n)? Some products target German-speaking users. | Product scope and content ownership | An i18n ADR and routing/content plan |
 | 7 | [ ] Should product detail pages add a public roadmap or changelog beyond category-based discovery? | Product scope | A feature spec for product pages; depends on question 1 |
+| 8 | [ ] Should an in-development product page link to its `trackingDoc`? Today this affects only Forge (`/products/light`). | Product surface; the guard in `tests/site-data.test.mjs` requires an ADR | The tested patch in [`2026-12-27-adr-draft-tracking-doc-link.md`](../plans/2026-12-27-adr-draft-tracking-doc-link.md) |
 
 ## How to use this file
 

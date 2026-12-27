@@ -13,12 +13,12 @@ if [ -z "$MISE_BIN" ]; then
   done
 fi
 if [ -z "${MISE_SHELL:-}" ] && [ -n "$MISE_BIN" ] && [ -z "${VERIFY_IN_MISE:-}" ]; then
-  VERIFY_IN_MISE=1 exec "$MISE_BIN" exec node@20.20.2 npm@10.9.9 -- sh "$0" "$@"
+  VERIFY_IN_MISE=1 exec "$MISE_BIN" exec node@24.22.2 npm@10.9.9 -- sh "$0" "$@"
 fi
 # Without mise the toolchain must already be on PATH; say so instead of a bare
 # "npm: command not found".
 if ! command -v npm >/dev/null 2>&1; then
-  echo "verify: npm not on PATH and mise not found (PATH=$PATH); install mise or put node@20.20.2/npm@10.9.9 on PATH" >&2
+  echo "verify: npm not on PATH and mise not found (PATH=$PATH); install mise or put node@24.22.2/npm@10.9.9 on PATH" >&2
   exit 1
 fi
 # A bare or partial node_modules (no next binary) means deps are not installed.

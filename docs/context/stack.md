@@ -2,8 +2,8 @@
 
 ## Core Framework & Language
 
-- **Node.js:** 24.x only (`engines` in `package.json` is `24.x` (Vercel requires Node 24; 20.x is discontinued there), `.nvmrc` names the same major (`24`)). The Pulse CTX-environment recipe still pins `node@v20.20.2` (owner-set, ADR-026); until it moves to a 24.x release, `npm ci` in agent clones emits an EBADENGINE warning (non-fatal). Tooling note: local contributors may use nvm with `.nvmrc` (`nvm use`), while Pulse agent clones provision Node via mise per the CTX-environment recipe (ADR-026); neither tool is mandatory, but both should resolve to Node 24.
-- **Runtime:** Next.js 15.5.25 with static export (`output: "export"` in `next.config.js`)
+- **Node.js:** 24.x only (`engines` in `package.json` is `24.x` (Vercel requires Node 24; 20.x is discontinued there), `.nvmrc` names the same major (`24`)). The CTX-environment recipe (ADR-026) pins `node@v24.22.2` and `npm@10.9.9` for agent clones, as `tools/verify.sh` does. `.github/workflows/ci.yml` still runs pull-request checks on Node 20 (owner-only path). Tooling note: local contributors may use nvm with `.nvmrc` (`nvm use`), while Pulse agent clones provision Node via mise per the CTX-environment recipe (ADR-026); neither tool is mandatory, but both should resolve to Node 24.
+- **Runtime:** Next.js 15.5.28 with static export (`output: "export"` in `next.config.js`)
 - **Language:** TypeScript ^5.6.3 (strict mode; resolves to 5.9.3 at time of writing)
 - **Package Manager:** npm (lock file tracked)
 
@@ -11,7 +11,7 @@
 
 ### UI Framework & Styling
 - **React:** 19.2.8
-- **Next.js:** 15.5.25 (App Router, React Server Components by default)
+- **Next.js:** 15.5.28 (App Router, React Server Components by default)
 - **Tailwind CSS:** 3.4.17 + tailwindcss-animate
 - **Component Library:** shadcn/ui patterns (using `@radix-ui/react-slot`, `clsx`, `class-variance-authority`, `tailwind-merge`)
 - **Icons:** lucide-react 0.469.0
@@ -100,7 +100,7 @@ See `.github/workflows/ci.yml` and `.github/workflows/deploy-web-vercel.yml` for
 
 | Package | Version | Purpose | Notes |
 |---------|---------|---------|-------|
-| next | 15.5.25 | Web framework | Static export with App Router |
+| next | 15.5.28 | Web framework | Static export with App Router |
 | react | 19.2.8 | UI library | Server & client components |
 | typescript | ^5.6.3 | Type safety | Strict mode (resolves to 5.9.3) |
 | tailwindcss | ^3.4.17 | Styling | Utility-first CSS (resolves to 3.4.19) |
@@ -120,7 +120,7 @@ Both `package.json` and `tools/vercel-cli/package.json` carry an npm `overrides`
 2. **No API routes** — This is a static site; external APIs only
 3. **No database** — All content is static or fetched from external sources
 4. **Node version lock** — `.nvmrc` specifies Node 24; the deploy workflow reads it (`node-version-file`)
-5. **Pulse environment recipe** — the Pulse environment recipe (`CTX-environment`, ADR-026) is owner-set and currently pins `node@v20.20.2`, which is outside `package.json` `engines.node` (`24.x`) and `.nvmrc` (`24`); `npm ci` in agent clones therefore emits a non-fatal `EBADENGINE` warning until the owner moves the recipe to a 24.x release
+5. **CI Node version** — `.github/workflows/ci.yml` sets `node-version: 20`, unlike the deploy workflow, so pull requests are checked on an older major than the site deploys with; only the owner edits `.github/`
 
 ## Development Workflow
 

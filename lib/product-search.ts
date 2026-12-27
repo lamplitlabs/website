@@ -33,6 +33,11 @@
  * (see wordForms), so "learning", "tested" and "developing" find what
  * "learn", "test" and "develop" find.
  *
+ * A few everyday other names match as the catalogue's own word (see
+ * OTHER_NAMES): "dotnet", "xmas", "bday", "smartphone", "on-premises",
+ * "physician", "marriage" and "programmer" list what ".net", "christmas",
+ * "birthday", "phone", "on-prem", "doctor", "wedding" and "developer" list.
+ *
  * Punctuation inside the copy is optional for the visitor: each field is also
  * matched with every character that is not a letter, digit or whitespace
  * removed, so "drawio" finds "Draw.io", "ondevice" finds "On-device" and
@@ -487,12 +492,33 @@ function droppedEForms(word: string): string[] {
   return [`${stem}ing`, `${stem}ed`];
 }
 
+// Everyday other names for a word the catalogue writes its own way, so a
+// visitor who types "xmas card" or "dotnet" finds what "christmas card" or
+// ".net" finds. Each name is a single query word in the singular (its plural
+// counts too) and maps to the catalogue's word as a query word: "on-premises"
+// is split at its hyphen, so "premise" stands for the "prem" of "on-prem". A
+// catalogue word must not be a name here as well. A Map, not an object, so a
+// typed "constructor" finds no entry.
+const OTHER_NAMES = new Map([
+  ["dotnet", "net"],
+  ["xmas", "christmas"],
+  ["bday", "birthday"],
+  ["smartphone", "phone"],
+  ["cellphone", "phone"],
+  ["premise", "prem"],
+  ["physician", "doctor"],
+  ["marriage", "wedding"],
+  ["programmer", "developer"],
+]);
+
 // Every spelling a query word may match: as typed, without its plural ending,
 // the -ing and -ed forms of a verb that drops its "e" ("code" also matches
 // "coding"; see droppedEForms), and the base verb of either ("trainings" ->
 // "training" -> "train"), then
 // the same in the other English spelling ("specialized" also matches
-// "specialised", "catalogue" also "catalog"; see otherSpelling).
+// "specialised", "catalogue" also "catalog"; see otherSpelling), then every
+// spelling of the catalogue's word for it ("xmas" also matches "christmas";
+// see OTHER_NAMES).
 // Matching and ranking both use these, so a plural lists exactly the products
 // its singular lists, in the same order, "learning" finds what "learn"
 // finds, and a US or UK spelling finds what the copy's own spelling finds.
@@ -508,6 +534,8 @@ function wordForms(word: string): string[] {
     const other = otherSpelling(spelled);
     if (other) add(verbForms(other));
   }
+  const name = OTHER_NAMES.get(word) ?? OTHER_NAMES.get(singular);
+  if (name) add(wordForms(name));
   return forms;
 }
 

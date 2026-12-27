@@ -616,14 +616,25 @@ const SPELLED_ACRONYMS: Record<string, string> = {
   xml: "extensible markup language",
 };
 
-// The table as [acronym, phrase words], longest phrase first, so the longest
-// phrase typed wins where two would start at the same word.
-const SPELLED_PHRASES: [string, string[]][] = Object.entries(SPELLED_ACRONYMS)
-  .map(([acronym, phrase]): [string, string[]] => [acronym, phrase.split(" ")])
+// Everyday other names of two words, as [catalogue word, name]: the phrase
+// counterpart of OTHER_NAMES, matched like a spelled acronym. A visitor who
+// types "mobile phone" finds what "phone" finds, while "mobile" alone still
+// lists nothing, since the copy never uses it.
+const OTHER_NAME_PHRASES: [string, string][] = [["phone", "mobile phone"]];
+
+// Both tables as [acronym or catalogue word, phrase words], longest phrase
+// first, so the longest phrase typed wins where two would start at the same
+// word.
+const SPELLED_PHRASES: [string, string[]][] = [
+  ...Object.entries(SPELLED_ACRONYMS),
+  ...OTHER_NAME_PHRASES,
+]
+  .map(([word, phrase]): [string, string[]] => [word, phrase.split(" ")])
   .sort((a, b) => b[1].length - a[1].length);
 
-// One unit of the AND match: a single query word, or the words of a spelled
-// phrase together with its acronym (see SPELLED_ACRONYMS).
+// One unit of the AND match: a single query word, or the words of a phrase
+// together with the acronym (SPELLED_ACRONYMS) or catalogue word
+// (OTHER_NAME_PHRASES) it stands for.
 type QueryTerm = { words: string[]; acronym?: string };
 
 function queryTerms(words: string[]): QueryTerm[] {

@@ -37,6 +37,7 @@
  * OTHER_NAMES): "dotnet", "xmas", "bday", "smartphone", "on-premises",
  * "physician", "marriage" and "programmer" list what ".net", "christmas",
  * "birthday", "phone", "on-prem", "doctor", "wedding" and "developer" list.
+ * "guid" lists what "uuid" lists, and still "guide" and "guided" as typed.
  *
  * Punctuation inside the copy is optional for the visitor: each field is also
  * matched with every character that is not a letter, digit or whitespace
@@ -509,6 +510,7 @@ const OTHER_NAMES = new Map([
   ["physician", "doctor"],
   ["marriage", "wedding"],
   ["programmer", "developer"],
+  ["guid", "uuid"],
 ]);
 
 // Every spelling a query word may match: as typed, without its plural ending,

@@ -70,7 +70,7 @@ The smoke tests live in `tests/` and need no extra dependencies. `npm test` runs
 
 ```
 app/            → Next.js app directory (pages, layout, global styles)
-components/     → UI components (product grid, hero globe, social bar, etc.)
+components/     → UI components (product grid, workbench, header and footer, etc.)
 hooks/          → Custom React hooks
 lib/            → Utility functions
 public/         → Static assets (favicons, product cover SVGs, OG image)

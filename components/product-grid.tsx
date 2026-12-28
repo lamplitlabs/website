@@ -170,8 +170,14 @@ export function ProductGrid({ products }: { products: GridProduct[] }) {
   // One stray or misspelled word ("drawio zzz") should not empty the grid:
   // when the strict AND match finds nothing, list what the query finds with
   // one word dropped, under an explicit "showing results for" hint.
+  // A search that only misses because of the selected category must not claim
+  // that nothing matches: count the matches elsewhere and offer them.
+  const elsewhereCount =
+    filteredProducts.length === 0 && hasQuery && activeCategory !== "All"
+      ? filterProductsByQuery(products, query).length
+      : 0;
   const suggestion =
-    filteredProducts.length === 0 && hasQuery
+    filteredProducts.length === 0 && hasQuery && elsewhereCount === 0
       ? suggestProductQuery(categoryProducts, query)
       : null;
   const shownProducts = suggestion ? suggestion.products : filteredProducts;
@@ -225,7 +231,21 @@ export function ProductGrid({ products }: { products: GridProduct[] }) {
             suggestion ? "mb-4" : "py-4"
           )}
         >
-          {hasQuery ? (
+          {elsewhereCount > 0 ? (
+            <>
+              No products in {activeCategory} match “{query.trim()}”.{" "}
+              <button
+                type="button"
+                data-testid="product-search-all-categories"
+                onClick={() => setActiveCategory("All")}
+                className="text-primary"
+              >
+                Show {elsewhereCount} {elsewhereCount === 1 ? "match" : "matches"} in
+                other categories
+              </button>{" "}
+              <span aria-hidden="true">·</span>
+            </>
+          ) : hasQuery ? (
             suggestion ? (
               <>
                 No products match “{query.trim()}”. Showing results for{" "}

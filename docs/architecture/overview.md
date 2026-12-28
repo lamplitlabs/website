@@ -24,8 +24,8 @@ A static, fast-loading corporate website showcasing Lamplit Labs and its product
     │                                    │
     │  • Layout & Theme                  │
     │  • Product grid & details          │
-    │  • Hero, why, AI sections          │
-    │  • About, journey, contact links   │
+    │  • Hero, products, engineering     │
+    │    notes, about, contact sections  │
     └────────────────────────────────────┘
                  │
         ┌────────┴─────────┐

@@ -33,6 +33,12 @@ export interface Product {
   slug: string;
   name: string;
   title: string;
+  /**
+   * The line printed under the name on the product's catalogue card: what a
+   * visitor does with it, in a few words. The card shows `title` when unset.
+   * Search reads it (lib/product-search.ts), so the words on a card find it.
+   */
+  task?: string;
   description: string;
   longDescription: string;
   url: string;
@@ -207,6 +213,7 @@ export const products: Product[] = [
     slug: "light",
     name: "Forge",
     title: "AI that runs where you are",
+    task: "Explore plans for small AI models you can host.",
     description:
       "Custom small AI models you can self-host in the browser, on a laptop, on-prem, in your private cloud, inside your app, or on the edge. Your data never leaves.",
     longDescription:
@@ -274,6 +281,7 @@ export const products: Product[] = [
     lastUpdated: "2026-10-07",
     name: "Kenntnistrainer",
     title: "AI-powered Kenntnisprüfung simulation and training",
+    task: "Practice clinical cases for Germany’s Kenntnisprüfung.",
     description:
       "Kenntnisprüfung preparation with AI simulation: a structured 7-step case flow, AI feedback, spaced repetition, and medical communication in German.",
     longDescription:
@@ -299,6 +307,7 @@ export const products: Product[] = [
     lastUpdated: "2026-10-06",
     name: "Fachsprachprüfung",
     title: "AI-powered FSP simulation and training",
+    task: "Practice patient conversations and handovers in German.",
     description:
       "FSP preparation with AI simulation: doctor-patient conversation, documentation, and doctor-to-doctor handover in German.",
     longDescription:
@@ -324,6 +333,7 @@ export const products: Product[] = [
     lastUpdated: "2026-10-07",
     name: "Leben in Deutschland",
     title: "Citizenship test prep for Germany",
+    task: "Practice official German citizenship test questions for free.",
     description:
       "Prepare for the German citizenship test with a free platform and comprehensive resources.",
     longDescription:
@@ -349,6 +359,7 @@ export const products: Product[] = [
     lastUpdated: "2026-10-31",
     name: "Eszett",
     title: "Your German tutor, on your phone, offline",
+    task: "Follow plans for an offline German tutor for your phone.",
     description:
       "Learn German A1–C2 with a tutor that runs on your phone: grammar, real conversations, speaking practice and mock exams – offline, in 12 languages.",
     longDescription:
@@ -379,6 +390,7 @@ export const products: Product[] = [
     lastUpdated: "2026-10-06",
     name: "Developer Tools",
     title: "Everyday utilities for developers",
+    task: "Format JSON, decode Base64, and generate UUIDs.",
     description:
       "A growing collection of browser-based developer utilities, including JSON formatter, Base64, UUID, and more.",
     longDescription:
@@ -406,6 +418,7 @@ export const products: Product[] = [
     lastUpdated: "2026-11-27",
     name: "Hive",
     title: "The agent harness that improves your projects",
+    task: "Turn coding tasks into pull requests with AI.",
     description:
       "An open-source harness for coding agents on your own machine. It does the tasks you give it, runs automations and improves every project it works on, under your rules.",
     longDescription:
@@ -435,6 +448,7 @@ export const products: Product[] = [
     lastUpdated: "2026-12-14",
     name: "Amistio",
     title: "Animated cards for every occasion",
+    task: "Create and send animated cards and invitations.",
     description:
       "Make an animated card or invitation for a birthday, an anniversary, Christmas, a wedding and more - with things to tap, your photos and a letter - and send one private link.",
     longDescription:
@@ -460,6 +474,7 @@ export const products: Product[] = [
     lastUpdated: "2026-10-06",
     name: "EDMX Tools",
     title: "Tools for EDMX and OData metadata",
+    task: "Explore EDMX files and convert them to OpenAPI.",
     description:
       "A set of tools for EDMX and OData metadata files, including explorer, trimmer, and conversion utilities.",
     longDescription:
@@ -484,6 +499,7 @@ export const products: Product[] = [
     lastUpdated: "2026-10-06",
     name: "Azure Draw.io Assets",
     title: "Azure icons for architecture diagrams",
+    task: "Find Azure icons for your Draw.io diagrams.",
     description:
       "Browse Azure service icons for architecture diagrams, synced from official Microsoft icon sets.",
     longDescription:
@@ -508,6 +524,7 @@ export const products: Product[] = [
     lastUpdated: "2026-10-04",
     name: "Azure Compliance Matrix",
     title: "Azure services compliance coverage",
+    task: "Check which compliance standards cover Azure services.",
     description:
       "Interactive compliance coverage matrix for Azure services with search and filtering across major frameworks.",
     longDescription:

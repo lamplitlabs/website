@@ -1110,3 +1110,33 @@ test("a half-typed word lists the products whose labels start with it first, and
   assert.equal(filterProductsByQuery(copy, "privatecloud").length, 1);
   assert.equal(filterProductsByQuery(copy, "privateclo").length, 0);
 });
+
+test("the words printed on a product card find that product", () => {
+  const names = (query) => filterProductsByQuery(products, query).map((p) => p.name);
+  for (const p of products) {
+    assert.ok(p.task, `${p.name} has a card line`);
+    for (const word of p.task.split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3)) {
+      assert.ok(names(word).includes(p.name), `"${word}" lists ${p.name}, whose card says "${p.task}"`);
+    }
+    assert.ok(names(p.task).includes(p.name), `the whole card line of ${p.name} lists it`);
+  }
+  assert.ok(names("clinical cases").includes("Kenntnistrainer"));
+  assert.ok(names("create cards").includes("Amistio"));
+
+  // The card shows the same field that search reads.
+  const grid = readFileSync(resolve(root, "components/product-grid.tsx"), "utf8");
+  assert.match(grid, /\{product\.task \?\? product\.title\}/);
+});
+
+test("a match in the card line ranks like the description, below names and tags", () => {
+  const catalogue = [
+    { name: "Alpha", description: "Something else.", task: "Sketch a map." },
+    { name: "Beta", description: "Sketch a plan." },
+    { name: "Gamma", description: "Something else.", tags: ["Sketch"] },
+    { name: "Sketch Pad", description: "Something else." },
+  ];
+  assert.deepEqual(
+    filterProductsByQuery(catalogue, "sketch").map((p) => p.name),
+    ["Sketch Pad", "Gamma", "Alpha", "Beta"],
+  );
+});

@@ -1,8 +1,8 @@
 /**
  * Free-text filter for the product grid. Case-insensitive, diacritic-folded
- * match on name, title (the tagline shown under the name on each
- * card), description, tags and longDescription
- * (the fuller body copy on each product's detail page) and highlights (the
+ * match on name, title (the tagline on each product's detail page), task (the
+ * line printed under the name on each card), description, tags and
+ * longDescription (the fuller body copy on the detail page) and highlights (the
  * "Key Features" titles and descriptions on the detail page), category (the
  * tab a product sits under, e.g. "Education") and status (the badge on each
  * card, "Live" or "In development"), and the roadmap note (the line shown
@@ -110,6 +110,9 @@
 export type SearchableProduct = {
   name: string;
   title?: string;
+  // The line printed under the name on the card (lib/site-data.ts
+  // Product.task). Matched and ranked like the description.
+  task?: string;
   description: string;
   tags?: string[];
   longDescription?: string;
@@ -256,6 +259,7 @@ function rawFields(product: SearchableProduct): string[] {
   return [
     product.name,
     product.title ?? "",
+    product.task ?? "",
     product.description,
     ...(product.tags ?? []),
     product.longDescription ?? "",
@@ -575,6 +579,7 @@ function productCopyWords(product: SearchableProduct): Set<string> {
   return copyWords([
     product.name,
     product.title ?? "",
+    product.task ?? "",
     product.description,
     ...(product.tags ?? []),
     product.longDescription ?? "",

@@ -20,7 +20,7 @@ Grep the product name and its positioning phrase (e.g. `amistio|visual AI agent`
 - `lib/site-data.ts`: the product object, and whether its `category` is now empty (remove the category too, as `249bfd0` did for `Career`).
 - `public/covers/<slug>.svg`: delete with the catalog entry; `tests/smoke.test.mjs` and `tests/routes.test.mjs` only check that referenced covers exist, not for orphans.
 - `components/home/hero-section.tsx`, `components/home/about-section.tsx`, `components/home/contact-section.tsx`: hand-written copy.
-- `components/product-tasks.ts`: the product's icon, colour and card line, keyed by slug.
+- `components/product-tasks.ts`: the product's icon and colour, keyed by slug. The card line is `task` in the product object, so it goes with that entry.
 - `components/home/products-section.tsx`: the `examples` slugs that lead the homepage grid; if the retired product is one of them, choose another live product (`tests/hero-copy.test.mjs` names the first three).
 - `lib/audiences.ts`: the product's slug in its "Who we build for" card. `tests/audiences.test.mjs` fails while a card names a slug the catalogue no longer holds, and while a catalogue product belongs to no card.
 - `app/layout.tsx`: `metadata.description`, `keywords`, Open Graph and Twitter descriptions, Organization and WebSite JSON-LD descriptions.

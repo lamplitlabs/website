@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ArrowUpRight, Blocks, Search } from "lucide-react";
-import { productTasks } from "./product-tasks";
+import { productIcons } from "./product-tasks";
 import { OutboundLink } from "@/components/outbound-link";
 import { cn } from "@/lib/utils";
 import {
@@ -29,7 +29,7 @@ function ProductCard({ product }: { product: Product }) {
   const isLive = isProductLive(product);
 
   const details = isInDevelopment ? "See progress" : "Learn more";
-  const entry = productTasks[product.slug];
+  const entry = productIcons[product.slug];
   const Icon = entry?.icon ?? Blocks;
   const inner = (
     <>
@@ -44,7 +44,7 @@ function ProductCard({ product }: { product: Product }) {
       <h3 className={cn("font-display font-semibold tracking-tight", styles.name)}>
         {product.name}
       </h3>
-      <p className={styles.description}>{entry?.task ?? product.title}</p>
+      <p className={styles.description}>{product.task ?? product.title}</p>
     </>
   );
 
@@ -160,9 +160,10 @@ export function ProductGrid({ products }: { products: GridProduct[] }) {
     activeCategory === "All"
       ? products
       : products.filter((product) => product.category === activeCategory);
-  // Free-text search narrows the active category by name/title/description/
-  // tags/longDescription substring so a user can type a tool name, or a word
-  // that only appears on the product detail page, instead of clicking tabs.
+  // Free-text search narrows the active category by name/title/task/
+  // description/tags/longDescription substring so a user can type a tool name,
+  // a word printed on the card, or a word that only appears on the product
+  // detail page, instead of clicking tabs.
   // Product items carry longDescription (lib/site-data.ts Product), which
   // SearchableProduct picks up, so the detail-page copy is searchable too.
   const filteredProducts = filterProductsByQuery(categoryProducts, query);

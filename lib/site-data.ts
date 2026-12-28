@@ -46,8 +46,8 @@ export interface Product {
   status: ProductStatus;
   /**
    * Month (YYYY-MM) the current `status` label took effect, so visitors see a
-   * status history ("Live since 2026-03") instead of only the label. Update it
-   * whenever `status` changes.
+   * status history ("Live since March 2026", see `formatStatusSince`) instead
+   * of only the label. Update it whenever `status` changes.
    */
   statusSince: string;
   /**
@@ -144,6 +144,21 @@ export function formatLastUpdated(lastUpdated: string): string {
   if (![year, month, day].every(Number.isInteger)) return lastUpdated;
   return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-GB", {
     day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/**
+ * Human-readable form of a product's `statusSince` month (YYYY-MM), e.g.
+ * "March 2026". Rendered in UTC for the same reason as `formatLastUpdated`;
+ * returns the raw string when unparsable.
+ */
+export function formatStatusSince(statusSince: string): string {
+  const [year, month] = (statusSince ?? "").split("-").map(Number);
+  if (![year, month].every(Number.isInteger)) return statusSince;
+  return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString("en-GB", {
     month: "long",
     year: "numeric",
     timeZone: "UTC",

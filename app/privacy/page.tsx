@@ -96,9 +96,11 @@ export default function PrivacyPage() {
             <p className="text-muted-foreground">
               Your Accept or Decline choice is saved in your browser&apos;s
               local storage under the key <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{CONSENT_KEY}</code>{" "}
-              so the banner does not reappear on every page. Nothing else is
-              stored there and it is never sent to us. To change your mind,
-              use the <strong>Cookie settings</strong> link in the footer: it
+              so the banner does not reappear on every page. If you switch
+              between the light and dark theme, that choice is saved there too,
+              under the key <code className="rounded bg-muted px-1.5 py-0.5 text-xs">theme</code>, so
+              the site looks the same next time. Neither is sent to us. To
+              change your cookie choice, use the <strong>Cookie settings</strong> link in the footer: it
               forgets your choice and shows the banner again right away.
             </p>
           </div>

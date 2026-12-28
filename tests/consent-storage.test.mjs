@@ -160,3 +160,11 @@ test("save-failed notice re-probes storage automatically so it self-clears when 
   assert.match(effect[0], /addEventListener\("visibilitychange", reprobe\)/, "probes when the tab becomes visible again");
   assert.match(effect[0], /removeEventListener\("focus", reprobe\)/, "listeners are removed on cleanup");
 });
+
+// The lamp switch stores the theme (next-themes, key "theme"), so the privacy
+// page must name that key and not claim the consent choice is all there is.
+test("privacy page names the stored theme choice beside the consent choice", () => {
+  const privacy = readFileSync(resolve(root, "app/privacy/page.tsx"), "utf8");
+  assert.doesNotMatch(privacy, /Nothing else is\s+stored/);
+  assert.match(privacy, />theme<\/code>/);
+});

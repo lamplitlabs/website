@@ -35,8 +35,10 @@
  *
  * A few everyday other names match as the catalogue's own word (see
  * OTHER_NAMES): "dotnet", "xmas", "bday", "smartphone", "on-premises",
- * "physician", "marriage" and "programmer" list what ".net", "christmas",
- * "birthday", "phone", "on-prem", "doctor", "wedding" and "developer" list.
+ * "physician", "marriage", "programmer", "naturalisation" (or
+ * "naturalization") and "invite" list what ".net", "christmas", "birthday",
+ * "phone", "on-prem", "doctor", "wedding", "developer", "citizenship" and
+ * "invitation" list.
  *
  * Punctuation inside the copy is optional for the visitor: each field is also
  * matched with every character that is not a letter, digit or whitespace
@@ -496,7 +498,10 @@ function droppedEForms(word: string): string[] {
 // visitor who types "xmas card" or "dotnet" finds what "christmas card" or
 // ".net" finds. Each name is a single query word in the singular (its plural
 // counts too) and maps to the catalogue's word as a query word: "on-premises"
-// is split at its hyphen, so "premise" stands for the "prem" of "on-prem". A
+// is split at its hyphen, so "premise" stands for the "prem" of "on-prem".
+// "naturalisation" and "naturalization" stand for the "citizenship" of the
+// citizenship test, and "invite" for the "invitation" of the invitation cards;
+// only the whole word counts, so "nature" and "natural" still find nothing. A
 // catalogue word must not be a name here as well. A Map, not an object, so a
 // typed "constructor" finds no entry.
 const OTHER_NAMES = new Map([
@@ -509,6 +514,9 @@ const OTHER_NAMES = new Map([
   ["physician", "doctor"],
   ["marriage", "wedding"],
   ["programmer", "developer"],
+  ["naturalisation", "citizenship"],
+  ["naturalization", "citizenship"],
+  ["invite", "invitation"],
 ]);
 
 // Every spelling a query word may match: as typed, without its plural ending,

@@ -255,7 +255,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   trackingUrl={ctaTrackingUrl}
                 >
                   {isInDevelopment
-                    ? `Visit ${product.name} (in development)`
+                    ? `About ${product.name}`
                     : "Get started"}
                   <CtaIcon aria-hidden="true" className="ml-2 h-4 w-4" />
                 </OutboundLink>

@@ -434,18 +434,17 @@ test("product grid gates 'See progress' strictly on an In-development status, ne
   assert.ok(statuses.some((s) => s.includes("Live")), "expected at least one Live product to exercise the guard");
 });
 
-// PDP hero CTA copy per status. The hero button is an outbound link to the
-// product's own site, so an in-development product must be labelled the same
-// way the card footer and nav/bottom CTAs are: as an unfinished destination,
-// not a neutral "Explore" that reads like a launch.
-test("product page hero CTA copy is distinct per status and labels in-development destinations", () => {
+// PDP hero CTA copy per status. A live product's hero button leaves for the
+// product's site; an in-development one only scrolls to #about on the same
+// page, so it must not say "Visit" (that is the separate website button).
+test("product page hero CTA copy is distinct per status and names where it goes", () => {
   const page = read("app/products/[slug]/page.tsx");
   const hero = page.match(
     /trackingContext="product_page_hero_cta"[\s\S]*?\{isInDevelopment\s*\?\s*`([^`]+)`\s*:\s*"([^"]+)"\}/
   );
   assert.ok(hero, "expected a status-branched hero CTA in app/products/[slug]/page.tsx");
   const [, inDevelopment, live] = hero;
-  assert.equal(inDevelopment, "Visit ${product.name} (in development)");
+  assert.equal(inDevelopment, "About ${product.name}");
   assert.equal(live, "Get started");
   assert.notEqual(inDevelopment, live, "hero CTA copy must differ per status");
 });

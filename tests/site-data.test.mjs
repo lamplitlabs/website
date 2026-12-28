@@ -457,6 +457,9 @@ test("product grid renders a visible empty-state message when a category filter 
   assert.match(block, /role="status"/);
   assert.match(block, /data-testid="product-grid-empty"/);
   assert.match(block, /setActiveCategory\("All"\)/);
+  // A miss caused only by the category filter names it and keeps the search.
+  assert.match(block, /No products in \{activeCategory\} match/);
+  assert.match(block, /data-testid="product-search-all-categories"/);
 });
 
 // Check the status and actions against the catalogue, not against each other:

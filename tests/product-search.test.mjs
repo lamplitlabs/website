@@ -1140,3 +1140,26 @@ test("a match in the card line ranks like the description, below names and tags"
     ["Sketch Pad", "Gamma", "Alpha", "Beta"],
   );
 });
+
+test("everyday other names: 'naturalisation' finds the citizenship test, 'invite' the invitation cards", () => {
+  const slugs = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
+
+  // Each name lists exactly what the catalogue's own word lists.
+  for (const [name, word, slug] of [
+    ["naturalisation", "citizenship", "leben-in-deutschland"],
+    ["naturalization", "citizenship", "leben-in-deutschland"],
+    ["naturalisation test", "citizenship test", "leben-in-deutschland"],
+    ["naturalization test", "citizenship test", "leben-in-deutschland"],
+    ["invite", "invitation", "amistio"],
+    ["invites", "invitations", "amistio"],
+    ["invite card", "invitation card", "amistio"],
+  ]) {
+    assert.ok(slugs(name).includes(slug), `'${name}' lists ${slug}`);
+    assert.deepEqual(slugs(name), slugs(word), `'${name}' lists what '${word}' lists`);
+  }
+
+  // Only the whole word is another name, and every word must still match.
+  for (const q of ["nature", "natural", "naturalisation azure", "invite zzqxnosuch"]) {
+    assert.deepEqual(slugs(q), [], `'${q}' lists nothing`);
+  }
+});

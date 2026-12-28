@@ -108,7 +108,7 @@ Reusable UI building blocks organized by concern:
 
 **Key Points:**
 - No server-side data fetching (static export)
-- Product list likely in component state or config
+- The product list comes from `lib/site-data.ts`, the single source of truth
 - User interactions (theme toggle, navigation) are client-side only
 - No backend API calls (external integrations only if needed)
 

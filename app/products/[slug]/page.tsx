@@ -13,6 +13,7 @@ import { SiteNav } from "@/components/site-nav";
 import {
   contactEmail,
   formatLastUpdated,
+  formatStatusSince,
   getProductBySlug,
   isProductInDevelopment,
   isProductStatusStale,
@@ -191,7 +192,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   {product.statusSince && (
                     <span className="normal-case tracking-normal">
                       {" "}
-                      since {product.statusSince}
+                      since {formatStatusSince(product.statusSince)}
                     </span>
                   )}
                 </span>
@@ -213,9 +214,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 className="mb-6 max-w-2xl rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-foreground"
               >
                 This product has been listed as in development since{" "}
-                {product.statusSince} and its status has not been updated for
-                over a year. Check the tracking page below for the latest
-                progress; there is no confirmed release date.
+                {formatStatusSince(product.statusSince)} and its status has not
+                been updated for over a year. Check the tracking page below for
+                the latest progress; there is no confirmed release date.
               </p>
             )}
 

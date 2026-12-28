@@ -506,6 +506,19 @@ test("every product carries a statusSince month and the detail page surfaces it"
   }
   const page = readFileSync(new URL("../app/products/[slug]/page.tsx", import.meta.url), "utf8");
   assert.ok(page.includes("product.statusSince"), "product detail page must render statusSince next to the status label");
+  // Visitors read "March 2026", never the catalog's machine form "2026-03", in
+  // the status badge and in the stale-status note alike.
+  const { formatStatusSince } = siteData;
+  assert.equal(formatStatusSince("2026-03"), "March 2026");
+  assert.equal(formatStatusSince("2026-01"), "January 2026", "the month must not slip in a time zone behind UTC");
+  assert.equal(formatStatusSince("2026-12"), "December 2026");
+  assert.equal(formatStatusSince("not-a-month"), "not-a-month");
+  assert.equal(
+    page.split("{formatStatusSince(product.statusSince)}").length - 1,
+    2,
+    "the status badge and the stale-status note must both format statusSince for readers",
+  );
+  assert.ok(!page.includes("{product.statusSince}"), "product detail page must not print the raw YYYY-MM month");
 });
 
 test("every product carries a lastUpdated date and the detail page surfaces it", () => {
@@ -585,8 +598,8 @@ test("product grid syncs the active category filter with the ?category= URL quer
   assert.ok(/"AI"/.test(cats), "AI must be a productCategories entry for /?category=AI to pre-select it");
 });
 
-// statusSince is shown to visitors as "Live since YYYY-MM" / "In development
-// since YYYY-MM", so a wrong or forgotten month is a user-facing accuracy bug.
+// statusSince is shown to visitors as "Live since March 2026" / "In development
+// since March 2026", so a wrong or forgotten month is a user-facing accuracy bug.
 // Two time-based guards: the month can never be in the future (a typo or a
 // pre-dated edit), and an "In development" label older than 12 months is
 // treated as forgotten — the status (or the month, with a fresh roadmapNote)

@@ -1277,3 +1277,22 @@ test("static export (out/) /ai page lists every model with its gates and a Huggi
     assert.doesNotMatch(other, /href="\/#ai"/, `${page} must not send the AI nav link to the homepage anchor`);
   }
 });
+
+// A child page without its own openGraph inherits the homepage's, so a shared
+// link previews as the homepage and og:url sends people there.
+test("every exported page's share preview points at that page", { skip: !existsSync(resolve(root, "out")) }, () => {
+  for (const route of routes) {
+    const file = route === "/" ? "index.html" : `${route.slice(1)}.html`;
+    const html = read(join("out", file));
+    const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    const ogUrl = html.match(/<meta property="og:url" content="([^"]+)"/)?.[1];
+    assert.ok(canonical, `${route}: no canonical link`);
+    assert.equal(ogUrl, canonical, `${route}: og:url is not the canonical address`);
+    if (route === "/") continue;
+    const home = read(join("out", "index.html"));
+    for (const name of ["og:title", "og:description", "twitter:title", "twitter:description"]) {
+      const tag = new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)"`);
+      assert.notEqual(html.match(tag)?.[1], home.match(tag)?.[1], `${route}: ${name} is the homepage's`);
+    }
+  }
+});

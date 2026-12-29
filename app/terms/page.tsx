@@ -5,13 +5,14 @@ import { SiteNav } from "@/components/site-nav";
 import { Footer } from "@/components/home/footer";
 import { ProductLegalList } from "@/components/legal/product-legal-list";
 import { company, contactEmail, navLinkHref, navLinks } from "@/lib/site-data";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/terms",
   title: "Terms",
   description:
     "Lamplit Labs makes several apps, and each has its own terms. Find the terms, privacy policy and refund policy of the app you use or buy from.",
-  alternates: { canonical: "https://www.lamplitlabs.com/terms" },
-};
+});
 
 // The company terms page that Stripe's one terms address points to. It names
 // the company and sends a buyer on to the terms of the app they buy from; the

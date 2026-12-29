@@ -6,13 +6,14 @@ import { Footer } from "@/components/home/footer";
 import { ProductLegalList } from "@/components/legal/product-legal-list";
 import { contactEmail, navLinkHref, navLinks } from "@/lib/site-data";
 import { CONSENT_KEY } from "@/lib/consent-storage";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/privacy",
   title: "Privacy & Cookies",
   description:
     "What Lamplit Labs collects when you visit lamplitlabs.com, which analytics run, how the cookie choice is stored, and where each app's own privacy policy is.",
-  alternates: { canonical: "https://www.lamplitlabs.com/privacy" },
-};
+});
 
 // Plain-language explanation of the analytics the site actually runs. Keep
 // this page in step with app/layout.tsx (Plausible), components/google-analytics.tsx

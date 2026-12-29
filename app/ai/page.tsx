@@ -38,17 +38,18 @@ import {
   navLinks,
   socialLinks,
 } from "@/lib/site-data";
+import { pageMetadata } from "@/lib/page-metadata";
 
 // The AI project's content served on this site (TASK-084,
 // docs/features/ai-route.md). Model numbers come from lib/ai-models.ts, a
 // dated snapshot of the AI project's generated data file.
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/ai",
   title: "AI - Small Models You Host Yourself",
   description:
     "Forge by Lamplit Labs: custom small AI models you can self-host - in a browser, on a laptop, on-prem or at the edge - with the release-gate numbers each one was measured on.",
-  alternates: { canonical: "https://www.lamplitlabs.com/ai" },
-};
+});
 
 const light = getProductBySlug("light");
 const lightIsLive = light ? isProductLive(light) : false;

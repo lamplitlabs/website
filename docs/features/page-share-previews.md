@@ -16,3 +16,14 @@
 ## Rollback
 
 Revert the commit. The three pages show the homepage's preview again.
+
+## Product pages: a picture in the preview
+
+Social and chat apps do not draw an SVG `og:image`, so a product link showed no picture.
+
+- `og:image` and `twitter:image` of every product page are a 1200x600 PNG of its cover, `public/covers/<name>.png`, with width, height and alt text.
+- The page itself and its structured data keep the SVG cover.
+- After changing a cover, run `tools/render-share-images.mjs`; `tests/share-images.test.mjs` fails until the PNG is redrawn.
+- A live product's `og:url` is its own site, so an app that follows `og:url` shows that site's preview instead.
+
+Rollback: revert the commit.

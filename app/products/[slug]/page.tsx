@@ -56,6 +56,15 @@ export async function generateMetadata({
     ? internalUrl
     : (product.canonicalUrl ?? internalUrl);
 
+  // Social and chat apps do not draw an SVG, so links share the cover's PNG
+  // (tools/render-share-images.mjs).
+  const shareImage = {
+    url: product.cover.replace(/\.svg$/, ".png"),
+    width: 1200,
+    height: 600,
+    alt: title,
+  };
+
   return {
     title: product.metaTitle ? { absolute: title } : title,
     description,
@@ -66,13 +75,13 @@ export async function generateMetadata({
       title,
       description,
       url: canonicalUrl,
-      images: [{ url: product.cover }],
+      images: [shareImage],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [product.cover],
+      images: [shareImage],
     },
   };
 }

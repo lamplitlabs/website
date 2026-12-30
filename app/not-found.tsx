@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -153,6 +153,25 @@ export default function NotFound() {
   useEffect(() => {
     setNearMiss(findNearMiss(pathname ?? ""));
   }, [pathname]);
+
+  // out/404.html carries the layout's homepage title, and this client component
+  // cannot export metadata. Next writes that title back after hydration, so the
+  // page keeps its own for as long as it is shown.
+  useLayoutEffect(() => {
+    const previous = document.title;
+    const title = "Page not found | Lamplit Labs";
+    const keep = () => {
+      if (document.title !== title) document.title = title;
+    };
+    keep();
+    const observer = new MutationObserver(keep);
+    observer.observe(document.head, { subtree: true, childList: true, characterData: true });
+    return () => {
+      observer.disconnect();
+      // Home shares the layout's title, so Next leaves it alone on the way out.
+      if (document.title === title) document.title = previous;
+    };
+  }, []);
 
   return (
     <>

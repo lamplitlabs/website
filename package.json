@@ -44,7 +44,7 @@
     "postcss": "^8.5.23",
     "postcss-selector-parser": "6.1.6",
     "js-yaml": "^4.3.1",
-    "minimatch": "11.0.11",
+    "minimatch": "11.0.28",
     "cross-spawn": "7.1.2",
     "glob": "14.0.8"
   }

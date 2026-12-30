@@ -53,3 +53,7 @@ Revert the commit. It touches only `app/not-found.tsx`, the new test file and th
 ## Success Metrics
 
 - Evolve fixture `behaviour-404-recovers-product`: 17/59 (29) at `af2e848`. With this change, a local copy of the scorer's pool and guards gives 44/59 (75) as of 2026-11-08, still with no suggestion for any guard URL. The 15 misses left are the trailing-"s" and dropped-letter slips, plus the swapped-letter slip of `light`.
+
+## The tab says the page is missing
+
+A dead link's tab and history entry read "Page not found | Lamplit Labs" instead of the homepage's title. The page sets it in the browser, so the exported `out/404.html` still carries the homepage title for readers without JavaScript. Following a link away from the 404 page shows the next page's own title.

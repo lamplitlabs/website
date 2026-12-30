@@ -149,3 +149,8 @@ test("typos of /terms recover to the company terms page", () => {
   assert.equal(findNearMiss("/terms-of-service")?.href, "/terms");
   assert.equal(findNearMiss("/terms"), undefined, "/terms itself is the real page");
 });
+
+test("the 404 page names itself in the browser tab", () => {
+  assert.match(pageSource, /const title = "Page not found \| Lamplit Labs";/);
+  assert.match(pageSource, /document\.title = title/);
+});

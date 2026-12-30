@@ -118,7 +118,7 @@ export default function AiPage() {
   return (
     <>
       <SiteNav>
-        <ul className="flex items-center gap-4 text-sm text-muted-foreground">
+        <ul className="flex items-center gap-2.5 text-sm text-muted-foreground sm:gap-4">
           {navLinks.map((link) => (
             <li key={link.label}>
               <Link

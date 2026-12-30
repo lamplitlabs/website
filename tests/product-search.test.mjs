@@ -1163,3 +1163,13 @@ test("everyday other names: 'naturalisation' finds the citizenship test, 'invite
     assert.deepEqual(slugs(q), [], `'${q}' lists nothing`);
   }
 });
+
+test("'guid' finds the tool 'uuid' finds, and still the copy that says 'guide'", () => {
+  const slugs = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
+  assert.deepEqual(slugs("guid generator"), ["developer-tools"]);
+  assert.deepEqual(slugs("guid generator"), slugs("uuid generator"));
+  // The grid filters while a visitor is still typing "guide".
+  for (const slug of [...slugs("uuid"), ...slugs("guide")]) {
+    assert.ok(slugs("guid").includes(slug), `'guid' lists ${slug}`);
+  }
+});

@@ -38,7 +38,8 @@
  * "physician", "marriage", "programmer", "naturalisation" (or
  * "naturalization") and "invite" list what ".net", "christmas", "birthday",
  * "phone", "on-prem", "doctor", "wedding", "developer", "citizenship" and
- * "invitation" list.
+ * "invitation" list. "guid" lists what "uuid" lists, and still "guide" and
+ * "guided" as typed.
  *
  * Punctuation inside the copy is optional for the visitor: each field is also
  * matched with every character that is not a letter, digit or whitespace
@@ -521,6 +522,7 @@ const OTHER_NAMES = new Map([
   ["naturalisation", "citizenship"],
   ["naturalization", "citizenship"],
   ["invite", "invitation"],
+  ["guid", "uuid"],
 ]);
 
 // Every spelling a query word may match: as typed, without its plural ending,

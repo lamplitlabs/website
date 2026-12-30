@@ -9,7 +9,7 @@
     "ajv": "^8.18.0",
     "glob": "14.0.8",
     "js-yaml": "^4.3.1",
-    "minimatch": "11.0.11",
+    "minimatch": "11.0.28",
     "path-to-regexp@>=4 <7": "^6.3.0",
     "path-to-regexp@>=8 <9": "^8.4.0",
     "semver@>=6 <7": "6.3.2",

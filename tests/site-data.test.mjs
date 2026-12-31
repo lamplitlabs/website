@@ -220,6 +220,35 @@ test("README product table lists exactly the products in lib/site-data.ts, once 
   assert.equal(new Set(productNames).size, productNames.length, "lib/site-data.ts has duplicate product names");
 });
 
+// The site-wide keywords are written by hand, so a new or renamed product can
+// be missing from them. The array is read from the syntax tree: a name that is
+// commented out or only appears in a description does not count.
+function layoutKeywords() {
+  const layout = ts.createSourceFile(
+    "layout.tsx",
+    readFileSync(resolve(root, "app/layout.tsx"), "utf8"),
+    ts.ScriptTarget.ES2022,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  const lists = [];
+  const visit = (node) => {
+    if (ts.isPropertyAssignment(node) && node.name.getText() === "keywords" && ts.isArrayLiteralExpression(node.initializer)) {
+      lists.push(node.initializer.elements.filter(ts.isStringLiteralLike).map((element) => element.text));
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(layout);
+  assert.equal(lists.length, 1, "app/layout.tsx must have exactly one keywords array");
+  return lists[0];
+}
+
+test("every product name is one of the site-wide keywords in app/layout.tsx", () => {
+  const keywords = layoutKeywords();
+  const missing = products.map((product) => product.name).filter((name) => !keywords.includes(name));
+  assert.deepEqual(missing, [], "add these product names to metadata.keywords in app/layout.tsx");
+});
+
 // Every "In development" product must link a real place to follow progress
 // (`trackingDoc`): an https URL or a repository-relative doc that exists.
 // Without it, a product can sit behind a stale status label indefinitely

@@ -7,6 +7,7 @@ import { Menu, X } from "lucide-react";
 import { LampToggle } from "@/components/lamp-toggle";
 import { Logo } from "@/components/logo";
 import { SkipLink } from "@/components/skip-link";
+import { currentSection } from "@/lib/current-section";
 import { navLinks } from "@/lib/site-data";
 
 export function Header() {
@@ -44,6 +45,7 @@ export function Header() {
   useEffect(() => {
     const sectionIds = ["products", "engineering", "about", "contact"];
     const observers: IntersectionObserver[] = [];
+    const inBand = new Set<string>();
 
     for (const id of sectionIds) {
       const element = document.getElementById(id);
@@ -54,8 +56,11 @@ export function Header() {
       const observer = new IntersectionObserver(
         ([entry]) => {
           if (entry.isIntersecting) {
-            setActiveSection(id);
+            inBand.add(id);
+          } else {
+            inBand.delete(id);
           }
+          setActiveSection(currentSection(sectionIds, inBand));
         },
         { rootMargin: "-80px 0px -75% 0px" }
       );

@@ -150,3 +150,14 @@ inspection. A rollback must restore the original missing current marker
 (**0/3** exposed internal targets) while retaining the already-landed mobile
 expanded state and breakpoint/scroll-lock repairs. Restoring that baseline
 defect is recovery, not successful delivery of this repair.
+
+## Clearing the Current Section (2026-12-31)
+
+The header only ever set the current section, so a visitor who scrolled back up
+to the hero still saw the last section underlined and marked
+`aria-current="location"`. [`lib/current-section.ts`](../../lib/current-section.ts)
+picks the lowest section on the page among those inside the observer's band,
+and none when the band holds no section. Checked in headless
+Chromium at 1440x900, 1440x1400 and 800x1000: after scrolling to Products and
+back to the top the marker went from `Products` to none, and each section and
+the page bottom marked the same link as before.

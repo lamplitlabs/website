@@ -186,7 +186,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </div>
       </SiteNav>
 
-      <main id="main-content">
+      <main id="main-content" className="[overflow-wrap:anywhere]">
         {/* ── Hero section with cover ──────────────────────── */}
         <section className="relative overflow-hidden">
           {/* Cover background */}
@@ -260,7 +260,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
             )}
 
             <div className="mt-10 flex flex-wrap gap-4">
-              <Button size="lg" asChild>
+              <Button
+                size="lg"
+                className="h-auto min-h-11 max-w-full whitespace-normal px-[min(2rem,6vw)] py-2 text-center [overflow-wrap:anywhere]"
+                asChild
+              >
                 <OutboundLink
                   href={ctaHref}
                   {...ctaExternalProps}
@@ -275,7 +279,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </OutboundLink>
               </Button>
               {isInDevelopment && product.websiteUrl && (
-                <Button size="lg" variant="outline" asChild>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="h-auto min-h-11 max-w-full whitespace-normal px-[min(2rem,6vw)] py-2 text-center"
+                  asChild
+                >
                   <OutboundLink
                     href={product.websiteUrl}
                     target="_blank"
@@ -289,7 +298,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   </OutboundLink>
                 </Button>
               )}
-              <Button size="lg" variant="outline" asChild>
+              <Button
+                size="lg"
+                variant="outline"
+                className="h-auto min-h-11 max-w-full whitespace-normal px-[min(2rem,6vw)] py-2 text-center"
+                asChild
+              >
                 <Link href="/">View all products</Link>
               </Button>
             </div>

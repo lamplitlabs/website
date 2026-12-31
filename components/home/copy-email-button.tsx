@@ -41,7 +41,7 @@ export function CopyEmailButton({ email }: { email: string }) {
       type="button"
       onClick={handleCopy}
       data-testid="contact-copy-email"
-      aria-label={`Copy ${email} to clipboard`}
+      aria-label={`Copy email address ${email}`}
       className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground"
     >
       {state === "copied" ? (

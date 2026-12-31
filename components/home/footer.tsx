@@ -42,7 +42,7 @@ export function Footer({ wide = false }: { /** Line up with the homepage's wider
           </div>
 
           <div>
-            <h4 className="mb-3 text-sm font-semibold">Products</h4>
+            <h2 className="mb-3 text-sm font-semibold">Products</h2>
             <ul className="space-y-2">
               {products.map((product) => {
                 const label = (
@@ -93,12 +93,12 @@ export function Footer({ wide = false }: { /** Line up with the homepage's wider
 
           {/* Same 24px+ tap target for the nav links as the product links. */}
           <div className="[&_li>a]:inline-block [&_li>a]:py-1">
-            <h4 className="mb-3 text-sm font-semibold">Navigation</h4>
+            <h2 className="mb-3 text-sm font-semibold">Navigation</h2>
             <FooterNavLinks />
           </div>
 
           <div>
-            <h4 className="mb-3 text-sm font-semibold">Connect</h4>
+            <h2 className="mb-3 text-sm font-semibold">Connect</h2>
             <div className="flex flex-wrap gap-2">
               {socialPlatforms.map(({ key, label, icon: Icon }) => (
                 <OutboundLink

@@ -7,7 +7,7 @@ export function ProductFooter() {
       <div className="mx-auto max-w-5xl px-4 py-8 text-center text-sm text-muted-foreground">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 transition-colors hover:text-foreground"
+          className="inline-flex items-center gap-2 py-1 transition-colors hover:text-foreground"
         >
           <Logo className="h-5 w-5" />
           Lamplit Labs

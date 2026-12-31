@@ -21,7 +21,7 @@ Files to touch, in this order:
 - `lib/site-data.ts`: the entry. Put it after the last featured entry of its category.
 - `task` in that entry: the line printed on the card, which search reads too (a test asks every product for one). The card's icon and color go in `components/product-tasks.ts`.
 - `public/covers/<slug>.svg`: 800×400.
-- `app/layout.tsx`: the description that names every product, `keywords`, and the Open Graph and Twitter descriptions.
+- `app/layout.tsx`: the description that names every product, `keywords` (a test asks for every product name), and the Open Graph and Twitter descriptions.
 - `README.md` products table (a test compares it with the catalog) and `docs/context/product.md`.
 - Tests: the entry, its search words, its exported page.
 

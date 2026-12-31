@@ -11,7 +11,7 @@ A new `products` entry gives the card, the detail page, the sitemap entry and th
 
 ## Context
 
-Hive (website `hivefleet.dev`) was added on 2026-11-27. Three things cost a rerun each and are not written anywhere else: a comment inside the entry, a stale `out/` folder, and where a card crops its cover.
+Hive (website `hivefleet.dev`) was added on 2026-11-27. Three things cost a rerun each and are not written anywhere else: a comment inside the entry, a stale `out/` folder, and where a card cropped its cover (true of the card design at the time; today's cards draw no cover).
 
 ## Details
 
@@ -20,7 +20,7 @@ Files to touch, in this order:
 - `docs/features/<slug>-product-entry.md` first (AGENTS.md: no product code before the feature is documented), with the rollback.
 - `lib/site-data.ts`: the entry. Put it after the last featured entry of its category.
 - `task` in that entry: the line printed on the card, which search reads too (a test asks every product for one). The card's icon and color go in `components/product-tasks.ts`.
-- `public/covers/<slug>.svg`: 800×400.
+- `public/covers/<slug>.svg`: 800×400, and `public/covers/<slug>.png` drawn from it (see below).
 - `app/layout.tsx`: the description that names every product, `keywords` (a test asks for every product name), and the Open Graph and Twitter descriptions.
 - `README.md` products table (a test compares it with the catalog) and `docs/context/product.md`.
 - Tests: the entry, its search words, its exported page.
@@ -36,8 +36,8 @@ Rules the tests hold a new entry to:
 Things that are not tests:
 
 - **Rebuild before reading `test:unit` failures.** With an `out/` folder from before the entry, twelve export tests fail (no page for the new slug). `npm test` builds first; `npm run test:unit` does not.
-- **A card crops its cover** (`background-size: cover`). At 1440 wide a plain card shows the cover's rows 86 to 314 of 400 and a featured card rows 43 to 357; on a phone nearly all of it shows. Keep the mark and any caption between rows 104 and 290.
-- **Featured cards come in pairs.** The grid has two columns and stretches a row to its taller card. An odd number of featured entries puts the last one beside a plain card, which then shows an empty band above its footer (121px at 1440 wide with Hive as the seventh). The filtered views already do this.
+- **The cover is not on the homepage card, but it is large on the product page.** `components/product/product-cover-showcase.tsx` shows it there at full width: 2:1 from the `sm` breakpoint, 16:9 on phones. The phone shape crops about 44px from each side of the 800×400 art, so keep the mark and captions inside that. The cover is also the faint background of the product page header, and its PNG is what a shared product link shows. After adding or changing a cover, redraw the PNG with `tools/render-share-images.mjs`; `tests/share-images.test.mjs` fails otherwise ([spec](../features/page-share-previews.md)).
+- **`featured` does not change the card.** The grid draws every card the same way and `components/home/products-section.tsx` puts live products first.
 - **A four-letter slug widens the 404 "did you mean".** `/hire`, `/hide`, `/hike` and `/have` now offer Hive: one edit, same first and last letter.
 - **A product with no audience or category of its own needs both** (Amistio, 2026-12-14, [spec](../features/amistio-product-entry.md)). A new `ProductCategory` is a new tab of the product grid. A new audience needs a Burst photograph at `public/people/card-<key>.webp` (800×1000, under 100 kB), the row in the photograph table, and the card count in `tests/audiences.test.mjs`. With five cards the grid is one row from 1280px and two per row below, with the fifth across the row.
 - **A product that was retired and then comes back:** take its name out of the stale-word lists (`tests/hero-copy.test.mjs`, and the banned regexes in `tests/audiences.test.mjs` and `tests/hero-stories.test.mjs`), but keep the retired thing's description ("agent builder") in them.

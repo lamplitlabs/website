@@ -163,11 +163,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <SiteNav>
         {/* Below sm the note sits above the button: side by side they are
             wider than a phone. A long product name wraps inside the button. */}
-        <div className="ml-3 flex flex-col items-end gap-0.5 sm:flex-row sm:items-center sm:gap-3">
+        <div className="ml-auto flex flex-col min-w-0 items-end gap-0.5 sm:flex-row sm:items-center sm:gap-3">
           {isInDevelopment && (
             <span
               data-testid="product-dev-note"
-              className="whitespace-nowrap text-xs font-medium uppercase leading-none tracking-wider text-muted-foreground"
+              className="text-right text-xs font-medium uppercase leading-none [overflow-wrap:anywhere] tracking-wider text-muted-foreground"
             >
               In development
             </span>
@@ -178,7 +178,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             trackingTarget={product.slug}
             trackingContext="product_page_nav_cta"
             trackingUrl={ctaTrackingUrl}
-            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-center text-sm font-medium leading-tight text-primary-foreground transition-colors hover:bg-primary/90 sm:px-4 sm:py-2"
+            className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-center text-sm font-medium leading-tight text-primary-foreground transition-colors [overflow-wrap:anywhere] hover:bg-primary/90 sm:px-4 sm:py-2"
           >
             {isInDevelopment ? "Follow development" : `Visit ${product.name}`}
             <NavCtaIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
@@ -315,7 +315,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         {/* ── CTA banner ───────────────────────────────────── */}
         <section>
           <div className="mx-auto max-w-5xl px-4 py-16 sm:py-24">
-            <div className="rounded-2xl border bg-card p-8 text-center sm:p-12">
+            <div className="rounded-2xl border bg-card p-[min(2rem,6vw)] text-center sm:p-12">
               <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
                 {isInDevelopment
                   ? `Follow ${product.name}'s development`
@@ -335,7 +335,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 )}
                 <Button
                   size="lg"
-                  className="h-auto min-h-11 whitespace-normal py-2 text-center"
+                  className="h-auto min-h-11 max-w-full whitespace-normal px-[min(2rem,6vw)] py-2 text-center [overflow-wrap:anywhere]"
                   asChild
                 >
                   <OutboundLink

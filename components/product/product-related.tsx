@@ -15,7 +15,7 @@ export function ProductRelated({ otherProducts }: { otherProducts: Product[] }) 
         >
           Explore our other products
         </h2>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-6 grid grid-cols-1 gap-4 break-words sm:grid-cols-2 lg:grid-cols-3">
           {otherProducts.map((other) => (
             <li key={other.slug}>
               <Link

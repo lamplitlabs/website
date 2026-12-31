@@ -74,6 +74,28 @@ export function CookieConsent() {
     return () => window.removeEventListener("consent-change", sync);
   }, []);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // The banner is fixed over the bottom of the page. Reserve its height so a
+  // link reached with the keyboard is scrolled above it, not left underneath,
+  // and the end of the footer can still be scrolled into view.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!visible || !dialog) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      const height = `${dialog.offsetHeight}px`;
+      root.style.scrollPaddingBottom = height;
+      document.body.style.paddingBottom = height;
+    });
+    observer.observe(dialog);
+    return () => {
+      observer.disconnect();
+      root.style.scrollPaddingBottom = "";
+      document.body.style.paddingBottom = "";
+    };
+  }, [visible]);
+
   useEffect(() => {
     if (visible && reopenedRef.current) {
       reopenedRef.current = false;
@@ -151,10 +173,11 @@ export function CookieConsent() {
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-label="Cookie preferences"
       aria-describedby="cookie-consent-description"
-      className="fixed bottom-0 left-0 right-0 z-[60] border-t bg-background/95 backdrop-blur-xl"
+      className="fixed bottom-0 left-0 right-0 z-[60] max-h-[60vh] overflow-y-auto border-t bg-background/95 backdrop-blur-xl"
     >
       <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p id="cookie-consent-description" className="text-sm text-muted-foreground">
@@ -168,7 +191,7 @@ export function CookieConsent() {
             What we collect and why
           </Link>
         </p>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex flex-wrap gap-2 sm:shrink-0">
           <Button variant="outline" size="sm" onClick={handleDecline}>
             Decline
           </Button>

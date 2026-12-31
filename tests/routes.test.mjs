@@ -742,7 +742,7 @@ test("static export (out/) contact section offers a copy-to-clipboard button nex
   assert.ok(copyAt >= 0, "contact section must render a copy-email button");
   const button = contact.slice(copyAt - 200, copyAt + 400);
   assert.match(button, /<button[^>]*type="button"/, "copy affordance must be a real <button>");
-  assert.match(button, /aria-label="Copy hello@lamplitlabs\.com to clipboard"/, "copy button must name the address it copies");
+  assert.match(button, /aria-label="Copy email address hello@lamplitlabs\.com"/, "copy button name must start with its visible words and name the address");
   assert.ok(Math.abs(copyAt - mailtoAt) < 1500, "copy button must sit alongside the mailto link");
 });
 

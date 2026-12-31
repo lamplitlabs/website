@@ -139,7 +139,7 @@ export default function AiPage() {
         </ul>
       </SiteNav>
 
-      <main id="main-content" data-testid="ai-page">
+      <main id="main-content" data-testid="ai-page" className="[overflow-wrap:anywhere]">
         <section className="hero-lamplight lab-grid border-b border-border">
           <div className="mx-auto max-w-5xl px-4 py-16 sm:py-20">
             <p className="mono-label text-primary">Forge by Lamplit Labs · self-hosted AI</p>

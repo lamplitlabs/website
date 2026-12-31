@@ -10,7 +10,7 @@ export function ProductHighlights({ product }: { product: Product }) {
         <h2 className="mb-10 text-center text-2xl font-bold tracking-tight sm:text-3xl">
           Key Features
         </h2>
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           {product.highlights.map((highlight, index) => (
             <div
               key={index}

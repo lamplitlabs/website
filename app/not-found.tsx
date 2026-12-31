@@ -55,9 +55,33 @@ function nearMissDistance(attempted: string, slug: string): number | undefined {
 // site root. The segment name is matched case-insensitively (/Products/...).
 const productPathPattern = /^\/(?:(products?)\/)?([^/]+)\/?$/i;
 
+// Lower case letters and digits only, accents dropped: "Azure Draw.io Assets",
+// "azure-draw.io-assets" and "azuredrawioassets" compare equal.
+function plainName(text: string): string {
+  return text.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+// usePathname keeps percent-escapes (/products/Fachsprachpr%C3%BCfung).
+function decodeSegment(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw; // a stray "%" is not an escape
+  }
+}
+
+// The names a visitor knows a product by when they are not its slug: its
+// display name (Forge lives at /products/light) and the first label of its own
+// web address (edmx.lamplitlabs.com, hivefleet.dev). Whole names only, of 4
+// letters or more, so /products/forget and /products/azure stay silent.
+function isOtherName(attempt: string, product: { name: string; url: string }): boolean {
+  const host = new URL(product.url).hostname.replace(/^www\./, "").split(".")[0];
+  return attempt.length >= 4 && [product.name, host].some((name) => plainName(name) === attempt);
+}
+
 // A near-miss slug suggestion: only offered when the mistyped product path is
 // close enough to a real one that it is very likely the product the visitor
-// wanted. Three kinds of slip count:
+// wanted. These slips count:
 // - the real slug in the wrong place or case (/eszett, /product/eszett,
 //   /products/Eszett): the static host is case-sensitive, so these 404 even
 //   though the slug itself is right;
@@ -66,6 +90,8 @@ const productPathPattern = /^\/(?:(products?)\/)?([^/]+)\/?$/i;
 //   (/products/lights, /products/ligh, /products/edmx-tool), for slugs of 4
 //   letters or more: nearMissDistance's threshold and last-letter guard reject
 //   these on short slugs, yet they are the commonest slip at the end of a URL;
+// - the product's name or its own web address's name instead of the slug
+//   (/forge, /products/edmx), see isOtherName;
 // - a small typo, under nearMissDistance's threshold and boundary guard, so
 //   unrelated words such as /products/night still get no suggestion.
 function findNearMissProduct(pathname: string): NearMiss | undefined {
@@ -73,6 +99,7 @@ function findNearMissProduct(pathname: string): NearMiss | undefined {
   if (!match) return undefined;
   const [, segment, raw] = match;
   const attempted = raw.toLowerCase();
+  const attemptedName = plainName(decodeSegment(raw));
   const isRealPath = (slug: string) => segment === "products" && raw === slug;
   let best: NearMiss | undefined;
   for (const product of products) {
@@ -85,7 +112,9 @@ function findNearMissProduct(pathname: string): NearMiss | undefined {
           ? 1 // hyphen-only difference
           : slug.length >= 4 && (attempted === `${slug}s` || attempted === slug.slice(0, -1))
             ? 1 // extra trailing "s" or dropped last letter
-            : nearMissDistance(attempted, slug);
+            : isOtherName(attemptedName, product)
+              ? 1 // the product's name or web address instead of its slug
+              : nearMissDistance(attempted, slug);
     if (distance !== undefined && (!best || distance < best.distance)) {
       best = { href: `/products/${slug}`, name: product.name, distance };
     }

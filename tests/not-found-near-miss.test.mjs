@@ -137,6 +137,35 @@ test("an extra trailing s or a dropped last letter is one slip, for slugs of 4 l
   }
 });
 
+test("a product's name or its own web address's name suggests the product", () => {
+  // Forge kept the slug "light" when it was renamed, so its name is not its path.
+  for (const [name, slug] of [
+    ["forge", "light"],
+    ["Forge", "light"],
+    ["Fachsprachpr%C3%BCfung", "fachsprachprufung"],
+    ["fachsprachtrainer", "fachsprachprufung"],
+    ["tools", "developer-tools"],
+    ["hivefleet", "hive"],
+    ["edmx", "edmx-tools"],
+    ["azure-draw.io-assets", "azure-drawio-assets"],
+    ["azure-assets", "azure-drawio-assets"],
+    ["azure-compliance", "azure-compliance-matrix"],
+  ]) {
+    for (const prefix of ["/products/", "/product/", "/"]) {
+      assert.equal(findNearMiss(prefix + name)?.href, `/products/${slug}`, `${prefix}${name} should suggest ${slug}`);
+    }
+  }
+  assert.equal(findNearMiss("/forge")?.name, "Forge");
+  // Part of a name, a longer word, a deeper path or a broken escape is not the name.
+  for (const junk of [
+    "/products/forget", "/products/azure", "/products/ai", "/products/matrix", "/docs/forge",
+    "/products/forge/extra", "/products/%E0%A4%A", "/blog",
+  ]) {
+    const hit = findNearMiss(junk);
+    assert.equal(hit, undefined, `${junk} must not suggest ${hit?.href}`);
+  }
+});
+
 test("static-route suggestions still work beside the wider product matcher", () => {
   assert.equal(findNearMiss("/privcy")?.href, "/privacy");
   assert.equal(findNearMiss("/privacy-policy")?.href, "/privacy");

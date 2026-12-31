@@ -22,7 +22,7 @@ export function SiteNav({ children }: SiteNavProps) {
           <Link
             href="/"
             aria-label="Back to Lamplit Labs home"
-            className="flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />
             <Logo className="h-6 w-6" />

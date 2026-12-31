@@ -161,25 +161,29 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <ProductJsonLd slug={slug} />
 
       <SiteNav>
-        {isInDevelopment && (
-          <span
-            data-testid="product-dev-note"
-            className="mr-2 whitespace-nowrap text-xs font-medium uppercase tracking-wider text-muted-foreground sm:mr-3"
+        {/* Below sm the note sits above the button: side by side they are
+            wider than a phone. A long product name wraps inside the button. */}
+        <div className="ml-3 flex flex-col items-end gap-0.5 sm:flex-row sm:items-center sm:gap-3">
+          {isInDevelopment && (
+            <span
+              data-testid="product-dev-note"
+              className="whitespace-nowrap text-xs font-medium uppercase leading-none tracking-wider text-muted-foreground"
+            >
+              In development
+            </span>
+          )}
+          <OutboundLink
+            href={ctaHref}
+            {...ctaExternalProps}
+            trackingTarget={product.slug}
+            trackingContext="product_page_nav_cta"
+            trackingUrl={ctaTrackingUrl}
+            className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-center text-sm font-medium leading-tight text-primary-foreground transition-colors hover:bg-primary/90 sm:px-4 sm:py-2"
           >
-            In development
-          </span>
-        )}
-        <OutboundLink
-          href={ctaHref}
-          {...ctaExternalProps}
-          trackingTarget={product.slug}
-          trackingContext="product_page_nav_cta"
-          trackingUrl={ctaTrackingUrl}
-          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:px-4"
-        >
-          {isInDevelopment ? "Follow development" : `Visit ${product.name}`}
-          <NavCtaIcon aria-hidden="true" className="h-3.5 w-3.5" />
-        </OutboundLink>
+            {isInDevelopment ? "Follow development" : `Visit ${product.name}`}
+            <NavCtaIcon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+          </OutboundLink>
+        </div>
       </SiteNav>
 
       <main id="main-content">
@@ -329,7 +333,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     In development — not yet available
                   </p>
                 )}
-                <Button size="lg" asChild>
+                <Button
+                  size="lg"
+                  className="h-auto min-h-11 whitespace-normal py-2 text-center"
+                  asChild
+                >
                   <OutboundLink
                     href={ctaHref}
                     {...ctaExternalProps}
@@ -340,7 +348,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     {isInDevelopment
                       ? "Follow development"
                       : `Visit ${product.name}`}
-                    <CtaIcon aria-hidden="true" className="ml-2 h-4 w-4" />
+                    <CtaIcon aria-hidden="true" className="ml-2 h-4 w-4 shrink-0" />
                   </OutboundLink>
                 </Button>
                 {isInDevelopment && (

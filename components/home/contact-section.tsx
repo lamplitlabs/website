@@ -12,7 +12,7 @@ const quietLink =
 export function ContactSection() {
   return (
     <section id="contact" className="border-t">
-      <div className="mx-auto grid max-w-7xl gap-x-16 gap-y-12 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-x-[min(4rem,5vw)] gap-y-12 px-4 py-24 sm:px-6 lg:grid-cols-12 lg:px-8">
         <RevealSection className="min-w-0 lg:col-span-4">
           <SectionHeading
             label="Contact"

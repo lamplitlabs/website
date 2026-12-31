@@ -176,7 +176,7 @@ export default function NotFound() {
   return (
     <>
       <SiteNav>
-        <ul className="flex items-center gap-2.5 text-sm text-muted-foreground sm:gap-4">
+        <ul className="flex flex-wrap items-center justify-end gap-x-2.5 text-sm text-muted-foreground sm:gap-x-4">
           {navLinks.map((link) => (
             <li key={link.label}>
               <Link

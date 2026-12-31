@@ -30,7 +30,7 @@ export function EngineeringNotesSection() {
           </a>
         </RevealSection>
 
-        <RevealSection className="mt-12 grid gap-10 lg:grid-cols-12">
+        <RevealSection className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12">
           <article className="group lg:col-span-7">
             <a href={lead.url} className="block">
               <img
@@ -51,19 +51,19 @@ export function EngineeringNotesSection() {
             </a>
           </article>
 
-          <ul className="grid gap-6 lg:col-span-5" aria-label="More recent articles">
+          <ul className="grid grid-cols-1 gap-6 lg:col-span-5" aria-label="More recent articles">
             {rest.map((note) => (
               <li key={note.url} className="border-t border-border pt-6 first:border-t-0 first:pt-0">
-                <a href={note.url} className="group grid grid-cols-[7rem_1fr] gap-4 sm:grid-cols-[9rem_1fr]">
+                <a href={note.url} className="group flex flex-wrap items-start gap-4">
                   <img
                     src={note.image}
                     alt=""
                     width={1500}
                     height={788}
                     loading="lazy"
-                    className="aspect-[1500/788] w-full rounded-md border border-border object-cover"
+                    className="aspect-[1500/788] w-28 rounded-md border border-border object-cover sm:w-36"
                   />
-                  <div>
+                  <div className="min-w-0 flex-1 basis-36 break-words">
                     <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                       {note.topic} · <time dateTime={note.date}>{formatDate(note.date)}</time>
                     </p>

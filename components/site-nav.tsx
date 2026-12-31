@@ -18,7 +18,7 @@ export function SiteNav({ children }: SiteNavProps) {
     <>
       <SkipLink />
       <nav className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
+        <div className="mx-auto flex min-h-14 max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-1">
           <Link
             href="/"
             aria-label="Back to Lamplit Labs home"

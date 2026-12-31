@@ -110,7 +110,7 @@ const runtimes = [
 const commissionHref = `mailto:${contactEmail}?subject=${encodeURIComponent("A model for our job")}`;
 
 const linkClassName =
-  "inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "inline-flex max-w-full items-center justify-center gap-2 rounded-lg px-5 [overflow-wrap:anywhere] py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 const primaryLinkClassName = `${linkClassName} bg-primary text-primary-foreground hover:bg-primary/90`;
 const secondaryLinkClassName = `${linkClassName} border border-border bg-background/60 hover:border-primary/40 hover:text-primary`;
 
@@ -118,7 +118,7 @@ export default function AiPage() {
   return (
     <>
       <SiteNav>
-        <ul className="flex items-center gap-2.5 text-sm text-muted-foreground sm:gap-4">
+        <ul className="flex flex-wrap items-center justify-end gap-x-2.5 text-sm text-muted-foreground sm:gap-x-4">
           {navLinks.map((link) => (
             <li key={link.label}>
               <Link
@@ -283,7 +283,7 @@ export default function AiPage() {
                       {passed}/{model.gates.length} release gates passed · measured{" "}
                       {formatLastUpdated(model.measuredAt)}
                     </summary>
-                    <table className="mt-3 w-full text-left">
+                    <table className="mt-3 w-full text-left [overflow-wrap:anywhere]">
                       <caption className="sr-only">
                         Release gates for {model.label}
                       </caption>

@@ -11,7 +11,7 @@ A new `products` entry gives the card, the detail page, the sitemap entry and th
 
 ## Context
 
-Hive (website `hivefleet.dev`) was added on 2026-11-27. Three things cost a rerun each and are not written anywhere else: a comment inside the entry, a stale `out/` folder, and where a card crops its cover.
+Hive (website `hivefleet.dev`) was added on 2026-11-27. Three things cost a rerun each and are not written anywhere else: a comment inside the entry, a stale `out/` folder, and where a card cropped its cover (true of the card design at the time; today's cards draw no cover).
 
 ## Details
 
@@ -36,7 +36,7 @@ Rules the tests hold a new entry to:
 Things that are not tests:
 
 - **Rebuild before reading `test:unit` failures.** With an `out/` folder from before the entry, twelve export tests fail (no page for the new slug). `npm test` builds first; `npm run test:unit` does not.
-- **The cover is not on the homepage card.** It is the faint background of the product page header, and its PNG is what a shared product link shows. After adding or changing a cover, redraw the PNG with `tools/render-share-images.mjs`; `tests/share-images.test.mjs` fails otherwise ([spec](../features/page-share-previews.md)).
+- **The cover is not on the homepage card, but it is large on the product page.** `components/product/product-cover-showcase.tsx` shows it there at full width: 2:1 from the `sm` breakpoint, 16:9 on phones. The phone shape crops about 44px from each side of the 800×400 art, so keep the mark and captions inside that. The cover is also the faint background of the product page header, and its PNG is what a shared product link shows. After adding or changing a cover, redraw the PNG with `tools/render-share-images.mjs`; `tests/share-images.test.mjs` fails otherwise ([spec](../features/page-share-previews.md)).
 - **`featured` does not change the card.** The grid draws every card the same way and `components/home/products-section.tsx` puts live products first.
 - **A four-letter slug widens the 404 "did you mean".** `/hire`, `/hide`, `/hike` and `/have` now offer Hive: one edit, same first and last letter.
 - **A product with no audience or category of its own needs both** (Amistio, 2026-12-14, [spec](../features/amistio-product-entry.md)). A new `ProductCategory` is a new tab of the product grid. A new audience needs a Burst photograph at `public/people/card-<key>.webp` (800×1000, under 100 kB), the row in the photograph table, and the card count in `tests/audiences.test.mjs`. With five cards the grid is one row from 1280px and two per row below, with the fifth across the row.

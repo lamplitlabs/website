@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 
-import { clearConsent, readConsent, siteStorage, writeConsent, type ConsentValue } from "@/lib/consent-storage";
+import { clearConsent, onConsentChangeInOtherTab, readConsent, siteStorage, writeConsent, type ConsentValue } from "@/lib/consent-storage";
 
 export type { ConsentValue };
 
@@ -71,7 +71,12 @@ export function CookieConsent() {
     sync();
     // Re-shown when the footer's "Cookie settings" control clears the choice.
     window.addEventListener("consent-change", sync);
-    return () => window.removeEventListener("consent-change", sync);
+    // No event passed on: a reset in another tab must not move focus here.
+    const unsubscribe = onConsentChangeInOtherTab(window, () => sync());
+    return () => {
+      window.removeEventListener("consent-change", sync);
+      unsubscribe();
+    };
   }, []);
 
   const dialogRef = useRef<HTMLDivElement>(null);

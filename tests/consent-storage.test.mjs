@@ -12,7 +12,7 @@ const source = readFileSync(resolve(root, "lib/consent-storage.ts"), "utf8");
 const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 });
-const { CONSENT_KEY, LEGACY_CONSENT_KEY, readConsent, writeConsent, clearConsent, siteStorage } = await import(
+const { CONSENT_KEY, LEGACY_CONSENT_KEY, readConsent, writeConsent, clearConsent, siteStorage, onConsentChangeInOtherTab } = await import(
   `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`
 );
 
@@ -185,4 +185,23 @@ test("a blocked localStorage property reads as no choice and a refused save, wit
   }
   const component = readFileSync(resolve(root, "components/cookie-consent.tsx"), "utf8");
   assert.doesNotMatch(component, /\blocalStorage\b/, "the banner reaches storage only through siteStorage()");
+});
+
+// Two tabs both show the banner. Answering one must close it in the other,
+// or an Accept there overwrites the Decline already given.
+test("a consent choice made or reset in another tab is reported to this one", () => {
+  const tab = new EventTarget();
+  let calls = 0;
+  const unsubscribe = onConsentChangeInOtherTab(tab, () => calls++);
+  const storageEvent = (key) => Object.assign(new Event("storage"), { key });
+  for (const key of [CONSENT_KEY, LEGACY_CONSENT_KEY, null]) tab.dispatchEvent(storageEvent(key));
+  assert.equal(calls, 3, "either consent key, and a cleared storage");
+  // The theme switch writes to the same storage.
+  tab.dispatchEvent(storageEvent("theme"));
+  assert.equal(calls, 3, "other keys are ignored");
+  unsubscribe();
+  tab.dispatchEvent(storageEvent(CONSENT_KEY));
+  assert.equal(calls, 3, "nothing after unsubscribing");
+  const component = readFileSync(resolve(root, "components/cookie-consent.tsx"), "utf8");
+  assert.match(component, /onConsentChangeInOtherTab\(window,/, "the banner listens for the other tab");
 });

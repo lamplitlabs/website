@@ -6,6 +6,8 @@ changed the choice through **Cookie settings**, without reloading the page.
 
 - As soon as the choice is not "accepted", `ga-disable-<id>` stops all further
   requests. A change made in another tab counts too.
+- The cookie banner follows the other tab as well: it closes once a choice is
+  made there and reopens after a reset there, without taking focus.
 - If this property's `_ga_<id>` cookie exists, it and `_ga` are expired.
 - Accepting again turns Google Analytics back on.
 

@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import ts from "typescript";
 
 const root = resolve(fileURLToPath(import.meta.url), "..", "..");
 const read = (p) => readFileSync(resolve(root, p), "utf8");
@@ -154,6 +155,27 @@ test("static export (out/) /terms and /privacy each list every product exactly o
     const footer = html.slice(html.lastIndexOf("<footer"));
     assert.match(footer, /href="\/terms"/, `${file} footer must link /terms`);
     assert.match(footer, /href="\/privacy"/, `${file} footer must link /privacy`);
+  }
+});
+
+// A buyer reading about one product finds that product's own terms, privacy,
+// refund and legal notice pages on its page, not only in the list on /terms.
+test("static export (out/) every product page links exactly its own legal pages", skipWithoutOut, async () => {
+  const { outputText } = ts.transpileModule(siteData, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  });
+  const { productLegalLinks } = await import(
+    `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`
+  );
+  const labels = { terms: "Terms", privacy: "Privacy policy", refund: "Refund policy", legalNotice: "Legal notice" };
+  for (const slug of slugs) {
+    const html = readFileSync(resolve(root, "out", "products", `${slug}.html`), "utf8");
+    const nav = html.match(/<nav[^>]*data-testid="product-legal-links"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    const shown = [...nav.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[2], m[1]]);
+    const links = productLegalLinks(slug);
+    const expected = Object.keys(labels).filter((kind) => links[kind]).map((kind) => [labels[kind], links[kind]]);
+    assert.deepEqual(shown, expected, `/products/${slug} must link its own legal pages and no others`);
+    assert.equal(nav !== "", expected.length > 0, `/products/${slug} must not show an empty legal list`);
   }
 });
 

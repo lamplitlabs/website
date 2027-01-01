@@ -34,7 +34,10 @@ policy, refund policy and legal notice of the app they are buying.
 - The links live in one place: `productLegal` in `lib/site-data.ts`, keyed by
   product slug. `components/legal/product-legal-list.tsx` renders both lists,
   so the two pages cannot disagree.
-- The footer links `/terms` and `/privacy`. `app/sitemap.ts` lists both, and
+- The footer links `/terms` and `/privacy`. The shorter product-page footer
+  does too, and carries **Cookie settings**, which `/privacy` tells visitors to
+  use.
+- `app/sitemap.ts` lists both, and
   `tests/routes.test.mjs` treats `/terms` as an exported static route.
 - Every outside link answered 200 on the day it was added. A link that does not
   answer 200 is left out, and the app is listed as having no page of its own.

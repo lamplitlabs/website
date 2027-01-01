@@ -22,6 +22,7 @@ A visitor who follows a broken link, or types a product URL by hand, lands on th
 - A case-only difference from a real slug, or the real slug under `/product/` or at the root, is a near miss (distance 0).
 - A hyphen-only difference (hyphens added, dropped or moved) is a near miss (distance 1).
 - The product's display name, or the first label of its own web address, is a near miss (distance 1) when it is not the slug: `/forge` offers Forge (its page is `/products/light`), `/products/edmx` offers EDMX Tools, `/hivefleet` offers Hive. Case, accents, punctuation and percent-escapes are ignored. Only the whole name counts, and only from 4 letters.
+- A right address with the text around it still attached is a near miss: trailing punctuation, quotes, brackets or spaces (plain or percent-escaped) and a trailing `.html` are dropped first. `/products/light.` offers Forge, `/privacy)` offers the Privacy Policy, `/about,` offers About. The exact page wins; if the address without its ending is still not a page, the rules here apply to it, so `/forge.` and `/privcy,` work too.
 - Every other attempt still goes through `nearMissDistance`: an edit distance of at most a third of the slug's length, and the same first and last letter.
 - The real product page (`/products/<slug>` in exact case) never shows a suggestion.
 - Product suggestions keep priority over static-route suggestions (`findNearMissProduct(pathname) ?? findNearMissStaticRoute(pathname)`).
@@ -36,6 +37,7 @@ A visitor who follows a broken link, or types a product URL by hand, lands on th
 - [x] `/products/<slug without hyphens>` suggests the hyphenated product.
 - [x] `/products/night`, `/products/flight`, `/api`, `/products/zzqxnosuch`, `/zzqxnosuch` and `/products/zzqxnosuch/extra` get no suggestion.
 - [x] `/forge`, `/product/forge` and `/products/forge` suggest Forge; `/products/forget`, `/products/azure` and `/docs/forge` get no suggestion.
+- [x] Every product page, `/privacy`, `/terms`, `/ai`, `/about`, `/contact` and `/products` followed by `.`, `,`, `)`, `).`, `%22`, `%E2%80%9D`, `%20` or `.html` suggests that page; the junk addresses above get no suggestion with those endings either.
 - [x] `/privcy` and `/ai-models` still suggest `/privacy` and `/ai`.
 
 ## Implementation Notes
@@ -57,6 +59,7 @@ Revert the commit. It touches only `app/not-found.tsx`, the new test file and th
 - Evolve fixture `behaviour-404-recovers-product`: 17/59 (29) at `af2e848`. With this change, a local copy of the scorer's pool and guards gives 44/59 (75) as of 2026-11-08, still with no suggestion for any guard URL. The 15 misses left are the trailing-"s" and dropped-letter slips, plus the swapped-letter slip of `light`.
 
 - Evolve fixture `behaviour-404-recovers-names` (2026-12-31): 20 at `b22939b`, 100 with names and web addresses accepted. See `docs/memory/2026-12-31-evolve-fixture-404-recovers-names.md`.
+- Evolve fixture `behaviour-404-recovers-pasted` (2027-01-01): 51 at `3da1406`, 100 with pasted endings dropped. See `docs/memory/2027-01-01-evolve-fixture-404-recovers-pasted.md`.
 
 ## The tab says the page is missing
 

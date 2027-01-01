@@ -167,8 +167,36 @@ function findNearMissStaticRoute(pathname: string): NearMiss | undefined {
   return best;
 }
 
-function findNearMiss(pathname: string): NearMiss | undefined {
+// A link copied out of a sentence often brings the text around it along:
+// "/products/light.", "/privacy)", "/ai%E2%80%9D", a trailing space, or the
+// ".html" another site would have. Drops those endings, percent-escaped or not.
+function withoutPastedEnd(pathname: string): string {
+  const punctuation = /[^\p{L}\p{N}]+$/u;
+  return decodeSegment(pathname)
+    .replace(punctuation, "")
+    .replace(/\.html?$/i, "")
+    .replace(punctuation, "");
+}
+
+// The page at exactly this address, for a path that is right once its pasted
+// ending is gone.
+function findExactPage(pathname: string): NearMiss | undefined {
+  const product = products.find(({ slug }) => pathname === `/products/${slug}`);
+  if (product) return { href: pathname, name: product.name, distance: 0 };
+  const route = staticRoutes.find(({ slug }) => pathname === `/${slug}`);
+  return route && { href: route.href, name: route.name, distance: 0 };
+}
+
+// The page a slip in the address most likely meant; products come first.
+function findSlip(pathname: string): NearMiss | undefined {
   return findNearMissProduct(pathname) ?? findNearMissStaticRoute(pathname);
+}
+
+function findNearMiss(pathname: string): NearMiss | undefined {
+  const cleaned = withoutPastedEnd(pathname);
+  // A trailing slash alone is not a pasted ending: the host redirects it.
+  if (cleaned === pathname.replace(/\/$/, "")) return findSlip(pathname);
+  return findExactPage(cleaned) ?? findSlip(pathname) ?? findSlip(cleaned);
 }
 
 export default function NotFound() {

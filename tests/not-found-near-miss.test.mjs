@@ -166,6 +166,37 @@ test("a product's name or its own web address's name suggests the product", () =
   }
 });
 
+test("a right address with the sentence around it still attached suggests its page", () => {
+  const endings = [".", ",", ")", ").", "%22", "%E2%80%9D", "%20", ".html", ".html)"];
+  const pages = [
+    ...slugs.map((slug) => [`/products/${slug}`, `/products/${slug}`]),
+    ["/privacy", "/privacy"],
+    ["/terms", "/terms"],
+    ["/ai", "/ai"],
+    ["/about", "/#about"],
+    ["/contact", "/#contact"],
+    ["/products", "/#products"],
+  ];
+  for (const [page, want] of pages) {
+    for (const end of endings) {
+      assert.equal(findNearMiss(page + end)?.href, want, `${page}${end} should suggest ${want}`);
+    }
+  }
+  // The other slips still count once the ending is gone.
+  assert.equal(findNearMiss("/forge.")?.href, "/products/light");
+  assert.equal(findNearMiss("/privcy,")?.href, "/privacy");
+  // An ending does not turn junk into a suggestion, and real pages stay silent.
+  for (const junk of ["/products/night", "/products/forget", "/api", "/blog", "/docs/forge", "/products/light/extra"]) {
+    for (const end of endings) {
+      const hit = findNearMiss(junk + end);
+      assert.equal(hit, undefined, `${junk}${end} must not suggest ${hit?.href}`);
+    }
+  }
+  for (const page of ["/", "/privacy", "/privacy/", "/products/light", "/products/light/"]) {
+    assert.equal(findNearMiss(page), undefined, `${page} is a real page`);
+  }
+});
+
 test("static-route suggestions still work beside the wider product matcher", () => {
   assert.equal(findNearMiss("/privcy")?.href, "/privacy");
   assert.equal(findNearMiss("/privacy-policy")?.href, "/privacy");

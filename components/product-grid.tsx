@@ -184,6 +184,16 @@ export function ProductGrid({ products }: { products: GridProduct[] }) {
     filteredProducts.length === 0 && hasQuery && elsewhereCount === 0
       ? suggestProductQuery(categoryProducts, query)
       : null;
+  // The same goes for a typo: if its correction only finds products under
+  // other tabs, offer that instead of saying nothing matches.
+  const elsewhereSuggestion =
+    filteredProducts.length === 0 &&
+    hasQuery &&
+    elsewhereCount === 0 &&
+    !suggestion &&
+    activeCategory !== "All"
+      ? suggestProductQuery(products, query)
+      : null;
   const shownProducts = suggestion ? suggestion.products : filteredProducts;
 
   return (
@@ -246,6 +256,22 @@ export function ProductGrid({ products }: { products: GridProduct[] }) {
               >
                 Show {elsewhereCount} {elsewhereCount === 1 ? "match" : "matches"} in
                 other categories
+              </button>{" "}
+              <span aria-hidden="true">·</span>
+            </>
+          ) : elsewhereSuggestion ? (
+            <>
+              No products in {activeCategory} match “{query.trim()}”.{" "}
+              <button
+                type="button"
+                data-testid="product-search-suggestion-all-categories"
+                onClick={() => {
+                  updateQuery(elsewhereSuggestion.query);
+                  setActiveCategory("All");
+                }}
+                className="text-primary"
+              >
+                Search all categories for “{elsewhereSuggestion.query}”
               </button>{" "}
               <span aria-hidden="true">·</span>
             </>

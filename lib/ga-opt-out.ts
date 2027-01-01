@@ -26,7 +26,15 @@ export function applyGaConsent(
   if (allowed) return;
 
   const own = `_ga_${gaId.replace(/^G-/, "")}`;
-  const names = doc.cookie.split(";").map((part) => part.split("=")[0].trim());
+  // A sandboxed document throws on the read itself. It can hold no cookies, so
+  // there is nothing to expire.
+  let cookies: string;
+  try {
+    cookies = doc.cookie;
+  } catch {
+    return;
+  }
+  const names = cookies.split(";").map((part) => part.split("=")[0].trim());
   if (!names.includes(own)) return;
 
   // GA sets its cookies on the highest domain it can, and a cookie is only

@@ -40,6 +40,19 @@ test("another subdomain's _ga stays when this site never set its own cookie", ()
   assert.deepEqual(apply(false, "_ga=1; _ga_OTHER=2"), { disabled: true, writes: [] });
 });
 
+test("a page that refuses document.cookie does not throw", () => {
+  // A sandboxed document throws on the read; an uncaught error there took the
+  // whole site to the error screen.
+  const doc = {
+    get cookie() {
+      throw new Error("SecurityError");
+    },
+  };
+  const win = {};
+  applyGaConsent("G-TEST", false, win, doc, "www.example.com");
+  assert.equal(win["ga-disable-G-TEST"], true);
+});
+
 test("the GA component applies every consent change", () => {
   assert.match(read("components/google-analytics.tsx"), /applyGaConsent\(GA_ID, accepted,/);
 });

@@ -1174,3 +1174,13 @@ test("'guid' finds the tool 'uuid' finds, and still the copy that says 'guide'",
     assert.ok(slugs("guid").includes(slug), `'guid' lists ${slug}`);
   }
 });
+
+test("a typo under a category tab offers the correction that only other tabs match", () => {
+  const { suggestProductQuery } = search;
+  const ai = products.filter((p) => p.category === "AI");
+  assert.equal(suggestProductQuery(ai, "drawoi"), null, "nothing under AI corrects it");
+  assert.equal(suggestProductQuery(products, "drawoi")?.query, "drawio");
+  const grid = readFileSync(resolve(root, "components/product-grid.tsx"), "utf8");
+  assert.match(grid, /!suggestion &&\s+activeCategory !== "All"\s+\? suggestProductQuery\(products, query\)/);
+  assert.match(grid, /data-testid="product-search-suggestion-all-categories"/);
+});

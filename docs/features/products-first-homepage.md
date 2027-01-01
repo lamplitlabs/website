@@ -1,6 +1,6 @@
 # Products-first homepage
 
-The opening describes Lamplit Labs in one sentence. The search field, category counts and available products follow immediately. Show Leben in Deutschland, Fachsprachprüfung and Hive first when live, then the remaining live products and finally work in development. Keep catalogue order elsewhere. Each card has one status and its own actions. Tags and audience names are search terms rather than additional controls or photo sections. Preserve shared searches, categories and no-match recovery. A shared `?q=` or `?category=` link opens at the products, unless the link names its own `#` anchor.
+The opening describes Lamplit Labs in one sentence. The search field, category counts and available products follow immediately. Show Leben in Deutschland, Fachsprachprüfung and Hive first when live, then the remaining live products and finally work in development. Keep catalogue order elsewhere. Each card has one status and its own actions. Tags and audience names are search terms rather than additional controls or photo sections. Preserve shared searches, categories and no-match recovery. A misspelled search that only finds products under other categories offers the corrected search across all categories. A shared `?q=` or `?category=` link opens at the products, unless the link names its own `#` anchor.
 
 When a search finds nothing in the selected category but does in others, say which category has no match and offer those matches without clearing the search.
 

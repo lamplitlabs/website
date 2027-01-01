@@ -104,11 +104,14 @@ export function ProductGrid({ products }: { products: GridProduct[] }) {
       SEARCH_QUERY_PARAM
     );
     if (initialQuery) setQuery(initialQuery);
-    if (param && (productCategories as string[]).includes(param)) {
-      setActiveCategoryState(param as ProductCategory);
-      // A shared /?category=AI link should land on the filtered cards, not the
-      // hero. Skip when the URL already carries a hash (e.g. #contact) so we
-      // never override an explicit anchor.
+    const hasCategory =
+      !!param && (productCategories as string[]).includes(param);
+    if (hasCategory) setActiveCategoryState(param as ProductCategory);
+    // A shared /?category=AI or /?q=forge link should land on the filtered
+    // cards, not the hero.
+    if (hasCategory || initialQuery?.trim()) {
+      // Skip when the URL already carries a hash (e.g. #contact) so we never
+      // override an explicit anchor.
       if (!window.location.hash) {
         document
           .getElementById(PRODUCTS_SECTION_ID)

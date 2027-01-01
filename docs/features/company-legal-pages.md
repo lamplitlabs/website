@@ -38,7 +38,10 @@ policy, refund policy and legal notice of the app they are buying.
   under its closing button (`components/product/product-legal-links.tsx`), read
   from the same `productLegal` entry and with the same labels as the lists. A
   product with no legal pages of its own shows no links there.
-- The footer links `/terms` and `/privacy`. `app/sitemap.ts` lists both, and
+- The footer links `/terms` and `/privacy`. The shorter product-page footer
+  does too, and carries **Cookie settings**, which `/privacy` tells visitors to
+  use.
+- `app/sitemap.ts` lists both, and
   `tests/routes.test.mjs` treats `/terms` as an exported static route.
 - Every outside link answered 200 on the day it was added. A link that does not
   answer 200 is left out, and the app is listed as having no page of its own.

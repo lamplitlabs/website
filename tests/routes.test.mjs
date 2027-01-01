@@ -1318,3 +1318,16 @@ test("every exported page's share preview points at that page", { skip: !existsS
     }
   }
 });
+
+// Product pages use their own short footer. A buyer landing there needs the
+// legal pages, and /privacy tells visitors to change their cookie choice with
+// the footer's "Cookie settings".
+test("static export (out/) product page footers link legal pages and offer cookie settings", skipWithoutOut, () => {
+  for (const slug of slugs) {
+    const html = read(`out/products/${slug}.html`);
+    const footer = html.slice(html.lastIndexOf("<footer"));
+    assert.match(footer, /href="\/privacy"/, `${slug} footer must link /privacy`);
+    assert.match(footer, /href="\/terms"/, `${slug} footer must link /terms`);
+    assert.match(footer, /data-testid="cookie-settings"/, `${slug} footer must offer cookie settings`);
+  }
+});

@@ -86,3 +86,15 @@ export function siteStorage(): Storage {
     return { getItem: refuse, setItem: refuse, removeItem: refuse } as unknown as Storage;
   }
 }
+
+// A choice made in another tab arrives as a `storage` event. Without it this
+// tab keeps asking, and its answer would overwrite the one already given.
+// A null key means the whole storage was cleared. Returns the unsubscribe.
+export function onConsentChangeInOtherTab(target: EventTarget, onChange: () => void): () => void {
+  function listen(event: Event) {
+    const { key } = event as StorageEvent;
+    if (key === null || key === CONSENT_KEY || key === LEGACY_CONSENT_KEY) onChange();
+  }
+  target.addEventListener("storage", listen);
+  return () => target.removeEventListener("storage", listen);
+}

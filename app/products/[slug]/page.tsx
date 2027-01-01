@@ -8,6 +8,7 @@ import { ProductAbout } from "@/components/product/product-about";
 import { ProductCoverShowcase } from "@/components/product/product-cover-showcase";
 import { ProductFooter } from "@/components/product/product-footer";
 import { ProductHighlights } from "@/components/product/product-highlights";
+import { ProductLegalLinks } from "@/components/product/product-legal-links";
 import { ProductRelated } from "@/components/product/product-related";
 import { SiteNav } from "@/components/site-nav";
 import {
@@ -390,6 +391,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     launches — no newsletter, no other emails.
                   </p>
                 )}
+                <ProductLegalLinks product={product} />
               </div>
             </div>
           </div>

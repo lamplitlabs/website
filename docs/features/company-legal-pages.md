@@ -34,6 +34,10 @@ policy, refund policy and legal notice of the app they are buying.
 - The links live in one place: `productLegal` in `lib/site-data.ts`, keyed by
   product slug. `components/legal/product-legal-list.tsx` renders both lists,
   so the two pages cannot disagree.
+- Each product page (`/products/<slug>`) links that product's own legal pages
+  under its closing button (`components/product/product-legal-links.tsx`), read
+  from the same `productLegal` entry and with the same labels as the lists. A
+  product with no legal pages of its own shows no links there.
 - The footer links `/terms` and `/privacy`. The shorter product-page footer
   does too, and carries **Cookie settings**, which `/privacy` tells visitors to
   use.
@@ -47,6 +51,7 @@ policy, refund policy and legal notice of the app they are buying.
 - [ ] `npm run check` passes
 - [ ] The static export has `/terms`, and the sitemap and footer list `/terms` and `/privacy`
 - [ ] A test holds that `/terms` and `/privacy` each name every catalogue product exactly once
+- [ ] A test holds that each product page links exactly its own legal pages
 - [ ] `/privacy` still says what the website itself collects
 
 ## Implementation Notes

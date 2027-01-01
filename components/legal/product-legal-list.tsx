@@ -8,12 +8,15 @@ import {
 
 type LegalKind = keyof ProductLegalLinks;
 
-const kindLabel: Record<LegalKind, string> = {
+export const legalKindLabel: Record<LegalKind, string> = {
   terms: "Terms",
   privacy: "Privacy policy",
   refund: "Refund policy",
   legalNotice: "Legal notice",
 };
+
+/** Every kind of legal page, in the order the site shows them. */
+export const legalKinds = Object.keys(legalKindLabel) as LegalKind[];
 
 // What the list says when a product has no page of that kind of its own.
 const missingLabel: Partial<Record<LegalKind, string>> = {
@@ -66,7 +69,7 @@ export function ProductLegalList({ kinds }: { kinds: LegalKind[] }) {
                         rel="noopener noreferrer"
                         className="underline underline-offset-4 hover:text-foreground"
                       >
-                        {kindLabel[kind]}
+                        {legalKindLabel[kind]}
                       </a>
                     </li>
                   );

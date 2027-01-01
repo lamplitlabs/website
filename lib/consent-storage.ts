@@ -70,3 +70,19 @@ export function clearConsent(storage: Storage) {
     // Nothing to do if storage itself refuses the call.
   }
 }
+
+const refuse = (): never => {
+  throw new Error("site storage is blocked");
+};
+
+// With site data blocked (e.g. Chrome's "block all cookies") reading the
+// `localStorage` property itself throws, before any call the guards above can
+// catch, and the whole page fell to the error screen. Hand them a storage that
+// refuses every call instead, which they already treat as "no stored choice".
+export function siteStorage(): Storage {
+  try {
+    return window.localStorage;
+  } catch {
+    return { getItem: refuse, setItem: refuse, removeItem: refuse } as unknown as Storage;
+  }
+}

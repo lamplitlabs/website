@@ -12,7 +12,7 @@ const source = readFileSync(resolve(root, "lib/consent-storage.ts"), "utf8");
 const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 });
-const { CONSENT_KEY, LEGACY_CONSENT_KEY, readConsent, writeConsent, clearConsent } = await import(
+const { CONSENT_KEY, LEGACY_CONSENT_KEY, readConsent, writeConsent, clearConsent, siteStorage } = await import(
   `data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`
 );
 
@@ -154,7 +154,7 @@ test("save-failed notice re-probes storage automatically so it self-clears when 
   const component = readFileSync(resolve(root, "components/cookie-consent.tsx"), "utf8");
   const effect = component.match(/useEffect\(\(\) => \{\s*if \(!saveFailed\) return;[\s\S]*?\}, \[saveFailed, failedChoice\]\);/);
   assert.ok(effect, "an effect keyed on saveFailed must re-probe storage");
-  assert.match(effect[0], /writeConsent\(localStorage, failedChoice\)/, "re-probe retries the same choice");
+  assert.match(effect[0], /writeConsent\(siteStorage\(\), failedChoice\)/, "re-probe retries the same choice");
   assert.match(effect[0], /setSaveFailed\(false\)/, "notice clears itself on success");
   assert.match(effect[0], /reprobe\(\);\s*window\.addEventListener\("focus", reprobe\)/, "probes once on mount and again on focus");
   assert.match(effect[0], /addEventListener\("visibilitychange", reprobe\)/, "probes when the tab becomes visible again");
@@ -167,4 +167,22 @@ test("privacy page names the stored theme choice beside the consent choice", () 
   const privacy = readFileSync(resolve(root, "app/privacy/page.tsx"), "utf8");
   assert.doesNotMatch(privacy, /Nothing else is\s+stored/);
   assert.match(privacy, />theme<\/code>/);
+});
+
+// With site data blocked, reading `window.localStorage` itself throws.
+test("a blocked localStorage property reads as no choice and a refused save, without throwing", () => {
+  globalThis.window = {
+    get localStorage() {
+      throw new Error("SecurityError");
+    },
+  };
+  try {
+    assert.equal(readConsent(siteStorage()), null);
+    assert.equal(writeConsent(siteStorage(), "declined"), false);
+    assert.doesNotThrow(() => clearConsent(siteStorage()));
+  } finally {
+    delete globalThis.window;
+  }
+  const component = readFileSync(resolve(root, "components/cookie-consent.tsx"), "utf8");
+  assert.doesNotMatch(component, /\blocalStorage\b/, "the banner reaches storage only through siteStorage()");
 });

@@ -4,18 +4,18 @@ import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 
-import { clearConsent, readConsent, writeConsent, type ConsentValue } from "@/lib/consent-storage";
+import { clearConsent, readConsent, siteStorage, writeConsent, type ConsentValue } from "@/lib/consent-storage";
 
 export type { ConsentValue };
 
 export function getConsent(): ConsentValue {
   if (typeof window === "undefined") return null;
-  return readConsent(localStorage);
+  return readConsent(siteStorage());
 }
 
 /** Persist the choice; returns false when storage refused the write. */
 function setConsent(value: "accepted" | "declined"): boolean {
-  const saved = writeConsent(localStorage, value);
+  const saved = writeConsent(siteStorage(), value);
   window.dispatchEvent(new Event("consent-change"));
   return saved;
 }
@@ -25,7 +25,7 @@ export const CONSENT_SAVE_FAILED_NOTICE =
 
 /** Forget the stored choice; the banner listens for the event and reappears. */
 export function resetConsent() {
-  clearConsent(localStorage);
+  clearConsent(siteStorage());
   window.dispatchEvent(new Event("consent-change"));
 }
 
@@ -111,7 +111,7 @@ export function CookieConsent() {
     if (!saveFailed) return;
     function reprobe() {
       if (document.visibilityState === "hidden") return;
-      if (writeConsent(localStorage, failedChoice)) {
+      if (writeConsent(siteStorage(), failedChoice)) {
         setSaveFailed(false);
         window.dispatchEvent(new Event("consent-change"));
       }

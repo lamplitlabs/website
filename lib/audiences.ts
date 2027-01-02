@@ -7,7 +7,7 @@ export interface Audience {
 export const audiences: Audience[] = [
   {
     name: "Doctors",
-    slugs: ["fachsprachprufung", "kenntnistrainer"],
+    slugs: ["fachsprachprufung"],
   },
   {
     name: "Future citizens",

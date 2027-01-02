@@ -109,6 +109,21 @@ test("static export (out/) sitemap.xml lists exactly the routes the app exports"
   assert.equal(locs.length, routes.length, "sitemap must not repeat a route");
 });
 
+// Kenntnistrainer closes on 2027-02-03 and its domain expires on 2027-04-30,
+// after which someone else could own it
+// (docs/features/kenntnistrainer-retirement.md). How it fails: a page, the
+// sitemap or a cover names or links to the product again.
+test("static export (out/) has no Kenntnistrainer page, cover, name or link", skipWithoutOut, () => {
+  const out = resolve(root, "out");
+  const files = readdirSync(out, { recursive: true }).map(String);
+  assert.deepEqual(files.filter((file) => /kenntnis/i.test(file)), [], "no exported file is named after it");
+  for (const file of ["index.html", "sitemap.xml"]) assert.ok(files.includes(file), `${file} is exported`);
+  for (const file of files.filter((name) => /\.(html|xml|txt|js|json)$/.test(name))) {
+    if (statSync(join(out, file)).isDirectory()) continue; // chunks/app/sitemap.xml/
+    assert.doesNotMatch(readFileSync(join(out, file), "utf8"), /kenntnis/i, `${file} still names it`);
+  }
+});
+
 // app/sitemap.ts feeds each product's `lastUpdated` (lib/site-data.ts) into
 // lastModified so search engines can see which product pages changed.
 test("static export (out/) sitemap.xml carries a <lastmod> for each product route", skipWithoutOut, () => {
@@ -892,7 +907,7 @@ test("footer nav prefixes hash-only navLinks with '/' off the home page", () => 
 });
 
 // 404 near-miss suggestion (evolution/job-20261006t150740z-66120f): a visitor
-// who mistypes a product slug (e.g. /products/kenntnistrainer -> /products/kenntnistrainerr)
+// who mistypes a product slug (e.g. /products/fachsprachprufung -> /products/fachsprachprufungg)
 // should land on a 404 that offers the product they likely meant, not a bare
 // dead end. Source-level check since the page is a client component.
 test("not-found page offers a near-miss product slug suggestion", () => {
@@ -948,8 +963,8 @@ test("not-found page offers a near-miss product slug suggestion", () => {
   }
 
   // Two-character typo (one dropped letter + one doubled letter) on a longer
-  // slug must still be recovered: a visitor typing /products/kenntnitrainerr
-  // meant kenntnistrainer.
+  // slug must still be recovered: a visitor typing /products/fachspachprufungg
+  // meant fachsprachprufung.
   const longSlug = slugs.find((s) => s.length >= 9) ?? realSlug;
   // Two edits: drop the middle character and double the final one, so the
   // typo still shares the slug's first and last characters.
@@ -960,12 +975,12 @@ test("not-found page offers a near-miss product slug suggestion", () => {
   assert.equal(findNearMiss(twoCharTypo)?.slug, longSlug, `a two-character typo of "${longSlug}" ("${twoCharTypo}") should suggest it`);
 
   // False-positive guard: slugs that are clearly not a typo of any product
-  // must never produce a suggestion. "kenntnis" is a plausible partial URL
-  // for "kenntnistrainer" but far outside its threshold; "lighter" shares a
+  // must never produce a suggestion. "fachsprach" is a plausible partial URL
+  // for "fachsprachprufung" but far outside its threshold; "lighter" shares a
   // first letter with "light" but fails both the threshold and the
   // last-character guard; "lights-out" and "settings" are plausible
   // unrelated URLs.
-  for (const unrelated of ["settings", "pricing", "kenntnis", "lighter", "lint", "lights-out", "developer", "azure"]) {
+  for (const unrelated of ["settings", "pricing", "fachsprach", "lighter", "lint", "lights-out", "developer", "azure"]) {
     assert.ok(!slugs.includes(unrelated), `fixture "${unrelated}" must not be a real slug`);
     const hit = findNearMiss(unrelated);
     assert.equal(hit, undefined, `unrelated slug "${unrelated}" must not suggest "${hit?.slug}"`);
@@ -1039,7 +1054,7 @@ test("not-found near-miss matcher: two-character typo and unrelated short slug",
   assert.equal(findNearMiss(shortTypo), undefined, `two-character typo "${shortTypo}" of short slug "${short}" is outside its threshold of 1 and must not be suggested`);
 
   // (2) Unrelated short slugs must never produce a suggestion.
-  for (const junk of ["abc", "a", "xyz", "night", "sight", "eight", "flight", "lights", "kenntnistrainers"]) {
+  for (const junk of ["abc", "a", "xyz", "night", "sight", "eight", "flight", "lights", "fachsprachprufungs"]) {
     const hit = findNearMiss(junk);
     assert.equal(hit, undefined, `unrelated slug "${junk}" must not suggest a product (got ${hit?.slug})`);
   }
@@ -1263,6 +1278,13 @@ test("vercel.json redirects hand-typed section URLs to the homepage anchors", ()
     assert.equal(r.permanent, true);
     assert.ok(!existsSync(resolve(root, "app", slug, "page.tsx")), `/${slug} must not also be a real route`);
   }
+  // A retired product's page sends its old links to the products list
+  // (docs/features/kenntnistrainer-retirement.md).
+  assert.deepEqual(redirects["/products/kenntnistrainer"], {
+    source: "/products/kenntnistrainer",
+    destination: "/#products",
+    permanent: true,
+  });
   // /ai is a real page (app/ai/page.tsx, TASK-084), so a redirect to /#ai
   // would hide it on Vercel.
   assert.ok(existsSync(resolve(root, "app", "ai", "page.tsx")), "/ai must be a real route");

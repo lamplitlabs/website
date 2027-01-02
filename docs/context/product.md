@@ -15,7 +15,6 @@ Lamplit Labs now presents two connected pillars: practical products and Forge (F
 | Product | Purpose | Technology | Status |
 |---------|---------|-----------|--------|
 | **Forge** | Forge by Lamplit Labs: custom small AI models you can self-host (browser, laptop, on-prem, private cloud, app, edge) | Python distillation toolkit + React/Vite site; models exported to ONNX for transformers.js | In development (ai.lamplitlabs.com resolves and serves the AI site as of 2026-09-17; catalog status flip to Live awaits owner confirmation) |
-| **Kenntnistrainer** | KI-gestützte medical exam prep (Germany) | Next.js | Live |
 | **Fachsprachprüfung** | FSP simulation & training (Germany) | Next.js | Live |
 | **Leben in Deutschland** | German citizenship test prep (310 questions) | Next.js | Live |
 | **Eszett** | German tutor A1–C2 that runs on the phone, offline | Android app (Android first) with an on-device Forge model; app framework not recorded | In development (website live at [eszett.lamplitlabs.com](https://eszett.lamplitlabs.com); Android app in Google Play internal testing, public listing follows Google's review; see [the feature spec](../features/eszett-product-entry.md)) |

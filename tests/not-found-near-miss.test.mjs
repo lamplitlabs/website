@@ -124,7 +124,7 @@ test("an extra trailing s or a dropped last letter is one slip, for slugs of 4 l
   assert.equal(findNearMiss("/products/ligh")?.href, "/products/light");
   assert.equal(findNearMiss("/products/edmx-tool")?.href, "/products/edmx-tools");
   assert.equal(findNearMiss("/products/eszetts")?.href, "/products/eszett");
-  assert.equal(findNearMiss("/products/kenntnistraine")?.href, "/products/kenntnistrainer");
+  assert.equal(findNearMiss("/products/fachsprachprufun")?.href, "/products/fachsprachprufung");
   for (const slug of slugs.filter((s) => s.length >= 4)) {
     for (const path of [`/products/${slug}s`, `/products/${slug.slice(0, -1)}`]) {
       assert.equal(findNearMiss(path)?.href, `/products/${slug}`, `${path} should suggest /products/${slug}`);

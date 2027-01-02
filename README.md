@@ -11,7 +11,6 @@ From Forge, custom small AI models you can self-host, to medical exam prep, citi
 | Product | Description | URL |
 |---------|-------------|-----|
 | **Forge** | Forge by Lamplit Labs — custom small AI models you can self-host, exported for transformers.js (browser, laptop, on-prem, private cloud, app, edge) — **In development** | [ai.lamplitlabs.com](https://ai.lamplitlabs.com) |
-| **Kenntnistrainer** | KI-gestützte Kenntnisprüfung simulation & training for foreign doctors in Germany — **Live** | [kenntnistrainer.de](https://www.kenntnistrainer.de) |
 | **Fachsprachprüfung** | KI-gestützte FSP simulation & training for foreign doctors in Germany — **Live** | [fachsprachtrainer.de](https://www.fachsprachtrainer.de) |
 | **Leben in Deutschland** | German citizenship test (Einbürgerungstest) prep with 310 questions — **Live** | [lebenindeutschland.org](https://www.lebenindeutschland.org) |
 | **Eszett** | German tutor A1–C2 that runs on the phone (on-device Forge model, Android first) — **In development** | [eszett.lamplitlabs.com](https://eszett.lamplitlabs.com) |

@@ -106,3 +106,9 @@ behavior for comparison.
 Repeat the same effect-harness sequence (expecting the documented baseline
 resize defect after rollback), then repeat
 `npm run lint && npm run typecheck && npm run build`.
+
+## The logo closes the menu (2027-01-02)
+
+The header logo stays tappable above the open menu. It went home but left the
+menu open and the page scroll-locked; it now closes the menu like every menu
+link. `tests/header-menu.test.mjs` covers the logo and the menu links.

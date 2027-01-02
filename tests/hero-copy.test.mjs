@@ -1,10 +1,7 @@
-// Guards the home hero paragraph (components/home/hero-section.tsx) against
-// stale product claims. Each phrase the hero names must map to a product
-// category or tag that exists in lib/site-data.ts, and phrases for products
-// that were removed (e.g. "career resources" from the deleted Resume Builder /
-// Career category, or the retired visual AI agent builder) must never
-// come back, so a first-time visitor is not promised a product that does not
-// exist.
+// Guards the home hero (components/home/hero-section.tsx): the headline stands
+// alone, without a subtitle (owner's request, 2027-01-02), and never names a
+// product area that was removed (e.g. "career resources" from the deleted
+// Resume Builder, or the retired visual AI agent builder).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -50,27 +47,17 @@ test("the homepage opens with search and live products before articles and About
   }
 });
 
-// hero phrase -> catalog category/tag that backs it
-const claims = {
-  "german exam prep": "education",
-  "tools for developers": "developer tools",
-  "coding assistants": "coding assistant",
-  "azure diagrams": "azure",
-};
-
 // "amistio" left this list on 2026-12-14: Amistio is a product again (animated
 // cards and invitations, docs/features/amistio-product-entry.md); the agent
 // builder it used to be stays retired.
 const stale = ["career", "resume", "agent builder"];
 
-test("hero paragraph mentions each claimed product area and each maps to a live category or tag", () => {
-  for (const [phrase, backing] of Object.entries(claims)) {
-    assert.ok(heroText.includes(phrase), `hero copy no longer says "${phrase}" - update the claims map`);
-    assert.ok(live.has(backing), `"${phrase}" is backed by "${backing}" which is not a live category/tag`);
-  }
+test("the hero headline has no subtitle under it", () => {
+  assert.match(hero, /<h1\b/);
+  assert.doesNotMatch(hero, /<p\b/);
 });
 
-test("hero paragraph does not name removed product areas", () => {
+test("hero does not name removed product areas", () => {
   for (const word of stale) {
     assert.ok(!heroText.includes(word), `hero copy still names removed product area "${word}"`);
     assert.ok(!live.has(word), `"${word}" unexpectedly reappeared as a live category/tag - update this test`);

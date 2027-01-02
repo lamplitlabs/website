@@ -57,7 +57,7 @@ Reusable UI building blocks organized by concern:
 - **Footer** — Social links and copyright (`components/home/footer.tsx`)
 
 #### Section Components (home/)
-- **HeroSection** — One-sentence introduction and the interactive seasonal workbench
+- **HeroSection** — Headline (no subtitle) and the interactive seasonal workbench
 - **ProductsSection** — Search, categories and the live-first catalogue (see [products-first homepage](../features/products-first-homepage.md))
 - **EngineeringNotesSection** — Six articles from the engineering blog
 - **AboutSection** — Company background and the link to `/ai`

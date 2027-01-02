@@ -55,8 +55,8 @@ under the pointer.
 - The bars are a tab list (arrow keys, Home and End move between stories) and
   the caption is its tab panel.
 - Hero destinations stay: `#products`, `#our-story`, `#ai`.
-- The hero paragraph keeps naming every product area the catalogue backs
-  (`tests/hero-copy.test.mjs`).
+- The hero has no paragraph under its headline: the owner had it removed on
+  2027-01-02 (`tests/hero-copy.test.mjs`).
 - The facts under the hero that are counts (products, live products) are
   computed from the catalogue.
 - "Who we build for" (`#who-we-build-for`, `lib/audiences.ts`): five cards (four until Amistio's

@@ -8,10 +8,6 @@ export function HeroSection() {
           Tools for learning{" "}
           <em className="block font-[Georgia,serif] font-normal text-primary">and building.</em>
         </h1>
-        <p className="mt-3 max-w-[33.5rem] text-pretty leading-6 text-muted-foreground md:mt-5 lg:text-lg lg:leading-[1.5]">
-          We make apps for German exam prep and tools for developers,
-          from coding assistants to Azure diagrams.
-        </p>
       </div>
       <Workbench />
     </div>

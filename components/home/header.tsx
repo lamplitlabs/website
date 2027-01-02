@@ -85,6 +85,7 @@ export function Header() {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between overflow-visible px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
+            onClick={() => setMobileMenuOpen(false)}
             className="flex items-center gap-2 rounded-lg transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <Logo className="h-8 w-8" lit={displayTheme !== "dark"} />

@@ -9,7 +9,7 @@ import { SiteNav } from "@/components/site-nav";
 import { navLinkHref, navLinks, products } from "@/lib/site-data";
 
 // Levenshtein distance, used to catch a visitor mistyping a product slug
-// (e.g. /products/kenntnistrainer -> /products/kenntnistrainerr) so the 404 page can offer
+// (e.g. /products/fachsprachprufung -> /products/fachsprachprufungg) so the 404 page can offer
 // the product they meant instead of a bare dead end. A swap of two neighbouring
 // letters counts as one edit (optimal string alignment / Damerau-Levenshtein),
 // so /aobut is one slip from /about, as a visitor would count it.

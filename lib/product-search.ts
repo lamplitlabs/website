@@ -15,13 +15,13 @@
  * part of a tool's name, a word that only appears on the detail page (e.g.
  * "doctors") or a label they see on the page ("education", "in development")
  * instead of hunting through category tabs.
- * Several products use German/accented vocabulary (e.g. "Kenntnisprüfung",
+ * Several products use German/accented vocabulary (e.g. "Fachsprachprüfung",
  * "Einbürgerungstest"); folding diacritics lets a visitor who types the
  * plain-ASCII spelling ("prufung") still find the product. Letters that NFD
  * does not split into base + accent are spelled out too (ß→ss, æ→ae, ø→o,
  * đ→d, ł→l), so "strasse" finds copy that says "Straße". A field with ä, ö
  * or ü is also matched with them spelled out the German way (ae, oe, ue), so
- * "kenntnispruefung", "einbuergerungstest" and "buergeramt" find their
+ * "fachsprachpruefung", "einbuergerungstest" and "buergeramt" find their
  * products too. Blank queries match everything, and so does a query that is
  * only punctuation.
  *
@@ -70,7 +70,7 @@
  * word (see MIN_WORD_START_LENGTH): ".net" finds the ".NET" chip but not
  * "internet", "coding" not "encoding", while "dev" and "azu" still find
  * "Developer" and "Azure" as the visitor types. German compound words are the
- * exception: "prufung" still finds "Kenntnisprüfung". A word that ends in an
+ * exception: "prufung" still finds "Fachsprachprüfung". A word that ends in an
  * English plural ending also matches without it ("languages" finds the
  * "Language" chip, "germanies" finds "Germany"), and ranks the same way, so a
  * plural lists the products its singular lists in the same order.
@@ -84,7 +84,7 @@
  * way, as before, so it still finds nothing. Words without one of those
  * connectors ("azure security", "azure and security") keep AND.
  *
- * A query that is a web address ("amistio.com", "https://www.kenntnistrainer.de/",
+ * A query that is a web address ("amistio.com", "https://www.lebenindeutschland.org/",
  * "edmx.lamplitlabs.com/docs") is read as its host: the products whose url or
  * websiteUrl has that host (without "www.") are listed, and only those. An
  * address no product has is searched as text. A lone word that is a product's
@@ -201,7 +201,7 @@ function queryWords(query: string): string[] {
 }
 
 // A query typed or pasted as a web address ("amistio.com",
-// "https://www.kenntnistrainer.de/", "edmx.lamplitlabs.com/docs"): an
+// "https://www.lebenindeutschland.org/", "edmx.lamplitlabs.com/docs"): an
 // optional scheme, an optional "www.", a dotted host whose last label is
 // letters, an optional port and an optional path, query or fragment. Read as
 // its folded host without "www.", or null when the query is not an address.
@@ -245,7 +245,7 @@ function productSiteNames(product: SearchableProduct): string[] {
 
 // German spells an umlaut out when the key is missing: "ü" as "ue", "ä" as
 // "ae", "ö" as "oe". A field with an umlaut is also matched spelled that way,
-// so "kenntnispruefung" finds "Kenntnisprüfung". Only the copy side changes:
+// so "fachsprachpruefung" finds "Fachsprachprüfung". Only the copy side changes:
 // folding the query ("ue" -> "u") would break "true", "queue" and "question".
 const UMLAUT_SPELLINGS: Record<string, string> = { ä: "ae", ö: "oe", ü: "ue" };
 
@@ -356,7 +356,7 @@ function matchesAtWordStart(field: string, form: string): boolean {
 }
 
 // German joins nouns into one word, so a part of a compound is a word a
-// visitor types: "prufung" finds "Kenntnisprüfung", "buergeramt" finds
+// visitor types: "prufung" finds "Fachsprachprüfung", "buergeramt" finds
 // "Bürgeramt". The words of the copy written with ä, ö, ü or ß (the German
 // ones in this catalogue), folded and with umlauts spelled out, are therefore
 // still matched anywhere inside. English copy ("internet", "encoding") is not.

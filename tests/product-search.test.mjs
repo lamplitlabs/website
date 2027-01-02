@@ -120,13 +120,13 @@ test("query matches a product by longDescription (PDP body) word when name/title
     !(p.title ?? "").toLowerCase().includes(needle) &&
     !p.description.toLowerCase().includes(needle) &&
     !(p.tags ?? []).some((t) => t.toLowerCase().includes(needle));
-  // Concrete case from the task: kenntnistrainer's detail copy mentions doctors.
-  const kennt = products.find((p) => p.slug === "kenntnistrainer");
-  assert.ok(kennt, "catalog has kenntnistrainer");
-  assert.ok(kennt.longDescription.toLowerCase().includes("doctors"), "longDescription mentions doctors");
-  assert.ok(notElsewhere(kennt, "doctors"), "'doctors' appears only in longDescription");
+  // Concrete case from the task: Fachsprachprüfung's detail copy mentions doctors.
+  const fsp = products.find((p) => p.slug === "fachsprachprufung");
+  assert.ok(fsp, "catalog has fachsprachprufung");
+  assert.ok(fsp.longDescription.toLowerCase().includes("doctors"), "longDescription mentions doctors");
+  assert.ok(notElsewhere(fsp, "doctors"), "'doctors' appears only in longDescription");
   const result = filterProductsByQuery(products, "DOCTORS");
-  assert.ok(result.includes(kennt), "expected Kenntnistrainer to match a longDescription-only word");
+  assert.ok(result.includes(fsp), "expected Fachsprachprüfung to match a longDescription-only word");
   for (const p of result) assert.ok(matchesProductQuery(p, "doctors"));
   assert.ok(matchesProductQuery({ name: "x", description: "y", longDescription: "Built for doctors in Germany" }, "germany"));
   assert.equal(matchesProductQuery({ name: "x", description: "y" }, "germany"), false, "missing longDescription does not throw or match");
@@ -140,25 +140,25 @@ test("query matches a product by longDescription (PDP body) word when name/title
   assert.match(searchSrc, /^\s*\*.*longDescription/m, "doc comment mentions longDescription");
 });
 
-test("query folds diacritics so plain-ASCII typing matches accented catalog copy (Kenntnisprüfung)", () => {
-  const kenntnistrainer = products.find((p) => p.slug === "kenntnistrainer");
-  assert.ok(kenntnistrainer, "catalog has kenntnistrainer");
-  const hasAccent = kenntnistrainer.title.includes("ü") || kenntnistrainer.longDescription.includes("ü");
-  assert.ok(hasAccent, "kenntnistrainer copy uses an accented character the ASCII query must still match");
+test("query folds diacritics so plain-ASCII typing matches accented catalog copy (Fachsprachprüfung)", () => {
+  const fsp = products.find((p) => p.slug === "fachsprachprufung");
+  assert.ok(fsp, "catalog has fachsprachprufung");
+  const hasAccent = fsp.title.includes("ü") || fsp.longDescription.includes("ü");
+  assert.ok(hasAccent, "fachsprachprufung copy uses an accented character the ASCII query must still match");
   const result = filterProductsByQuery(products, "prufung");
-  assert.ok(result.includes(kenntnistrainer), "expected ASCII 'prufung' to match accented 'Kenntnisprüfung' copy");
-  assert.ok(matchesProductQuery({ name: "x", description: "y", title: "Kenntnisprüfung simulation" }, "prufung"));
+  assert.ok(result.includes(fsp), "expected ASCII 'prufung' to match accented 'Fachsprachprüfung' copy");
+  assert.ok(matchesProductQuery({ name: "x", description: "y", title: "Fachsprachprüfung simulation" }, "prufung"));
   // Accented queries must still match accented copy (no regression from folding).
-  assert.ok(matchesProductQuery({ name: "x", description: "y", title: "Kenntnisprüfung simulation" }, "prüfung"));
+  assert.ok(matchesProductQuery({ name: "x", description: "y", title: "Fachsprachprüfung simulation" }, "prüfung"));
 });
 
-test("umlauts spelled out (ue/ae/oe) find German copy: 'kenntnispruefung', 'einbuergerungstest', 'buergeramt'", () => {
+test("umlauts spelled out (ue/ae/oe) find German copy: 'fachsprachpruefung', 'einbuergerungstest', 'buergeramt'", () => {
   const names = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
-  assert.ok(names("kenntnispruefung").includes("kenntnistrainer"));
+  assert.ok(names("fachsprachpruefung").includes("fachsprachprufung"));
   assert.ok(names("einbuergerungstest").includes("leben-in-deutschland"));
   assert.ok(names("buergeramt").includes("eszett"));
-  assert.ok(names("Kenntnisprüfung").includes("kenntnistrainer"), "umlaut spelling still matches");
-  assert.ok(names("kenntnisprufung").includes("kenntnistrainer"), "plain fold still matches");
+  assert.ok(names("Fachsprachprüfung").includes("fachsprachprufung"), "umlaut spelling still matches");
+  assert.ok(names("fachsprachprufung").includes("fachsprachprufung"), "plain fold still matches");
   // ä and ö, upper case too, on a made-up catalogue.
   const catalogue = [
     { name: "Plain", description: "Nothing special" },
@@ -244,7 +244,7 @@ test("results rank name matches first: 'azure' lists Azure products before produ
   assert.deepEqual(filterProductsByQuery(catalogue, "").map((p) => p.name), ["Helper", "Notes", "Azure Widget"], "blank query keeps catalogue order");
 
   // Real catalogue: every query that hits a product name lists the name matches before the rest.
-  for (const q of ["azure", "ai", "tools", "forge"]) {
+  for (const q of ["azure", "developer", "tools", "forge"]) {
     const result = filterProductsByQuery(products, q);
     const hits = result.map((p) => p.name.toLowerCase().includes(q));
     assert.ok(hits.includes(true), `"${q}" matches at least one product name`);
@@ -299,12 +299,12 @@ test("the status badge and category tab rank like tags: 'live' lists every Live 
     assert.ok(names.indexOf(p.name) < names.indexOf("Eszett"), `Live ${p.name} is listed before Eszett: ${names.join(", ")}`);
   }
 
-  // Two labels typed: the three Live Education products come before Eszett (Education, In development).
+  // Two labels typed: the two Live Education products come before Eszett (Education, In development).
   const liveEducation = filterProductsByQuery(products, "live education").map((p) => p.name);
   const liveEducationProducts = products.filter((p) => p.status === "Live" && p.category === "Education").map((p) => p.name);
-  assert.equal(liveEducationProducts.length, 3, "the catalogue has three Live Education products");
+  assert.equal(liveEducationProducts.length, 2, "the catalogue has two Live Education products");
   assert.deepEqual(
-    new Set(liveEducation.slice(0, 3)),
+    new Set(liveEducation.slice(0, 2)),
     new Set(liveEducationProducts),
     `'live education' lists the Live Education products first: ${liveEducation.join(", ")}`
   );
@@ -361,7 +361,7 @@ test("quotes, brackets and end punctuation around a word are ignored: '\"Eszett\
     ["(AI)", "AI"],
     ["azure?", "azure"],
     ["edmx tools.", "edmx tools"],
-    ["kenntnistrainer,", "kenntnistrainer"],
+    ["fachsprachtrainer,", "fachsprachtrainer"],
     ["security!", "security"],
   ]) {
     const expected = names(bare);
@@ -861,11 +861,11 @@ test("a typed word of 3+ letters matches the start of a copy word, not the insid
   assert.ok(slugs("dev").includes("developer-tools"));
   assert.ok(slugs("dev").includes("edmx-tools"));
   assert.deepEqual(slugs("azu"), ["azure-drawio-assets", "azure-compliance-matrix"]);
-  assert.ok(slugs("doc").includes("kenntnistrainer"), "'doc' finds 'doctors'");
+  assert.ok(slugs("doc").includes("fachsprachprufung"), "'doc' finds 'doctors'");
   assert.ok(slugs("secur").includes("azure-compliance-matrix"));
   // A name typed joined, and German compound parts, still match.
   assert.deepEqual(slugs("edmxtools"), ["edmx-tools"]);
-  assert.ok(slugs("prufung").includes("kenntnistrainer"), "'prufung' finds 'Kenntnisprüfung'");
+  assert.ok(slugs("prufung").includes("fachsprachprufung"), "'prufung' finds 'Fachsprachprüfung'");
   assert.ok(slugs("buergeramt").includes("eszett"));
   // A camel-case word is also matched from its inner capital: 'daf' finds 'TestDaF'.
   assert.ok(slugs("daf").length > 0, "'daf' finds TestDaF");
@@ -928,7 +928,7 @@ test("a typed or pasted web address lists that product first, and only the produ
   const bySlug = (slug) => products.find((p) => p.slug === slug);
   const cases = [
     ["amistio.com", "amistio"],
-    ["https://www.kenntnistrainer.de/", "kenntnistrainer"],
+    ["https://www.lebenindeutschland.org/", "leben-in-deutschland"],
     ["edmx.lamplitlabs.com", "edmx-tools"],
     ["fachsprachtrainer", "fachsprachprufung"],
     ["fachsprachtrainer.de", "fachsprachprufung"],
@@ -944,7 +944,7 @@ test("a typed or pasted web address lists that product first, and only the produ
     for (const p of result) assert.ok(matchesProductQuery(p, query), `${p.name} listed for "${query}" also matches it`);
   }
   // An address lists exactly the products at that host.
-  for (const query of ["amistio.com", "https://www.kenntnistrainer.de/", "edmx.lamplitlabs.com"]) {
+  for (const query of ["amistio.com", "https://www.lebenindeutschland.org/", "edmx.lamplitlabs.com"]) {
     assert.equal(filterProductsByQuery(products, query).length, 1, `"${query}" lists one product`);
   }
   // A top-level or shared parent domain is not every product's address.
@@ -965,6 +965,13 @@ test("a typed or pasted web address lists that product first, and only the produ
   assert.deepEqual(filterProductsByQuery(catalogue, "http://two.example/pricing").map((p) => p.name), ["Two"]);
   assert.deepEqual(filterProductsByQuery(catalogue, "two").map((p) => p.name), ["Two"]);
   assert.deepEqual(filterProductsByQuery(catalogue, "parent").map((p) => p.name), [], "a subdomain's parent is not a site name");
+});
+
+// Retired on 2027-01-02 (docs/features/kenntnistrainer-retirement.md).
+test("searching a retired product's name or address lists no product", () => {
+  for (const query of ["kenntnistrainer", "Kenntnistrainer", "kenntnistrainer.de", "https://www.kenntnistrainer.de/"]) {
+    assert.deepEqual(filterProductsByQuery(products, query).map((p) => p.slug), [], `"${query}" lists nothing`);
+  }
 });
 
 test("request words are dropped only when the full query finds nothing: 'show me azure', 'help with compliance'", () => {
@@ -1121,7 +1128,7 @@ test("the words printed on a product card find that product", () => {
     }
     assert.ok(names(p.task).includes(p.name), `the whole card line of ${p.name} lists it`);
   }
-  assert.ok(names("clinical cases").includes("Kenntnistrainer"));
+  assert.ok(names("patient conversations").includes("Fachsprachprüfung"));
   assert.ok(names("create cards").includes("Amistio"));
 
   // The card shows the same field that search reads.

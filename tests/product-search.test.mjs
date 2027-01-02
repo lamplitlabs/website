@@ -16,7 +16,7 @@ async function load(rel) {
   });
   return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
 }
-const { products } = await load("lib/site-data.ts");
+const { products, productCategories } = await load("lib/site-data.ts");
 const search = await load("lib/product-search.ts");
 const { audiences, withAudienceNames } = await load("lib/audiences.ts");
 const { filterProductsByQuery, matchesProductQuery } = search;
@@ -63,7 +63,19 @@ test("search query is mirrored into the ?q= URL param so a searched view can be 
   const grid = readFileSync(resolve(root, "components/product-grid.tsx"), "utf8");
   assert.match(grid, /window\.history\.replaceState\([\s\S]*?withSearchQueryParam\(new URL\(window\.location\.href\), next\)/, "grid writes ?q= via replaceState on search input");
   assert.match(grid, /\.get\(\s*SEARCH_QUERY_PARAM\s*\)/, "grid restores ?q= on mount");
-  assert.match(grid, /if \(hasCategory \|\| initialQuery\?\.trim\(\)\) \{/, "a shared ?q= link scrolls to the results, unless the URL has its own #anchor");
+  assert.match(grid, /if \(category \|\| initialQuery\?\.trim\(\)\) \{/, "a shared ?q= link scrolls to the results, unless the URL has its own #anchor");
+});
+
+test("a ?category= link opens its category in any letter case, and an unknown value is ignored", () => {
+  const { categoryFromParam } = search;
+  for (const category of productCategories) {
+    for (const typed of [category, category.toLowerCase(), category.toUpperCase()]) {
+      assert.equal(categoryFromParam(typed, productCategories), category, `?category=${typed}`);
+    }
+  }
+  for (const unknown of [null, "", "nope", "a", "all"]) {
+    assert.equal(categoryFromParam(unknown, productCategories), null, `?category=${unknown}`);
+  }
 });
 
 test("query matches a product by tag substring (case-insensitive) when name/description do not", () => {
@@ -1044,6 +1056,46 @@ test("a whole sentence asks for its subject: 'what do you have for developers', 
   // A word the visitor meant still has to match.
   assert.deepEqual(slugs("do you have zzqxnosuch"), []);
   assert.deepEqual(slugs("can you show me azure zzqxnosuch"), []);
+});
+
+test("a word for what every product is never empties the grid: 'german app', 'software for developers'", () => {
+  const { suggestProductQuery } = search;
+  const slugs = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
+  for (const [query, term] of [
+    ["germany app", "germany"],
+    ["software for developers", "developers"],
+    ["greeting cards website", "greeting cards"],
+    ["i need an app for compliance", "compliance"],
+    ["ai product", "ai"],
+  ]) {
+    assert.ok(slugs(term).length > 0, `"${term}" finds something`);
+    assert.deepEqual(slugs(query), slugs(term), query);
+    assert.equal(suggestProductQuery(products, query), null, `"${query}" needs no hint`);
+  }
+
+  // Where the copy uses the word it still narrows, as before.
+  const strict = (q) => products.filter((p) => matchesProductQuery(p, q)).map((p) => p.slug);
+  for (const query of ["developer tools", "tools", "app"]) {
+    assert.ok(strict(query).length > 0, `"${query}" matches the copy`);
+    assert.deepEqual([...slugs(query)].sort(), strict(query).sort(), query);
+  }
+
+  // The subject still has to match, and a kind word alone is never dropped.
+  for (const query of ["zzqxnosuch app", "app for zzqxnosuch", "azure zzqxnosuch tools"]) {
+    assert.deepEqual(slugs(query), [], query);
+  }
+  for (const kind of ["software", "website", "program", "products"]) {
+    assert.ok(slugs(kind).length < products.length, `"${kind}" does not list everything`);
+  }
+});
+
+test("'medicine' finds what 'medical' finds", () => {
+  const slugs = (q) => filterProductsByQuery(products, q).map((p) => p.slug);
+  for (const [query, same] of [["medicine", "medical"], ["medicine exam", "medical exam"], ["german medicine", "german medical"]]) {
+    assert.ok(slugs(same).includes("fachsprachprufung"), same);
+    assert.deepEqual(slugs(query), slugs(same), query);
+  }
+  assert.deepEqual(slugs("medicine zzqxnosuch"), []);
 });
 
 test("a word from an in-development product's roadmap note finds it: 'android', 'google play'", () => {

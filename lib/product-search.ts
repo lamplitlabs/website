@@ -35,11 +35,11 @@
  *
  * A few everyday other names match as the catalogue's own word (see
  * OTHER_NAMES): "dotnet", "xmas", "bday", "smartphone", "on-premises",
- * "physician", "marriage", "programmer", "naturalisation" (or
+ * "physician", "medicine", "marriage", "programmer", "naturalisation" (or
  * "naturalization") and "invite" list what ".net", "christmas", "birthday",
- * "phone", "on-prem", "doctor", "wedding", "developer", "citizenship" and
- * "invitation" list. "guid" lists what "uuid" lists, and still "guide" and
- * "guided" as typed.
+ * "phone", "on-prem", "doctor", "medical", "wedding", "developer",
+ * "citizenship" and "invitation" list. "guid" lists what "uuid" lists, and
+ * still "guide" and "guided" as typed.
  *
  * Punctuation inside the copy is optional for the visitor: each field is also
  * matched with every character that is not a letter, digit or whitespace
@@ -517,6 +517,7 @@ const OTHER_NAMES = new Map([
   ["cellphone", "phone"],
   ["premise", "prem"],
   ["physician", "doctor"],
+  ["medicine", "medical"],
   ["marriage", "wedding"],
   ["programmer", "developer"],
   ["naturalisation", "citizenship"],
@@ -764,6 +765,23 @@ const REQUEST_WORDS = new Set([
   "hey",
 ]);
 
+// Words for the kind of thing every product here is ("german app", "software
+// for developers", "greeting cards website"). They say nothing about which
+// product is meant, so they are dropped last: only when the query finds
+// nothing with them, also after its request words are gone. Where the copy
+// uses the word ("developer tools", "azure tools") it still narrows.
+const KIND_WORDS = new Set([
+  "app",
+  "apps",
+  "tool",
+  "tools",
+  "software",
+  "website",
+  "program",
+  "product",
+  "products",
+]);
+
 // The query's words without the request words that open or close it ("find
 // azure", "i want azure", "show me german", "azure please"): a leading run of
 // REQUEST_WORDS (an opening "i" counts when a request word follows it, as in
@@ -791,7 +809,9 @@ function trimRequestEdges(words: string[]): string[] {
  * when the trimmed query finds nothing the whole query is searched. When that
  * finds nothing too, the query is searched again with its request
  * words (REQUEST_WORDS) removed, so "show me azure" lists what "azure" lists;
- * a query of request words only keeps its own (strict) result. A query whose
+ * a query of request words only keeps its own (strict) result. Last, the words
+ * for what every product is (KIND_WORDS) go too, so "german app" and "software
+ * for developers" list what "german" and "developers" list. A query whose
  * sides are joined by "or", "vs" or "versus" ("hive or amistio") lists every
  * side's products first, when every side finds some (see filterEitherSide).
  */
@@ -810,8 +830,13 @@ export function filterProductsByQuery<T extends SearchableProduct>(
   const matches = filterProductsStrictly(products, query);
   if (matches.length > 0) return matches;
   const kept = words.filter((word) => !REQUEST_WORDS.has(word));
-  if (kept.length === 0 || kept.length === words.length) return matches;
-  return filterProductsStrictly(products, kept.join(" "));
+  if (kept.length > 0 && kept.length < words.length) {
+    const found = filterProductsStrictly(products, kept.join(" "));
+    if (found.length > 0) return found;
+  }
+  const topic = kept.filter((word) => !KIND_WORDS.has(word));
+  if (topic.length === 0 || topic.length === kept.length) return matches;
+  return filterProductsStrictly(products, topic.join(" "));
 }
 
 // Whole query words that join two alternatives the visitor wants to see side
@@ -1340,6 +1365,19 @@ function suggestSpelling<T extends SearchableProduct>(
     ),
     word.length < MIN_TWO_SLIP_LENGTH ? isTwoDropsOf : isTwoEditsApart
   );
+}
+
+/**
+ * The category a `?category=` value names, whatever its letter case, so a
+ * hand-typed or lowercased link (`/?category=ai`) opens the same tab as
+ * `/?category=AI`. Null when the value is missing or names no category.
+ */
+export function categoryFromParam<T extends string>(
+  param: string | null,
+  categories: readonly T[]
+): T | null {
+  const wanted = param?.toLowerCase();
+  return categories.find((category) => category.toLowerCase() === wanted) ?? null;
 }
 
 /** URL query parameter that mirrors the search box (`/?q=ai`). */

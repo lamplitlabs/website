@@ -596,8 +596,8 @@ test("product grid syncs the active category filter with the ?category= URL quer
   );
   assert.match(
     grid,
-    /\(productCategories as string\[\]\)\.includes\(param\)/,
-    "an unknown ?category= value must be ignored, not applied",
+    /const category = categoryFromParam\(param, productCategories\);\s+if \(category\) setActiveCategoryState\(category\);/,
+    "only a ?category= value that names a real category is applied (behaviour: tests/product-search.test.mjs)",
   );
   assert.match(
     grid,

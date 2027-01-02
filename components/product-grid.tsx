@@ -13,6 +13,7 @@ import {
   type ProductCategory,
 } from "@/lib/site-data";
 import {
+  categoryFromParam,
   filterProductsByQuery,
   suggestProductQuery,
   SEARCH_QUERY_PARAM,
@@ -104,12 +105,11 @@ export function ProductGrid({ products }: { products: GridProduct[] }) {
       SEARCH_QUERY_PARAM
     );
     if (initialQuery) setQuery(initialQuery);
-    const hasCategory =
-      !!param && (productCategories as string[]).includes(param);
-    if (hasCategory) setActiveCategoryState(param as ProductCategory);
+    const category = categoryFromParam(param, productCategories);
+    if (category) setActiveCategoryState(category);
     // A shared /?category=AI or /?q=forge link should land on the filtered
     // cards, not the hero.
-    if (hasCategory || initialQuery?.trim()) {
+    if (category || initialQuery?.trim()) {
       // Skip when the URL already carries a hash (e.g. #contact) so we never
       // override an explicit anchor.
       if (!window.location.hash) {

@@ -18,7 +18,7 @@ text, or SVG title: **0/1 named arrow links**. The worker starting commit
 matches the lead baseline `e757e94`.
 
 Rendering the actual
-[`WhyLamplitSection`](../../components/home/why-lamplit-section.tsx) confirmed
+`WhyLamplitSection` (since removed, 4c7f40b) confirmed
 exactly one `<section id="our-story">`. The homepage already includes both
 components.
 

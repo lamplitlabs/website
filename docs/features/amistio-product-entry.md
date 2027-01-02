@@ -48,7 +48,7 @@ the agent builder, the journey milestone "Amistio MVP launches", is corrected.
    `components/home/audience-section.module.css` lays five cards out as one row from 1280 px,
    two per row from 640 px with the fifth card across the row, and one column on a phone.
 5. **Journey milestone** in
-   [`components/home/journey-section.tsx`](../../components/home/journey-section.tsx): "Amistio
+   `components/home/journey-section.tsx` (since removed, 4c7f40b): "Amistio
    MVP launches - Our visual AI agent builder goes live ..." becomes *Amistio: cards and
    invitations* (2026), moved after Eszett, where November 2026 belongs. Its one line on the past
    says it began as an agent builder and became cards and invitations in November 2026.

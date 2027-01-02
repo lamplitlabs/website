@@ -35,7 +35,7 @@ public Play listing follows Google's review.
    through `<img>`, so the SVG can't use the site's web fonts. The glyph uses a serif font stack
    that starts with the site's display face (Fraunces).
 3. **Journey milestone** in
-   [`components/home/journey-section.tsx`](../../components/home/journey-section.tsx), placed
+   `components/home/journey-section.tsx` (since removed, 4c7f40b), placed
    after "Lamplit Light: our AI lab": *Eszett: a German tutor on the phone* (2026).
 4. **README product table**: one row for Eszett. The README table drift tests in
    `tests/site-data.test.mjs` require a row, with a matching status marker, for every product in

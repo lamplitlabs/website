@@ -3,7 +3,6 @@ import {
   Anvil,
   Box,
   CodeXml,
-  Cross,
   Database,
   Heart,
   Landmark,
@@ -27,10 +26,6 @@ export const productIcons: Record<string, { icon: LucideIcon; color: string }> =
   hive: {
     icon: Box,
     color: "text-indigo-700 dark:text-[#b5b1ff]",
-  },
-  kenntnistrainer: {
-    icon: Cross,
-    color: "text-red-800 dark:text-[#f3a9a3]",
   },
   "developer-tools": {
     icon: CodeXml,

@@ -6,6 +6,7 @@
   "redirects": [
     { "source": "/products", "destination": "/#products", "permanent": true },
     { "source": "/about", "destination": "/#about", "permanent": true },
-    { "source": "/contact", "destination": "/#contact", "permanent": true }
+    { "source": "/contact", "destination": "/#contact", "permanent": true },
+    { "source": "/products/kenntnistrainer", "destination": "/#products", "permanent": true }
   ]
 }

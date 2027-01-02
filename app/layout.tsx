@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     template: "%s | Lamplit Labs",
   },
   description:
-    "Lamplit Labs builds practical tools that solve real problems, including Forge (custom small AI models you can self-host), the offline German tutor Eszett, Kenntnistrainer, Fachsprachprüfung, Leben in Deutschland, Developer Tools, the open-source agent harness Hive, the animated greeting cards Amistio, EDMX Tools, Azure Draw.io Assets, and Azure Compliance Matrix.",
+    "Lamplit Labs builds practical tools that solve real problems, including Forge (custom small AI models you can self-host), the offline German tutor Eszett, Fachsprachprüfung, Leben in Deutschland, Developer Tools, the open-source agent harness Hive, the animated greeting cards Amistio, EDMX Tools, Azure Draw.io Assets, and Azure Compliance Matrix.",
   metadataBase: new URL("https://www.lamplitlabs.com"),
   // AdSense site verification only: no ad script is loaded on this site.
   other: { "google-adsense-account": "ca-pub-2889277787752693" },
@@ -67,9 +67,6 @@ export const metadata: Metadata = {
     "on-device AI",
     "transformers.js",
     "self-hosted AI models",
-    "Kenntnistrainer",
-    "Kenntnisprüfung",
-    "KP exam",
     "Fachsprachprüfung",
     "FSP",
     "Leben in Deutschland",

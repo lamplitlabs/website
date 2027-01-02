@@ -275,32 +275,6 @@ export const products: Product[] = [
     },
   },
   {
-    slug: "kenntnistrainer",
-    status: "Live",
-    statusSince: "2026-04",
-    lastUpdated: "2026-10-07",
-    name: "Kenntnistrainer",
-    title: "AI-powered Kenntnisprüfung simulation and training",
-    task: "Practice clinical cases for Germany’s Kenntnisprüfung.",
-    description:
-      "Kenntnisprüfung preparation with AI simulation: a structured 7-step case flow, AI feedback, spaced repetition, and medical communication in German.",
-    longDescription:
-      "Kenntnistrainer helps foreign doctors in Germany prepare for the Kenntnisprüfung with guided case-based training. It combines exam-style simulation, feedback loops, and focused medical language practice.",
-    url: "https://www.kenntnistrainer.de",
-    cover: "/covers/kenntnistrainer.svg",
-    tags: ["AI", "Medical", "Training"],
-    category: "Education",
-    highlights: [
-      { title: "7-Step Case Flow", description: "Structured exam simulation following the official Kenntnisprüfung format step by step." },
-      { title: "AI Feedback", description: "Get instant, detailed feedback on your responses powered by AI evaluation." },
-      { title: "Spaced Repetition", description: "Smart review scheduling so you retain medical knowledge efficiently." },
-      { title: "German Medical Language", description: "Practice medical communication in German with realistic scenarios." },
-    ],
-    featured: true,
-    metaDescription:
-      "AI-powered Kenntnisprüfung training for foreign doctors in Germany: 7-step case simulation, instant feedback, spaced repetition and German medical language.",
-  },
-  {
     slug: "fachsprachprufung",
     status: "Live",
     statusSince: "2026-04",
@@ -582,11 +556,6 @@ export const productLegal: Record<string, ProductLegalLinks> = {
     privacy: "https://www.amistio.com/privacy",
   },
   light: {},
-  kenntnistrainer: {
-    terms: "https://www.kenntnistrainer.de/terms-conditions/",
-    privacy: "https://www.kenntnistrainer.de/privacy-policy/",
-    refund: "https://www.kenntnistrainer.de/refund-policy/",
-  },
   fachsprachprufung: {
     terms: "https://www.fachsprachtrainer.de/terms-conditions/",
     privacy: "https://www.fachsprachtrainer.de/privacy-policy/",
